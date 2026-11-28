@@ -7,6 +7,7 @@ import { Schedule } from './pages/Schedule';
 import { Events } from './pages/Events';
 import { Teams } from './pages/Teams';
 import { Gallery } from './pages/Gallery';
+import { Sponsors } from './pages/Sponsors';
 import { Contact } from './pages/Contact';
 
 // Scroll to top helper on route change
@@ -43,6 +44,7 @@ export const App: React.FC = () => {
             <Route path="/events" element={<Events />} />
             <Route path="/teams" element={<Teams />} />
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/sponsors" element={<Sponsors />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<Home />} />
           </Routes>

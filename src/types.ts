@@ -64,3 +64,22 @@ export interface FAQItem {
   answer: string;
   category: string;
 }
+
+export interface Sponsor {
+  id: string;
+  name: string;
+  tier: 'Title Partner' | 'Platinum' | 'Gold' | 'Silver' | 'Community & Media';
+  tagline: string;
+  description: string;
+  logo: string;
+  website: string;
+  bounty?: string;
+}
+
+export interface SponsorshipTier {
+  name: string;
+  price: string;
+  badge: string;
+  color: string;
+  benefits: string[];
+}

@@ -579,3 +579,141 @@ export const SPONSORS = [
   { name: "Postman", tier: "API Partner", logo: "https://www.vectorlogo.zone/logos/getpostman/getpostman-icon.svg" },
   { name: "Devfolio", tier: "Platform Partner", logo: "https://assets.devfolio.co/press/devfolio-logo.png" }
 ];
+
+
+export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
+  {
+    id: "sp-1",
+    name: "Google Cloud",
+    tier: "Title Partner",
+    tagline: "Empowering developers to build intelligent, scalable applications",
+    description: "Providing $100,000+ in cloud computing infrastructure credits, Vertex AI APIs, and direct developer support for all finalists.",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg",
+    website: "https://cloud.google.com",
+    bounty: "₹50,000 Vertex AI Innovation Bounty"
+  },
+  {
+    id: "sp-2",
+    name: "GitHub",
+    tier: "Platinum",
+    tagline: "The world's leading AI-powered developer platform",
+    description: "Offering Copilot access, GitHub Student Developer Packs, and custom prize tracks for the best open-source contributions.",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg",
+    website: "https://github.com",
+    bounty: "₹30,000 Best Open Source Project Bounty"
+  },
+  {
+    id: "sp-3",
+    name: "Microsoft Azure",
+    tier: "Platinum",
+    tagline: "Invent with purpose on an open, enterprise cloud",
+    description: "Azure OpenAI credits, serverless compute allocations, and fast-track interviews for highest-scoring engineers.",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
+    website: "https://azure.microsoft.com",
+    bounty: "₹30,000 Best Azure Architecture Award"
+  },
+  {
+    id: "sp-4",
+    name: "Polygon Labs",
+    tier: "Gold",
+    tagline: "Fundamental infrastructure for the next web",
+    description: "Sponsoring the decentralized application and Web3 tracks with dedicated bounty tracks and technical mentorship.",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/8/82/Polygon_blockchain_logo.png",
+    website: "https://polygon.technology",
+    bounty: "₹25,000 Polygon L2 DApp Challenge"
+  },
+  {
+    id: "sp-5",
+    name: "Postman",
+    tier: "Gold",
+    tagline: "The modern platform for API design and development",
+    description: "Free Postman enterprise student workspace licenses, official certification vouchers, and API development kits.",
+    logo: "https://www.vectorlogo.zone/logos/getpostman/getpostman-icon.svg",
+    website: "https://www.postman.com",
+    bounty: "₹20,000 Best API-First Solution"
+  },
+  {
+    id: "sp-6",
+    name: "Devfolio",
+    tier: "Silver",
+    tagline: "India's premier community of makers and builders",
+    description: "Official hackathon management and submission partner, providing seamless participant onboarding and live judging tools.",
+    logo: "https://assets.devfolio.co/press/devfolio-logo.png",
+    website: "https://devfolio.co"
+  },
+  {
+    id: "sp-7",
+    name: "JetBrains",
+    tier: "Silver",
+    tagline: "Essential tools for software developers and teams",
+    description: "Complimentary 1-year all-product IDE licenses for all winning and runner-up participants.",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/1/1a/JetBrains_Logo_2016.svg",
+    website: "https://www.jetbrains.com"
+  },
+  {
+    id: "sp-8",
+    name: "Resend",
+    tier: "Community & Media",
+    tagline: "Email for developers",
+    description: "Providing high-throughput transactional email credits and SDKs for participant notification pipelines.",
+    logo: "https://raw.githubusercontent.com/resend/resend-node/main/.github/resend.png",
+    website: "https://resend.com"
+  }
+];
+
+export const SPONSORSHIP_TIERS: import('../types').SponsorshipTier[] = [
+  {
+    name: "Title Partner",
+    price: "₹3,00,000",
+    badge: "Exclusive (1 Slot)",
+    color: "from-cyan-500 to-blue-600",
+    benefits: [
+      "'Presented by' naming rights on all banners and media",
+      "Keynote speaking slot at Grand Opening Ceremony",
+      "Dedicated high-traffic Innovation Booth on floor",
+      "Full participant resume database access",
+      "Custom branded track & dedicated ₹50,000 bounty",
+      "Judge seat on Grand Finale executive jury",
+      "Prime logo branding on all hacker swag & badges"
+    ]
+  },
+  {
+    name: "Platinum Partner",
+    price: "₹1,75,000",
+    badge: "Popular (3 Slots)",
+    color: "from-purple-500 to-indigo-600",
+    benefits: [
+      "Prominent logo on stage backdrop & live stream",
+      "45-minute tech workshop slot in main auditorium",
+      "Access to opt-in candidate resumes for recruitment",
+      "Branded sponsor prize category (₹30,000 bounty)",
+      "Dedicated tech mentor booth on hacking floor",
+      "Logo branding on hacker t-shirts & lanyards"
+    ]
+  },
+  {
+    name: "Gold Partner",
+    price: "₹1,00,000",
+    badge: "5 Slots",
+    color: "from-amber-500 to-yellow-600",
+    benefits: [
+      "Logo feature across website, banners & handbook",
+      "20-minute lightning tech talk / API demo",
+      "Branded track prize opportunity (₹20,000 bounty)",
+      "Recruitment collateral in physical swag kits",
+      "Mentor participation on floor & discord channel"
+    ]
+  },
+  {
+    name: "Silver Partner",
+    price: "₹50,000",
+    badge: "Open Slots",
+    color: "from-slate-400 to-slate-600",
+    benefits: [
+      "Logo on website footer and partner roll",
+      "Social media shoutouts across LinkedIn & Twitter",
+      "Swag drops / product vouchers for participants",
+      "Virtual booth in our Discord community"
+    ]
+  }
+];

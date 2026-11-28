@@ -85,6 +85,11 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/sponsors" className="hover:text-cyan-400 transition-colors flex items-center gap-1.5">
+                  Our Sponsors
+                </Link>
+              </li>
+              <li>
                 <Link to="/gallery" className="hover:text-cyan-400 transition-colors flex items-center gap-1.5">
                   Photo Gallery
                 </Link>
@@ -97,17 +102,22 @@ export const Footer: React.FC = () => {
             <h4 className="text-white font-semibold text-sm tracking-wider uppercase font-mono">Resources</h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a href="#tracks" className="hover:text-cyan-400 transition-colors">
+                <a href="/#tracks" className="hover:text-cyan-400 transition-colors">
                   Hackathon Tracks
                 </a>
               </li>
               <li>
-                <a href="#prizes" className="hover:text-cyan-400 transition-colors">
+                <a href="/#prizes" className="hover:text-cyan-400 transition-colors">
                   Prizes & Grants
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-cyan-400 transition-colors">
+                <Link to="/sponsors#tiers" className="hover:text-cyan-400 transition-colors">
+                  Sponsorship Packages
+                </Link>
+              </li>
+              <li>
+                <a href="/#faq" className="hover:text-cyan-400 transition-colors">
                   Rules & FAQ
                 </a>
               </li>
