@@ -7,23 +7,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          500: '#22c55e',
-          600: '#16a34a',
-          cyan: '#06b6d4',
-          neon: '#00f0ff',
-          purple: '#8b5cf6',
-          pink: '#ec4899',
-          dark: '#0a0d14',
-          darker: '#05070a',
-          card: '#111827',
-          border: '#1f293d'
+        // Official MCKVIE 2027 Palette
+        jet: '#0D0E12',         // Primary Background: Jet / Pitch Black
+        terminal: '#141C2B',    // Secondary Surface: Terminal Dark Navy
+        amber: {
+          DEFAULT: '#F7A81B',   // Primary Accent: Cyber Amber / Gold
+          cyber: '#F7A81B',
+          glow: 'rgba(247, 168, 27, 0.25)',
+          hover: '#E09614'
+        },
+        electric: {
+          blue: '#1B75BC',      // Tech Accent: Electric Code Blue
+          DEFAULT: '#1B75BC'
+        },
+        crisp: {
+          white: '#F4F6F9',     // Neutral / Typography: Crisp Hoodie White
+          DEFAULT: '#F4F6F9'
+        },
+        goggle: {
+          slate: '#6E7785',     // Metallic Mid-tone: Slate Goggle Grey
+          DEFAULT: '#6E7785'
         }
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
         mono: ['Fira Code', 'monospace'],
       },
       animation: {
@@ -37,8 +44,8 @@ export default {
           '50%': { transform: 'translateY(-10px)' },
         },
         glow: {
-          '0%': { filter: 'drop-shadow(0 0 10px rgba(0, 240, 255, 0.3))' },
-          '100%': { filter: 'drop-shadow(0 0 25px rgba(139, 92, 246, 0.6))' },
+          '0%': { filter: 'drop-shadow(0 0 10px rgba(247, 168, 27, 0.3))' },
+          '100%': { filter: 'drop-shadow(0 0 25px rgba(27, 117, 188, 0.6))' },
         }
       }
     },

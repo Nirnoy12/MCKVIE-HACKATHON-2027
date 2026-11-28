@@ -5,31 +5,31 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    background-color: #05070D;
-    color: #E2E8F0;
+    background-color: #0D0E12;
+    color: #F4F6F9;
     overflow-x: hidden;
   }
 }
 
-/* Cyber Grid background */
+/* Cyber Grid background in Jet / Pitch Black */
 .bg-grid-pattern {
   background-size: 40px 40px;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(110, 119, 133, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 119, 133, 0.08) 1px, transparent 1px);
 }
 
 .bg-dots-pattern {
-  background-image: radial-gradient(rgba(0, 240, 255, 0.15) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(247, 168, 27, 0.15) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Glassmorphism */
+/* Glassmorphism using Terminal Dark Navy #141C2B */
 .glass-panel {
-  background: rgba(13, 18, 30, 0.7);
+  background: rgba(20, 28, 43, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(110, 119, 133, 0.25);
 }
 
 .glass-panel-hover {
@@ -38,40 +38,41 @@
 
 .glass-panel-hover:hover {
   transform: translateY(-4px);
-  border-color: rgba(6, 182, 212, 0.4);
-  box-shadow: 0 12px 30px -10px rgba(6, 182, 212, 0.25);
+  border-color: rgba(247, 168, 27, 0.6);
+  box-shadow: 0 12px 30px -10px rgba(247, 168, 27, 0.25);
 }
 
-/* Gradient text */
+/* Cyber Amber & Electric Code Blue Gradients */
 .text-gradient {
-  background: linear-gradient(135deg, #00F0FF 0%, #7000FF 50%, #FF007A 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-cyan {
-  background: linear-gradient(135deg, #A5F3FC 0%, #06B6D4 50%, #3B82F6 100%);
+  background: linear-gradient(135deg, #F7A81B 0%, #FFAE33 45%, #1B75BC 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-amber {
-  background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 50%, #EF4444 100%);
+  background: linear-gradient(135deg, #FFE19C 0%, #F7A81B 50%, #D48806 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Custom scrollbar */
+.text-gradient-blue {
+  background: linear-gradient(135deg, #74B9FF 0%, #1B75BC 50%, #0C4D80 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom scrollbar in theme colors */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #070A12;
+  background: #0D0E12;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
+  background: #141C2B;
+  border: 1px solid rgba(110, 119, 133, 0.3);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #06B6D4;
+  background: #F7A81B;
 }

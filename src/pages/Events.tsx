@@ -4,11 +4,7 @@ import {
   Calendar, 
   Clock, 
   MapPin, 
-  User, 
-  ArrowRight, 
   Check, 
-  ExternalLink,
-  Filter,
   Bookmark
 } from 'lucide-react';
 import { EVENTS } from '../data/mockData';
@@ -34,14 +30,14 @@ export const Events: React.FC = () => {
     <div className="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto mb-14">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-xs font-semibold mb-4">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B75BC]/15 border border-[#1B75BC]/40 text-[#1B75BC] text-xs font-semibold mb-4">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Workshops, Keynotes & Sub-Events</span>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-4">
+        <h1 className="text-4xl sm:text-5xl font-black text-[#F4F6F9] tracking-tight mb-4">
           Special Hackathon Events
         </h1>
-        <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+        <p className="text-[#6E7785] text-sm sm:text-base leading-relaxed">
           Level up your stack before and during the hackathon. Attend masterclasses led by principal architects, participate in midnight coding jams, and connect with venture capitalists.
         </p>
 
@@ -53,8 +49,8 @@ export const Events: React.FC = () => {
               onClick={() => setActiveFilter(opt)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold capitalize transition-all ${
                 activeFilter === opt
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20'
-                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                  ? 'bg-[#F7A81B] text-[#0D0E12] font-bold shadow-lg shadow-[#F7A81B]/20'
+                  : 'bg-[#141C2B] border border-[#6E7785]/30 text-[#6E7785] hover:text-[#F4F6F9] hover:border-[#F7A81B]/40'
               }`}
             >
               {opt === 'all' ? 'All Events' : opt}
@@ -71,7 +67,7 @@ export const Events: React.FC = () => {
           return (
             <div
               key={ev.id}
-              className="rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 transition-all duration-300 overflow-hidden flex flex-col justify-between group shadow-lg hover:shadow-cyan-500/10"
+              className="rounded-2xl bg-[#141C2B]/70 border border-[#6E7785]/25 hover:border-[#F7A81B]/50 transition-all duration-300 overflow-hidden flex flex-col justify-between group shadow-lg hover:shadow-[#F7A81B]/10"
             >
               <div>
                 {/* Image Cover */}
@@ -81,11 +77,11 @@ export const Events: React.FC = () => {
                     alt={ev.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141C2B] via-[#141C2B]/40 to-transparent" />
                   
                   {/* Category Pill */}
                   <div className="absolute top-4 left-4">
-                    <span className="text-xs font-bold font-mono px-3 py-1 rounded-full bg-slate-950/80 border border-cyan-500/40 text-cyan-300 backdrop-blur-md">
+                    <span className="text-xs font-bold font-mono px-3 py-1 rounded-full bg-[#0D0E12]/90 border border-[#F7A81B]/50 text-[#F7A81B] backdrop-blur-md">
                       {ev.category}
                     </span>
                   </div>
@@ -93,37 +89,37 @@ export const Events: React.FC = () => {
 
                 {/* Content */}
                 <div className="p-6">
-                  <h3 className="text-lg font-bold text-white mb-2.5 group-hover:text-cyan-400 transition-colors line-clamp-2">
+                  <h3 className="text-lg font-bold text-[#F4F6F9] mb-2.5 group-hover:text-[#F7A81B] transition-colors line-clamp-2">
                     {ev.title}
                   </h3>
-                  <p className="text-xs text-slate-400 mb-5 leading-relaxed line-clamp-3">
+                  <p className="text-xs text-[#6E7785] mb-5 leading-relaxed line-clamp-3">
                     {ev.description}
                   </p>
 
                   {/* Speaker Details */}
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 mb-5">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-500 flex items-center justify-center text-white text-xs font-bold">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0D0E12] border border-[#6E7785]/25 mb-5">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#F7A81B] to-[#1B75BC] flex items-center justify-center text-[#0D0E12] text-xs font-bold">
                       {ev.speaker.charAt(0)}
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white">{ev.speaker}</div>
-                      <div className="text-[11px] text-slate-400">{ev.role}</div>
+                      <div className="text-xs font-bold text-[#F4F6F9]">{ev.speaker}</div>
+                      <div className="text-[11px] text-[#6E7785]">{ev.role}</div>
                     </div>
                   </div>
 
                   {/* Metadata */}
-                  <div className="space-y-2 text-xs text-slate-300 border-t border-slate-800/60 pt-4">
+                  <div className="space-y-2 text-xs text-[#F4F6F9] border-t border-[#6E7785]/20 pt-4">
                     <div className="flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+                      <Calendar className="w-3.5 h-3.5 text-[#F7A81B]" />
                       <span>{ev.date}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-blue-400" />
+                      <Clock className="w-3.5 h-3.5 text-[#1B75BC]" />
                       <span>{ev.time}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>{ev.venue}</span>
+                      <MapPin className="w-3.5 h-3.5 text-[#F7A81B]" />
+                      <span className="text-[#6E7785]">{ev.venue}</span>
                     </div>
                   </div>
                 </div>
@@ -135,8 +131,8 @@ export const Events: React.FC = () => {
                   onClick={() => toggleRegister(ev.id)}
                   className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                     isRegistered
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20'
+                      ? 'bg-[#1B75BC]/20 text-[#74B9FF] border border-[#1B75BC]/50'
+                      : 'bg-[#F7A81B] hover:bg-[#E09614] text-[#0D0E12] shadow-md shadow-[#F7A81B]/20'
                   }`}
                 >
                   {isRegistered ? (

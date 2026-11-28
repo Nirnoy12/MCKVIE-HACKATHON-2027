@@ -29,9 +29,9 @@ export const App: React.FC = () => {
   return (
     <Router>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-[#05070D] text-slate-100 selection:bg-cyan-500 selection:text-black">
+      <div className="min-h-screen flex flex-col bg-[#0D0E12] text-[#F4F6F9] selection:bg-[#F7A81B] selection:text-[#0D0E12]">
         {/* Cyber grid background layer */}
-        <div className="fixed inset-0 bg-grid-pattern pointer-events-none opacity-40 z-0" />
+        <div className="fixed inset-0 bg-grid-pattern pointer-events-none opacity-50 z-0" />
         
         {/* Navigation Bar */}
         <Navbar />
