@@ -1,3 +1,4 @@
+import { ASSETS } from '../assets';
 import { Track, Prize, ScheduleItem, HackathonEvent, TeamMember, GalleryItem, FAQItem } from '../types';
 
 export const HACKATHON_CONFIG = {
@@ -315,7 +316,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 10, 2027",
     time: "05:00 PM - 07:00 PM IST",
     venue: "Online (Google Meet & YouTube Live)",
-    image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80",
+    image: ASSETS.mascotDuo,
     description: "A hands-on primer before the hackathon on architecting multi-agent systems, context memory, and production tool use."
   },
   {
@@ -327,7 +328,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 11, 2027",
     time: "06:30 PM - 08:00 PM IST",
     venue: "Online / Hybrid",
-    image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=800&q=80",
+    image: ASSETS.mascotSelfie,
     description: "Discover how zk-SNARKs and Layer-2 rollups will redefine decentralized applications and financial privacy in 2027."
   },
   {
@@ -339,7 +340,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 13, 2027",
     time: "01:00 AM - 02:00 AM IST",
     venue: "Computer Lab 3, MCKVIE",
-    image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80",
+    image: ASSETS.mascotSleeping,
     description: "Fix intentional memory leaks and syntax nightmares against the ticking clock. Instant cash bounties and mechanical keyboards for winners!"
   },
   {
@@ -351,7 +352,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 13, 2027",
     time: "03:30 PM - 04:30 PM IST",
     venue: "Seminar Hall 2, MCKVIE",
-    image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80",
+    image: ASSETS.mascotGuitar,
     description: "Tactical advice on how student builders can transition their hackathon prototypes into revenue-generating SaaS companies."
   },
   {
@@ -363,7 +364,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 12, 2027",
     time: "02:00 PM - 05:00 PM IST",
     venue: "IoT & Drone Fabrication Lab",
-    image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80",
+    image: ASSETS.cityWide,
     description: "Access Raspberry Pi 5 kits, ESP32 boards, LoRa transceivers, and 3D printers for teams tackling smart physical hardware tracks."
   },
   {
@@ -375,7 +376,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 12 - 13, 2027",
     time: "Ongoing 24/7",
     venue: "Mentor Lounge & Pods",
-    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+    image: ASSETS.mascotDuo,
     description: "Book 1-on-1 15-minute slots with architects from Google, Microsoft, Atlassian, and top startups for deep design critique."
   }
 ];
@@ -387,7 +388,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Patron & Principal",
     category: "Faculty Advisor",
     affiliation: "MCKV Institute of Engineering",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com",
     github: "https://github.com"
   },
@@ -397,7 +398,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Faculty Convener & Head, CSE",
     category: "Faculty Advisor",
     affiliation: "Dept. of Computer Science & Engg, MCKVIE",
-    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com"
   },
   {
@@ -406,7 +407,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Lead Student Organizer & Head of Tech",
     category: "Core Team",
     affiliation: "MCKVIE Hackathon Board 2027",
-    image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com/in/nirnoychatterjee",
     github: "https://github.com/Nirnoy12",
     twitter: "https://twitter.com"
@@ -417,7 +418,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Technical Operations Lead",
     category: "Tech Lead",
     affiliation: "Cloud & DevSecOps Lead, MCKVIE",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com",
     github: "https://github.com"
   },
@@ -427,7 +428,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Head of Design & Branding",
     category: "Core Team",
     affiliation: "UI/UX & Creative Director",
-    image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com",
     github: "https://github.com"
   },
@@ -437,7 +438,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Sponsorship & Industry Relations",
     category: "Core Team",
     affiliation: "Corporate Outreach Chair",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com"
   },
   {
@@ -446,7 +447,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Senior Staff Engineer",
     category: "Judge",
     affiliation: "Google Cloud India",
-    image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com"
   },
   {
@@ -455,7 +456,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Director of Engineering",
     category: "Judge",
     affiliation: "Microsoft Core Infrastructure",
-    image: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com"
   },
   {
@@ -464,7 +465,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "Fullstack Architect & Open Source Fellow",
     category: "Mentor",
     affiliation: "Red Hat Ecosystem",
-    image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com",
     github: "https://github.com"
   },
@@ -474,7 +475,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: "AI Research Scientist",
     category: "Mentor",
     affiliation: "Tata Consultancy Services Research",
-    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80",
+    image: '',
     linkedin: "https://linkedin.com"
   }
 ];
@@ -484,56 +485,56 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: "g1",
     title: "High Energy Hacking Floor",
     category: "Hacking",
-    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.cityHero,
     caption: "Teams collaborating deep into the night at MCKVIE Central Labs."
   },
   {
     id: "g2",
     title: "Mentorship in Full Swing",
     category: "Mentorship",
-    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.mascotDuo,
     caption: "Senior industry mentors reviewing system architecture and deployment graphs."
   },
   {
     id: "g3",
     title: "Grand Champions Felicitation",
     category: "Winners",
-    image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.mascotTrophy,
     caption: "Winners of previous edition receiving cash prize cheques and golden trophies."
   },
   {
     id: "g4",
     title: "Midnight Arcade & Foosball Break",
     category: "Fun",
-    image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.mascotGuitar,
     caption: "Hackers blowing off steam with arcade contests and acoustic jam sessions."
   },
   {
     id: "g5",
     title: "Hardware Prototyping & Soldering",
     category: "Hacking",
-    image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.cityWide,
     caption: "IoT track participants assembling telemetry micro-controllers and robotics gear."
   },
   {
     id: "g6",
     title: "Project Pitching to Executive Jury",
     category: "Winners",
-    image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.mascotSelfie,
     caption: "Finalist teams delivering 3-minute pitches to venture capitalists and tech leaders."
   },
   {
     id: "g7",
     title: "Opening Ceremony Packed Auditorium",
     category: "Hacking",
-    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.mascotSleeping,
     caption: "Over 600 attendees during the keynote address at Dr. B. C. Roy Auditorium."
   },
   {
     id: "g8",
     title: "Celebration & Confetti Drop",
     category: "Winners",
-    image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
+    image: ASSETS.logo,
     caption: "Closing gala confetti moment marking another legendary hackathon chapter."
   }
 ];
@@ -572,12 +573,12 @@ export const FAQS: FAQItem[] = [
 ];
 
 export const SPONSORS = [
-  { name: "Google Cloud", tier: "Title Partner", logo: "https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg" },
-  { name: "GitHub", tier: "Developer Partner", logo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg" },
-  { name: "Microsoft Azure", tier: "Cloud Sponsor", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg" },
-  { name: "Polygon", tier: "Web3 Track Partner", logo: "https://upload.wikimedia.org/wikipedia/commons/8/82/Polygon_blockchain_logo.png" },
-  { name: "Postman", tier: "API Partner", logo: "https://www.vectorlogo.zone/logos/getpostman/getpostman-icon.svg" },
-  { name: "Devfolio", tier: "Platform Partner", logo: "https://assets.devfolio.co/press/devfolio-logo.png" }
+  { name: "Google Cloud", tier: "Title Partner", logo: "" },
+  { name: "GitHub", tier: "Developer Partner", logo: "" },
+  { name: "Microsoft Azure", tier: "Cloud Sponsor", logo: "" },
+  { name: "Polygon", tier: "Web3 Track Partner", logo: "" },
+  { name: "Postman", tier: "API Partner", logo: "" },
+  { name: "Devfolio", tier: "Platform Partner", logo: "" }
 ];
 
 
@@ -588,7 +589,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Title Partner",
     tagline: "Empowering developers to build intelligent, scalable applications",
     description: "Providing $100,000+ in cloud computing infrastructure credits, Vertex AI APIs, and direct developer support for all finalists.",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/5/51/Google_Cloud_logo.svg",
+    logo: "",
     website: "https://cloud.google.com",
     bounty: "₹50,000 Vertex AI Innovation Bounty"
   },
@@ -598,7 +599,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Platinum",
     tagline: "The world's leading AI-powered developer platform",
     description: "Offering Copilot access, GitHub Student Developer Packs, and custom prize tracks for the best open-source contributions.",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg",
+    logo: "",
     website: "https://github.com",
     bounty: "₹30,000 Best Open Source Project Bounty"
   },
@@ -608,7 +609,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Platinum",
     tagline: "Invent with purpose on an open, enterprise cloud",
     description: "Azure OpenAI credits, serverless compute allocations, and fast-track interviews for highest-scoring engineers.",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
+    logo: "",
     website: "https://azure.microsoft.com",
     bounty: "₹30,000 Best Azure Architecture Award"
   },
@@ -618,7 +619,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Gold",
     tagline: "Fundamental infrastructure for the next web",
     description: "Sponsoring the decentralized application and Web3 tracks with dedicated bounty tracks and technical mentorship.",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/8/82/Polygon_blockchain_logo.png",
+    logo: "",
     website: "https://polygon.technology",
     bounty: "₹25,000 Polygon L2 DApp Challenge"
   },
@@ -628,7 +629,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Gold",
     tagline: "The modern platform for API design and development",
     description: "Free Postman enterprise student workspace licenses, official certification vouchers, and API development kits.",
-    logo: "https://www.vectorlogo.zone/logos/getpostman/getpostman-icon.svg",
+    logo: "",
     website: "https://www.postman.com",
     bounty: "₹20,000 Best API-First Solution"
   },
@@ -638,7 +639,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Silver",
     tagline: "India's premier community of makers and builders",
     description: "Official hackathon management and submission partner, providing seamless participant onboarding and live judging tools.",
-    logo: "https://assets.devfolio.co/press/devfolio-logo.png",
+    logo: "",
     website: "https://devfolio.co"
   },
   {
@@ -647,7 +648,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Silver",
     tagline: "Essential tools for software developers and teams",
     description: "Complimentary 1-year all-product IDE licenses for all winning and runner-up participants.",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/1/1a/JetBrains_Logo_2016.svg",
+    logo: "",
     website: "https://www.jetbrains.com"
   },
   {
@@ -656,7 +657,7 @@ export const DETAILED_SPONSORS: import('../types').Sponsor[] = [
     tier: "Community & Media",
     tagline: "Email for developers",
     description: "Providing high-throughput transactional email credits and SDKs for participant notification pipelines.",
-    logo: "https://raw.githubusercontent.com/resend/resend-node/main/.github/resend.png",
+    logo: "",
     website: "https://resend.com"
   }
 ];
