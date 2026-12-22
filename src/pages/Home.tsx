@@ -84,7 +84,7 @@ export const Home: React.FC = () => {
             >
               <div className="ambient-drift">
                 <img
-                  src={ASSETS.cityHero}
+                  src={ASSETS.cyberpunkMinionHero}
                   alt="Hooded hacker mascot in a neon cyberpunk city — MCKVIE Hackathon 2K27"
                   className="w-full h-auto block scale-110"
                   fetchPriority="high"
@@ -145,7 +145,7 @@ export const Home: React.FC = () => {
           </div>
 
           <div className="holo-screen aspect-[1600/1067]">
-            <img src={ASSETS.mascotDuo} alt="Two hacker mascots collaborating at a laptop" loading="lazy" />
+            <img src={ASSETS.mascotMinionDuo} alt="Two hacker mascots collaborating at a laptop" loading="lazy" />
           </div>
         </div>
 
@@ -236,7 +236,7 @@ export const Home: React.FC = () => {
           <div className="grid lg:grid-cols-[minmax(0,340px)_1fr] gap-12 items-start mt-12">
             <div className="relative max-w-sm mx-auto w-full">
               <img
-                src={ASSETS.mascotTrophy}
+                src={ASSETS.mascotMinionChampion}
                 alt="Hacker mascot lifting the MCKVIE Hackathon 2K27 trophy"
                 className="w-full h-auto block"
                 loading="lazy"

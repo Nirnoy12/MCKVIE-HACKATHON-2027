@@ -11,7 +11,7 @@ const categories = ['all', 'Hacking', 'Mentorship', 'Winners', 'Fun'];
 
 /** Supplied artwork with dark backgrounds — shown on dark panels; the rest use light holo-screens. */
 const isDarkArtwork = (src: string) =>
-  src === ASSETS.logo || src === ASSETS.mascotTrophy || src === ASSETS.cityHero || src === ASSETS.cityWide;
+  src === ASSETS.mckvieHackathonLogo || src === ASSETS.mascotMinionChampion || src === ASSETS.cyberpunkMinionHero || src === ASSETS.cyberpunkMinionCityscape;
 
 export const Gallery: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');

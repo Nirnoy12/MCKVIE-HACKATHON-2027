@@ -123,7 +123,7 @@ export const Contact: React.FC = () => {
           <div className="lg:col-span-5 space-y-5">
             <Reveal delay={1}>
               <div className="holo-screen aspect-[1333/1600] max-h-80 mx-auto p-3">
-                <img src={ASSETS.mascotSelfie} alt="Hacker mascot taking a selfie with a coffee" loading="lazy" />
+                <img src={ASSETS.mascotMinionSelfie} alt="Hacker mascot taking a selfie with a coffee" loading="lazy" />
                 <span className="absolute top-3 left-3 mono-label !text-xs !text-[#080909] bg-white px-2 py-1">Say hello</span>
               </div>
             </Reveal>

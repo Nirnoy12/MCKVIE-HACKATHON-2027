@@ -24,7 +24,7 @@ export const Footer: React.FC = () => (
         {/* Brand */}
         <div className="col-span-2 md:col-span-4 lg:col-span-4">
           <Link to="/" className="flex items-center gap-3" aria-label="MCKVIE Hackathon 2K27 — home">
-            <img src={ASSETS.logo} alt="MCKVIE Hackathon 2K27 logo" className="h-16 w-16 object-contain" loading="lazy" />
+            <img src={ASSETS.mckvieHackathonLogo} alt="MCKVIE Hackathon 2K27 logo" className="h-16 w-16 object-contain" loading="lazy" />
             <div>
               <span className="display text-sm text-[#F5F5F5] block">MCKVIE <span>2K27</span></span>
               <span className="mono-label mt-1 block">Innovate // Build // Transform</span>

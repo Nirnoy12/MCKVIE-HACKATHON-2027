@@ -316,7 +316,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 10, 2027",
     time: "05:00 PM - 07:00 PM IST",
     venue: "Online (Google Meet & YouTube Live)",
-    image: ASSETS.mascotDuo,
+    image: ASSETS.mascotMinionDuo,
     description: "A hands-on primer before the hackathon on architecting multi-agent systems, context memory, and production tool use."
   },
   {
@@ -328,7 +328,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 11, 2027",
     time: "06:30 PM - 08:00 PM IST",
     venue: "Online / Hybrid",
-    image: ASSETS.mascotSelfie,
+    image: ASSETS.mascotMinionSelfie,
     description: "Discover how zk-SNARKs and Layer-2 rollups will redefine decentralized applications and financial privacy in 2027."
   },
   {
@@ -340,7 +340,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 13, 2027",
     time: "01:00 AM - 02:00 AM IST",
     venue: "Computer Lab 3, MCKVIE",
-    image: ASSETS.mascotSleeping,
+    image: ASSETS.mascotMinionSleeping,
     description: "Fix intentional memory leaks and syntax nightmares against the ticking clock. Instant cash bounties and mechanical keyboards for winners!"
   },
   {
@@ -352,7 +352,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 13, 2027",
     time: "03:30 PM - 04:30 PM IST",
     venue: "Seminar Hall 2, MCKVIE",
-    image: ASSETS.mascotGuitar,
+    image: ASSETS.mascotMinionGuitarist,
     description: "Tactical advice on how student builders can transition their hackathon prototypes into revenue-generating SaaS companies."
   },
   {
@@ -364,7 +364,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 12, 2027",
     time: "02:00 PM - 05:00 PM IST",
     venue: "IoT & Drone Fabrication Lab",
-    image: ASSETS.cityWide,
+    image: ASSETS.cyberpunkMinionCityscape,
     description: "Access Raspberry Pi 5 kits, ESP32 boards, LoRa transceivers, and 3D printers for teams tackling smart physical hardware tracks."
   },
   {
@@ -376,7 +376,7 @@ export const EVENTS: HackathonEvent[] = [
     date: "March 12 - 13, 2027",
     time: "Ongoing 24/7",
     venue: "Mentor Lounge & Pods",
-    image: ASSETS.mascotDuo,
+    image: ASSETS.mascotMinionDuo,
     description: "Book 1-on-1 15-minute slots with architects from Google, Microsoft, Atlassian, and top startups for deep design critique."
   }
 ];
@@ -485,56 +485,56 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: "g1",
     title: "High Energy Hacking Floor",
     category: "Hacking",
-    image: ASSETS.cityHero,
+    image: ASSETS.cyberpunkMinionHero,
     caption: "Teams collaborating deep into the night at MCKVIE Central Labs."
   },
   {
     id: "g2",
     title: "Mentorship in Full Swing",
     category: "Mentorship",
-    image: ASSETS.mascotDuo,
+    image: ASSETS.mascotMinionDuo,
     caption: "Senior industry mentors reviewing system architecture and deployment graphs."
   },
   {
     id: "g3",
     title: "Grand Champions Felicitation",
     category: "Winners",
-    image: ASSETS.mascotTrophy,
+    image: ASSETS.mascotMinionChampion,
     caption: "Winners of previous edition receiving cash prize cheques and golden trophies."
   },
   {
     id: "g4",
     title: "Midnight Arcade & Foosball Break",
     category: "Fun",
-    image: ASSETS.mascotGuitar,
+    image: ASSETS.mascotMinionGuitarist,
     caption: "Hackers blowing off steam with arcade contests and acoustic jam sessions."
   },
   {
     id: "g5",
     title: "Hardware Prototyping & Soldering",
     category: "Hacking",
-    image: ASSETS.cityWide,
+    image: ASSETS.cyberpunkMinionCityscape,
     caption: "IoT track participants assembling telemetry micro-controllers and robotics gear."
   },
   {
     id: "g6",
     title: "Project Pitching to Executive Jury",
     category: "Winners",
-    image: ASSETS.mascotSelfie,
+    image: ASSETS.mascotMinionSelfie,
     caption: "Finalist teams delivering 3-minute pitches to venture capitalists and tech leaders."
   },
   {
     id: "g7",
     title: "Opening Ceremony Packed Auditorium",
     category: "Hacking",
-    image: ASSETS.mascotSleeping,
+    image: ASSETS.mascotMinionSleeping,
     caption: "Over 600 attendees during the keynote address at Dr. B. C. Roy Auditorium."
   },
   {
     id: "g8",
     title: "Celebration & Confetti Drop",
     category: "Winners",
-    image: ASSETS.logo,
+    image: ASSETS.mckvieHackathonLogo,
     caption: "Closing gala confetti moment marking another legendary hackathon chapter."
   }
 ];

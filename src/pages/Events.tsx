@@ -115,7 +115,7 @@ export const Events: React.FC = () => {
         <Reveal>
           <div className="cyber-panel hover-lift spotlight mt-16 grid md:grid-cols-[260px_1fr] gap-6 items-center p-6 md:p-8">
             <div className="holo-screen aspect-[1599/1280] max-h-64 mx-auto w-full">
-              <img src={ASSETS.mascotGuitar} alt="Guitar-playing hacker mascot" loading="lazy" />
+              <img src={ASSETS.mascotMinionGuitarist} alt="Guitar-playing hacker mascot" loading="lazy" />
             </div>
             <div>
               <div className="mono-label mono-label--hot mb-3">// community & entertainment</div>

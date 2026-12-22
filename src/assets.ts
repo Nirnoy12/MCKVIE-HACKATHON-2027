@@ -7,32 +7,32 @@
  *
  * Add a new supplied image here once, then reference it via ASSETS.<key>.
  */
-import logo from '../images/IMG-20261121-WA0010.jpg';
-import mascotDuo from '../images/IMG-20261122-WA0002.jpg';
-import mascotGuitar from '../images/IMG-20261122-WA0003.jpg';
-import mascotSelfie from '../images/IMG-20261122-WA0004.jpg';
-import mascotSleeping from '../images/IMG-20261122-WA0005.jpg';
-import mascotTrophy from '../images/IMG-20261122-WA0006.jpg';
-import cityHero from '../images/IMG-20261123-WA0007.jpg';
-import cityWide from '../images/IMG-20261221-WA0015.jpg';
+import mckvieHackathonLogo from '../images/mckvie-hackathon-logo.jpg';
+import mascotMinionDuo from '../images/mascot-minion-duo.jpg';
+import mascotMinionGuitarist from '../images/mascot-minion-guitarist.jpg';
+import mascotMinionSelfie from '../images/mascot-minion-selfie.jpg';
+import mascotMinionSleeping from '../images/mascot-minion-sleeping.jpg';
+import mascotMinionChampion from '../images/mascot-minion-champion.jpg';
+import cyberpunkMinionHero from '../images/cyberpunk-minion-hero.jpg';
+import cyberpunkMinionCityscape from '../images/cyberpunk-minion-cityscape.jpg';
 
 export const ASSETS = {
   /** Main MCKVIE Hackathon 2K27 emblem (dark background). */
-  logo,
+  mckvieHackathonLogo,
   /** Two hacker mascots collaborating — About / collaboration. */
-  mascotDuo,
+  mascotMinionDuo,
   /** Guitar-playing mascot — entertainment / community. */
-  mascotGuitar,
+  mascotMinionGuitarist,
   /** Selfie mascot — social engagement / contact. */
-  mascotSelfie,
+  mascotMinionSelfie,
   /** Sleeping mascot — fun / night schedule / loading states. */
-  mascotSleeping,
-  /** Trophy mascot — prizes / winners. */
-  mascotTrophy,
+  mascotMinionSleeping,
+  /** Champion mascot — prizes / winners. */
+  mascotMinionChampion,
   /** Cyberpunk city + hooded hacker — hero artwork. */
-  cityHero,
+  cyberpunkMinionHero,
   /** Cyberpunk city skyline — atmospheric backgrounds. */
-  cityWide,
+  cyberpunkMinionCityscape,
 } as const;
 
 export type AssetKey = keyof typeof ASSETS;

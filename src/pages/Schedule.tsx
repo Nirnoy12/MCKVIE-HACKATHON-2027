@@ -63,7 +63,7 @@ export const Schedule: React.FC = () => {
         {/* Night ops strip */}
         <div className="mt-10 cyber-panel cyber-panel--flat flex flex-col sm:flex-row items-center gap-5 p-5 max-w-4xl mx-auto">
           <div className="holo-screen h-24 w-28 sm:h-20 sm:w-28 shrink-0">
-            <img src={ASSETS.mascotSleeping} alt="Sleeping hacker mascot at the keyboard" loading="lazy" />
+            <img src={ASSETS.mascotMinionSleeping} alt="Sleeping hacker mascot at the keyboard" loading="lazy" />
           </div>
           <div>
             <p className="mono-label mono-label--hot mb-1">// night ops protocol</p>

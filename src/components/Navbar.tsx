@@ -75,7 +75,7 @@ export const Navbar: React.FC = () => {
         {/* Logo + wordmark */}
         <Link to="/" className="flex items-center gap-2.5 group shrink-0" aria-label="MCKVIE Hackathon 2K27 — home">
           <img
-            src={ASSETS.logo}
+            src={ASSETS.mckvieHackathonLogo}
             alt="MCKVIE Hackathon 2K27 logo"
             className="h-10 w-10 sm:h-11 sm:w-11 object-contain"
             loading="eager"
