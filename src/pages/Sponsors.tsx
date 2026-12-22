@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Building2, ExternalLink, Download, Sparkles, Check, ArrowRight, Users, TrendingUp, Code2, Award, Mail } from 'lucide-react';
 import { DETAILED_SPONSORS, SPONSORSHIP_TIERS } from '../data/mockData';
 import { Reveal } from '../components/Reveal';
+import { FlipTile } from '../components/FlipTile';
 import { SectionHeading } from '../components/SectionHeading';
 
 const EMAIL = 'nirnoychatterjee2004@gmail.com';
@@ -115,25 +116,38 @@ Phone: +91 33 2654 9315 / 17
             <div className={`grid gap-4 ${group.items.length > 2 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2'}`}>
               {group.items.map((sp, i) => (
                 <Reveal key={sp.id} delay={(i % 3 + 1) as 1 | 2 | 3}>
-                  <article className={`cyber-panel h-full p-6 flex flex-col ${group.hot ? '!border-[#E5FF00]/45' : ''}`}>
-                    <div className="flex items-start justify-between gap-3 mb-4">
-                      <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
-                        <Building2 className="w-5 h-5 text-[#E5FF00]" />
+                  <FlipTile
+                    height={300}
+                    ariaLabel={`${sp.name} — flip for details`}
+                    front={
+                      <>
+                        <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
+                          <Building2 className="w-5 h-5 text-[#E5FF00]" />
+                        </div>
+                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#F5F5F5] mt-6 mb-1">{sp.name}</h3>
+                        <p className="mono-label text-[#E5FF00] mb-3">{tierLabel(sp.tier)}</p>
+                        <p className="text-xs text-[#FFD21F]">{sp.tagline}</p>
+                        <span className="mono-label mt-auto pt-4 border-t border-white/10">Flip for details</span>
+                      </>
+                    }
+                    back={
+                      <div
+                        className="h-full flex flex-col"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="mono-label text-[#E5FF00] mb-3">{tierLabel(sp.tier)}</span>
+                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-2">{sp.name}</h3>
+                        <p className="text-xs text-[#A0A0A0] leading-relaxed">{sp.description}</p>
+                        {sp.bounty && (
+                          <p className="mono-label text-[#E5FF00] mt-3">{sp.bounty}</p>
+                        )}
+                        <a href={sp.website} target="_blank" rel="noopener noreferrer" className="btn btn--ghost w-full mt-auto">
+                          Visit partner <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
                       </div>
-                      <a href={sp.website} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`Visit ${sp.name}`}>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                    <h3 className="font-['Orbitron'] text-sm font-bold text-[#F5F5F5] mb-1">{sp.name}</h3>
-                    <p className="mono-label mono-label--hot !text-[9px] mb-3">{tierLabel(sp.tier)}</p>
-                    <p className="text-xs text-[#FFD21F] mb-2">{sp.tagline}</p>
-                    <p className="text-xs text-[#A0A0A0] leading-relaxed flex-1">{sp.description}</p>
-                    {sp.bounty && (
-                      <div className="mt-4 pt-3 border-t border-white/10 mono-label mono-label--hot !text-[9px] flex items-center gap-2">
-                        <Sparkles className="w-3 h-3" /> {sp.bounty}
-                      </div>
-                    )}
-                  </article>
+                    }
+                  />
                 </Reveal>
               ))}
             </div>

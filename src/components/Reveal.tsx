@@ -3,21 +3,21 @@ import React, { useEffect, useRef, useState } from 'react';
 interface RevealProps {
   children: React.ReactNode;
   className?: string;
-  /** default: y18/.45s · soft: y12/.32s · late: y20/.5s · attraction: y26/.7s */
-  variant?: 'default' | 'soft' | 'late' | 'attraction';
-  /** Stagger step, 0.08s each — matches the source site's stagger. */
+  /** default: token reveal distance · soft: nav-item · late: card · attraction: GSAP card · split: split-line */
+  variant?: 'default' | 'soft' | 'late' | 'attraction' | 'split';
   delay?: number;
   id?: string;
 }
 
 const variants = {
-  default: { y: 18, duration: 0.45, step: 0.08 },
-  soft: { y: 12, duration: 0.32, step: 0.04 },
-  late: { y: 20, duration: 0.5, step: 0.08 },
-  attraction: { y: 26, duration: 0.7, step: 0.14 },
+  default: { desktopY: 32, mobileY: 16, duration: 'var(--duration-base)', step: '0.055s' },
+  soft: { desktopY: 16, mobileY: 12, duration: '0.32s', step: '0.045s' },
+  late: { desktopY: 20, mobileY: 16, duration: 'var(--duration-base)', step: '0.055s' },
+  attraction: { desktopY: 26, mobileY: 18, duration: '0.7s', step: '0.14s' },
+  split: { desktopY: 12, mobileY: 8, duration: 'var(--duration-base)', step: '0.065s' },
 } as const;
 
-/** Framer-style whileInView: viewport once, amount .3, ease [.22,1,.36,1]. */
+/** Framer-style whileInView using UTOPIA's distance, duration and stagger tokens. */
 export const Reveal: React.FC<RevealProps> = ({
   children,
   className = '',
@@ -50,18 +50,14 @@ export const Reveal: React.FC<RevealProps> = ({
   }, []);
 
   const style = {
-    '--reveal-y': `${config.y}px`,
-    '--reveal-duration': `${config.duration}s`,
-    '--reveal-delay': `${delay * config.step}s`,
+    '--reveal-y-desktop': `${config.desktopY}px`,
+    '--reveal-y-mobile': `${config.mobileY}px`,
+    '--reveal-duration': config.duration,
+    '--reveal-delay': `calc(${config.step} * ${delay})`,
   } as React.CSSProperties;
 
   return (
-    <div
-      ref={ref}
-      id={id}
-      style={style}
-      className={`reveal ${visible ? 'is-visible' : ''} ${className}`.trim()}
-    >
+    <div ref={ref} id={id} style={style} className={`reveal ${visible ? 'is-visible' : ''} ${className}`.trim()}>
       {children}
     </div>
   );

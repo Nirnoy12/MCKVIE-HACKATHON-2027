@@ -4,6 +4,10 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgress } from './components/ScrollProgress';
+import { RouteWipe } from './components/RouteWipe';
+import { AtmosphereLayers } from './components/AtmosphereLayers';
+import { SwarmOverlay } from './components/SwarmOverlay';
+import { SectionSidebar } from './components/SectionSidebar';
 import { Home } from './pages/Home';
 import { Schedule } from './pages/Schedule';
 import { Events } from './pages/Events';
@@ -28,6 +32,10 @@ export const App: React.FC = () => (
     <div className="min-h-screen flex flex-col bg-[#080909] text-[#F5F5F5]">
       <ScrollProgress />
       <CustomCursor />
+      <RouteWipe />
+      <AtmosphereLayers />
+      <SwarmOverlay />
+      <SectionSidebar />
       <Navbar />
       <main className="flex-grow relative z-10">
         <Routes>

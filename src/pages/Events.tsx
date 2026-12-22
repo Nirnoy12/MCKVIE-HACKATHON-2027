@@ -3,6 +3,7 @@ import { Sparkles, Calendar, Clock, MapPin, Check, Bookmark, Mic, Cpu, Zap, User
 import { EVENTS } from '../data/mockData';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
+import { FlipTile } from '../components/FlipTile';
 import { ASSETS } from '../assets';
 
 const filterOptions = ['all', 'Workshop', 'Keynote', 'Mini-Challenge', 'Networking'];
@@ -55,45 +56,56 @@ export const Events: React.FC = () => {
             const isRegistered = registeredEvents[ev.id];
             return (
               <Reveal key={ev.id} variant="attraction" delay={i}>
-                <article className="cyber-panel hover-lift spotlight h-full flex flex-col">
-                  {/* Icon cover */}
-                  <div className="relative h-36 overflow-hidden grid-bg border-b border-white/10 flex items-center justify-center">
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#E5FF00]/[0.07] via-transparent to-[#00E5FF]/[0.06]" aria-hidden="true" />
-                    <Icon className="w-14 h-14 text-[#E5FF00]/45" strokeWidth={1} />
-                    <span className="absolute top-3 left-3 chip chip--hot !text-[9px]">{ev.category}</span>
-                    <span className="absolute bottom-3 right-3 mono-label !text-[9px]">// 0{i + 1}</span>
-                  </div>
-
-                  <div className="p-5 flex-1 flex flex-col">
-                    <h3 className="font-['Orbitron'] text-sm font-bold text-[#F5F5F5] mb-3 leading-snug">{ev.title}</h3>
-                    <p className="text-xs text-[#A0A0A0] leading-relaxed mb-5 flex-1">{ev.description}</p>
-
-                    <div className="flex items-center gap-3 p-3 rounded-lg bg-[#080909]/70 border border-white/10 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-[#E5FF00]/10 border border-[#E5FF00]/30 flex items-center justify-center text-[#E5FF00] font-['Orbitron'] text-xs font-bold shrink-0">
-                        {ev.speaker.charAt(0)}
+                <FlipTile
+                  height={420}
+                  ariaLabel={`${ev.title} — flip for details and RSVP`}
+                  front={
+                    <div className="h-full flex flex-col -m-6">
+                      <div className="relative h-36 overflow-hidden grid-bg border-b border-white/10 flex items-center justify-center shrink-0">
+                        <Icon className="w-14 h-14 text-[#E5FF00]/45" strokeWidth={1} />
+                        <span className="absolute top-3 left-3 chip chip--hot !text-[9px]">{ev.category}</span>
+                        <span className="absolute bottom-3 right-3 mono-label !text-[9px]">0{i + 1}</span>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#F5F5F5] truncate">{ev.speaker}</p>
-                        <p className="text-[10px] text-[#A0A0A0] truncate">{ev.role}</p>
+                      <div className="p-5 flex-1 flex flex-col">
+                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#F5F5F5] mb-3 leading-snug">{ev.title}</h3>
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#080909]/70 border border-white/10 mt-auto">
+                          <div className="w-8 h-8 rounded-lg bg-[#E5FF00]/10 border border-[#E5FF00]/30 flex items-center justify-center text-[#E5FF00] font-['Orbitron'] text-xs font-medium shrink-0">
+                            {ev.speaker.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[#F5F5F5] truncate">{ev.speaker}</p>
+                            <p className="text-[10px] text-[#A0A0A0] truncate">{ev.role}</p>
+                          </div>
+                        </div>
+                        <span className="mono-label mt-4">Flip for details & RSVP</span>
                       </div>
                     </div>
-
-                    <div className="space-y-2 mono-label !text-[9px] !tracking-[0.12em] border-t border-white/10 pt-4">
-                      <div className="flex items-center gap-2"><Calendar className="w-3 h-3 text-[#E5FF00]" />{ev.date}</div>
-                      <div className="flex items-center gap-2"><Clock className="w-3 h-3 text-[#E5FF00]" />{ev.time}</div>
-                      <div className="flex items-center gap-2"><MapPin className="w-3 h-3 text-[#E5FF00]" />{ev.venue}</div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleRegister(ev.id)}
-                      className={`btn w-full mt-5 ${isRegistered ? 'btn--ghost !border-[#00E5FF]/40 !text-[#00E5FF]' : 'btn--hot'}`}
-                      aria-pressed={isRegistered}
+                  }
+                  back={
+                    <div
+                      className="h-full flex flex-col"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      {isRegistered ? <><Check className="w-4 h-4" /> RSVP confirmed</> : <><Bookmark className="w-4 h-4" /> Reserve free seat</>}
-                    </button>
-                  </div>
-                </article>
+                      <span className="mono-label text-[#E5FF00] mb-3">{ev.category} // 0{i + 1}</span>
+                      <h3 className="text-sm font-medium text-[#F5F5F5] mb-3 leading-snug">{ev.title}</h3>
+                      <p className="text-xs text-[#A0A0A0] leading-relaxed">{ev.description}</p>
+                      <div className="space-y-2 mono-label mt-4 border-t border-white/10 pt-4">
+                        <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.date}</div>
+                        <div className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.time}</div>
+                        <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.venue}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleRegister(ev.id)}
+                        className={`btn w-full mt-auto ${isRegistered ? 'btn--ghost !border-[#00E5FF]/40 !text-[#00E5FF]' : 'btn--hot'}`}
+                        aria-pressed={isRegistered}
+                      >
+                        {isRegistered ? <><Check className="w-4 h-4" /> RSVP confirmed</> : <><Bookmark className="w-4 h-4" /> Reserve free seat</>}
+                      </button>
+                    </div>
+                  }
+                />
               </Reveal>
             );
           })}

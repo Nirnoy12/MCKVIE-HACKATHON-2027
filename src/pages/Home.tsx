@@ -8,6 +8,7 @@ import {
 import { CountdownTimer } from '../components/CountdownTimer';
 import { SectionHeading } from '../components/SectionHeading';
 import { Reveal } from '../components/Reveal';
+import { FlipTile } from '../components/FlipTile';
 import { ASSETS } from '../assets';
 import { HACKATHON_CONFIG, TRACKS, PRIZES, FAQS, SPONSORS } from '../data/mockData';
 
@@ -44,7 +45,7 @@ export const Home: React.FC = () => {
               Registration open
             </p>
 
-            <h1 className="parallax-far display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-[4rem] text-[#F5F5F5]">
+            <h1 className="parallax-far mix-difference-hero display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-[4rem] text-[#F5F5F5]">
               MCKVIE
               <br />
               <span className="text-gradient-hot glitch inline-block" data-text="HACKATHON">HACKATHON</span>
@@ -53,6 +54,7 @@ export const Home: React.FC = () => {
             </h1>
 
             <p className="mt-6 text-lg text-[#A0A0A0]">Innovate • Build • Transform</p>
+            <p className="water-reflection-text mt-10 font-['Orbitron'] text-sm tracking-[0.2em] text-[#FFD21F]" aria-hidden="true">Innovate • Build • Transform</p>
             <p className="mt-4 text-sm text-[#A0A0A0] leading-6 max-w-xl">
               600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.
             </p>
@@ -150,11 +152,26 @@ export const Home: React.FC = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-16">
           {advantages.map((a, i) => (
             <Reveal key={a.title} variant="soft" delay={i}>
-              <div className="cyber-panel hover-lift spotlight p-6 h-full">
-                <a.icon className="w-[18px] h-[18px] text-[#A0A0A0]" />
-                <h3 className="text-sm font-medium text-[#F5F5F5] mt-6 mb-2">{a.title}</h3>
-                <p className="text-sm text-[#A0A0A0] leading-6">{a.copy}</p>
-              </div>
+              <FlipTile
+                height={220}
+                ariaLabel={`${a.title} — flip for details`}
+                front={
+                  <>
+                    <a.icon className="w-[18px] h-[18px] text-[#E5FF00]" />
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mt-auto mb-2">{a.title}</h3>
+                    <p className="text-sm text-[#A0A0A0] leading-6">{a.copy}</p>
+                  </>
+                }
+                back={
+                  <>
+                    <span className="mono-label text-[#E5FF00]">// {a.title}</span>
+                    <p className="text-sm text-[#A0A0A0] leading-6 mt-auto">{a.copy}</p>
+                    <Link to="/schedule" className="text-sm text-[#E5FF00] mt-4 flex items-center gap-2">
+                      See the schedule <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </>
+                }
+              />
             </Reveal>
           ))}
         </div>
@@ -173,15 +190,33 @@ export const Home: React.FC = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
           {TRACKS.map((track, i) => (
             <Reveal key={track.id} delay={i} className="h-full">
-              <article className="cyber-panel hover-lift spotlight p-6 h-full">
-                <div className="flex items-center justify-between mb-6">
-                  {trackIcon(track.icon)}
-                  <span className="mono-label tabular-nums">0{i + 1}</span>
-                </div>
-                <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{track.title}</h3>
-                <p className="text-sm text-[#A0A0A0] leading-6 min-h-[96px]">{track.description}</p>
-                <p className="mono-label mt-6 pt-4 border-t border-white/10">{track.tags.map((t) => `#${t}`).join('  ')}</p>
-              </article>
+              <FlipTile
+                height={300}
+                ariaLabel={`${track.title} — flip for tags`}
+                front={
+                  <>
+                    <div className="flex items-center justify-between mb-6">
+                      {trackIcon(track.icon)}
+                      <span className="mono-label tabular-nums">0{i + 1}</span>
+                    </div>
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{track.title}</h3>
+                    <p className="text-sm text-[#A0A0A0] leading-6">{track.description}</p>
+                    <span className="mono-label mt-auto pt-4 border-t border-white/10">Click or drag to flip</span>
+                  </>
+                }
+                back={
+                  <>
+                    <span className="mono-label text-[#E5FF00]">Track 0{i + 1} // tags</span>
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mt-4">{track.title}</h3>
+                    <div className="flex flex-wrap gap-2 mt-6">
+                      {track.tags.map((t) => <span key={t} className="chip">{`#${t}`}</span>)}
+                    </div>
+                    <Link to="/contact" className="text-sm text-[#E5FF00] mt-auto flex items-center gap-2">
+                      Register for this track <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </>
+                }
+              />
             </Reveal>
           ))}
         </div>
@@ -213,18 +248,31 @@ export const Home: React.FC = () => {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {PRIZES.map((prize, i) => (
                 <Reveal key={prize.id} variant="soft" delay={i} className="h-full">
-                  <div className={`cyber-panel hover-lift spotlight p-6 h-full ${i === 0 ? 'border-[#E5FF00]/40' : ''}`}>
-                    <p className="mono-label mb-4">{prize.badge}</p>
-                    <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{prize.title}</h3>
-                    <p className={`text-2xl font-medium tabular-nums mb-6 ${i === 0 ? 'text-[#E5FF00]' : 'text-[#F5F5F5]'}`}>{prize.amount}</p>
-                    <ul className="space-y-3 border-t border-white/10 pt-5">
-                      {prize.perks.map((perk) => (
-                        <li key={perk} className="flex gap-3 text-sm text-[#A0A0A0] leading-5">
-                          <span className="w-1 h-1 rounded-full bg-[#A0A0A0] mt-2 shrink-0" />{perk}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <FlipTile
+                    height={300}
+                    ariaLabel={`${prize.title} — flip for perks`}
+                    front={
+                      <>
+                        <p className="mono-label mb-4">{prize.badge}</p>
+                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{prize.title}</h3>
+                        <p className={`text-2xl font-medium tabular-nums mb-auto ${i === 0 ? 'text-[#E5FF00]' : 'text-[#F5F5F5]'}`}>{prize.amount}</p>
+                        <span className="mono-label pt-4 border-t border-white/10">Flip for perks</span>
+                      </>
+                    }
+                    back={
+                      <>
+                        <p className="mono-label text-[#E5FF00] mb-4">{prize.badge}</p>
+                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-4">{prize.title}</h3>
+                        <ul className="space-y-3">
+                          {prize.perks.map((perk) => (
+                            <li key={perk} className="flex gap-3 text-sm text-[#A0A0A0] leading-5">
+                              <span className="w-1 h-1 rounded-full bg-[#E5FF00] mt-2 shrink-0" />{perk}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    }
+                  />
                 </Reveal>
               ))}
             </div>
@@ -238,10 +286,23 @@ export const Home: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mt-4">
           {SPONSORS.map((sponsor, i) => (
             <Reveal key={sponsor.name} variant="soft" delay={i}>
-              <div className="cyber-panel hover-lift spotlight min-h-[96px] flex flex-col items-center justify-center text-center p-4">
-                <span className="text-sm font-medium text-[#F5F5F5]">{sponsor.name}</span>
-                <span className="mono-label mt-2">{sponsor.tier}</span>
-              </div>
+              <FlipTile
+                height={120}
+                ariaLabel={`${sponsor.name} — flip for tier`}
+                front={
+                  <div className="h-full flex flex-col items-center justify-center text-center">
+                    <span className="text-sm font-medium text-[#F5F5F5]">{sponsor.name}</span>
+                    <span className="mono-label mt-2">{sponsor.tier}</span>
+                  </div>
+                }
+                back={
+                  <div className="h-full flex flex-col items-center justify-center text-center">
+                    <span className="mono-label text-[#E5FF00]">Partner</span>
+                    <span className="text-sm text-[#F5F5F5] mt-2">{sponsor.name}</span>
+                    <Link to="/sponsors" className="text-xs text-[#E5FF00] mt-2">View partnerships</Link>
+                  </div>
+                }
+              />
             </Reveal>
           ))}
         </div>
@@ -258,7 +319,8 @@ export const Home: React.FC = () => {
           <div className="px-5 py-4 border-b border-white/10 mono-label">Support · MCKVIE 2K27</div>
           <div className="divide-y divide-white/10">
             {FAQS.map((faq, idx) => (
-              <div key={faq.question}>
+              <Reveal key={faq.question} variant="split" delay={idx}>
+              <div>
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
@@ -279,6 +341,7 @@ export const Home: React.FC = () => {
                   </div>
                 )}
               </div>
+              </Reveal>
             ))}
           </div>
         </div>

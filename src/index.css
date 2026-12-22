@@ -353,10 +353,13 @@ select.field option { background: var(--charcoal); }
    duration .45/.5/.32s, ease cubic-bezier(.22,1,.36,1), viewport once. */
 .reveal {
   opacity: 0;
-  transform: translateY(var(--reveal-y, 18px));
+  transform: translateY(var(--reveal-y-desktop, 32px));
   transition:
-    opacity var(--reveal-duration, 0.45s) var(--ease-reveal) var(--reveal-delay, 0s),
-    transform var(--reveal-duration, 0.45s) var(--ease-reveal) var(--reveal-delay, 0s);
+    opacity var(--reveal-duration, var(--duration-base)) var(--ease-reveal) var(--reveal-delay, 0s),
+    transform var(--reveal-duration, var(--duration-base)) var(--ease-reveal) var(--reveal-delay, 0s);
+}
+@media (max-width: 767px) {
+  .reveal { transform: translateY(var(--reveal-y-mobile, 16px)); }
 }
 .reveal.is-visible { opacity: 1; transform: none; }
 
@@ -406,6 +409,44 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
 }
 .drawer-in { animation: drawer-in 0.2s var(--ease-enter) both; }
 
+/* Typographic visual treatments (UTOPIA mechanisms) */
+.mix-difference-hero { mix-blend-mode: difference; color: #F5F5F5; }
+.water-reflection-text {
+  transform: perspective(580px) rotateX(40deg) scaleY(-0.74);
+  transform-origin: center top;
+  filter: url(#utopia-water-ripple);
+  mix-blend-mode: screen;
+  opacity: 0.34;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Grain + idle layers */
+.grain-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+.is-idle .ambient-drift { animation-duration: 18s; }
+.is-idle .beam-layer { animation-duration: 10s; }
+
+/* Radial-iris route wipe */
+@keyframes iris-wipe {
+  0% { clip-path: circle(0% at 50% 50%); opacity: 1; }
+  45% { clip-path: circle(75% at 50% 50%); opacity: 1; }
+  100% { clip-path: circle(150% at 50% 50%); opacity: 0; }
+}
+.route-wipe {
+  position: fixed; inset: 0; z-index: 200; pointer-events: none;
+  background: var(--toxic);
+  animation: iris-wipe 0.6s cubic-bezier(0.8, 0, 0.2, 1) both;
+}
+
 /* Pointer-tracked spotlight (UTOPIA sets --spot-x / --spot-y on pointer move) */
 .spotlight { position: relative; }
 .spotlight::after {
@@ -428,6 +469,10 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
   position: fixed; top: 0; left: 0; right: 0; height: 2px;
   background: var(--toxic); transform-origin: left center;
   transform: scaleX(0); z-index: 60; pointer-events: none;
+}
+.scroll-rail {
+  position: fixed; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 28px; z-index: 60; pointer-events: none;
 }
 
 @keyframes float-y {
@@ -534,7 +579,8 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
 .spin-36 { animation: ambient-spin 36s linear infinite; }
 
 .flip-stage { position: relative; display: inline-block; perspective: 400px; }
-.flip-base { visibility: hidden; }
+/* Base digit is always visible; the two halves animate over it so no half ever disappears. */
+.flip-base { display: block; }
 .flip-half {
   position: absolute;
   inset: 0;
@@ -572,5 +618,7 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
   .marquee-track, .ambient-drift, .beam-layer, .flip-half, .drawer-in, .scroll-progress { transform: none !important; }
   .hero-stagger > * { animation: none !important; opacity: 1; transform: none; }
   .hover-lift:hover { transform: none !important; }
-  .scroll-progress { display: none !important; }
+  .scroll-progress, .scroll-rail, .route-wipe { display: none !important; }
+  .route-wipe { animation: none !important; }
+  .water-reflection-text { transform: none !important; filter: none !important; opacity: 0.2; }
 }

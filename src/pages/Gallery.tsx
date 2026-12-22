@@ -3,6 +3,7 @@ import { Camera, X, ZoomIn, Image as ImageIcon } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/mockData';
 import { GalleryItem } from '../types';
 import { Reveal } from '../components/Reveal';
+import { FlipTile } from '../components/FlipTile';
 import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
 
@@ -59,28 +60,46 @@ export const Gallery: React.FC = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
           {filteredItems.map((item, i) => (
             <Reveal key={item.id} delay={(i % 3 + 1) as 1 | 2 | 3}>
-              <button
-                type="button"
-                onClick={() => setSelectedPhoto(item)}
-                data-cursor="view"
-                className="cyber-panel hover-lift spotlight w-full text-left overflow-hidden group block"
-                aria-label={`Open ${item.title}`}
-              >
-                <div className={`aspect-[4/3] w-full overflow-hidden flex items-center justify-center p-2 ${isDarkArtwork(item.image) ? 'bg-[#080909]' : 'bg-[#EDEFF2]'}`}>
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    className={`w-full h-full ${isDarkArtwork(item.image) ? 'object-cover' : 'object-contain'}`}
-                  />
-                </div>
-                <div className="p-4">
-                  <span className="mono-label mono-label--hot block mb-1">{item.category}</span>
-                  <h3 className="text-sm font-bold text-[#F5F5F5] mb-1">{item.title}</h3>
-                  <p className="text-[11px] text-[#A0A0A0] line-clamp-2">{item.caption}</p>
-                  <ZoomIn className="w-4 h-4 text-[#E5FF00] mt-3 opacity-60 group-hover:opacity-100 transition-opacity" />
-                </div>
-              </button>
+              <FlipTile
+                height={340}
+                ariaLabel={`${item.title} — flip for details`}
+                front={
+                  <div className="h-full flex flex-col -m-6">
+                    <div className={`aspect-[4/3] w-full overflow-hidden flex items-center justify-center p-2 shrink-0 ${isDarkArtwork(item.image) ? 'bg-[#080909]' : 'bg-[#EDEFF2]'}`}>
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        draggable={false}
+                        className={`w-full h-full ${isDarkArtwork(item.image) ? 'object-cover' : 'object-contain'}`}
+                      />
+                    </div>
+                    <div className="p-4 flex-1">
+                      <span className="mono-label text-[#E5FF00] block mb-1">{item.category}</span>
+                      <h3 className="text-sm font-medium text-[#F5F5F5] mb-2">{item.title}</h3>
+                      <span className="mono-label">Flip for caption</span>
+                    </div>
+                  </div>
+                }
+                back={
+                  <div
+                    className="h-full flex flex-col"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="mono-label text-[#E5FF00] mb-3">{item.category}</span>
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{item.title}</h3>
+                    <p className="text-xs text-[#A0A0A0] leading-relaxed">{item.caption}</p>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPhoto(item)}
+                      className="btn btn--hot w-full mt-auto"
+                    >
+                      <ZoomIn className="w-4 h-4" /> Open preview
+                    </button>
+                  </div>
+                }
+              />
             </Reveal>
           ))}
         </div>

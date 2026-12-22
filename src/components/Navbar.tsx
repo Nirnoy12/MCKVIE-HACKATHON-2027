@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { ASSETS } from '../assets';
@@ -18,6 +18,7 @@ const navLinks = [
 export const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -28,6 +29,39 @@ export const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => { setIsOpen(false); }, [location.pathname]);
+
+  // UTOPIA drawer spring: stiffness 300, damping 32, mass 1.
+  useEffect(() => {
+    const el = drawerRef.current;
+    if (!el || !isOpen) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      return;
+    }
+    let x = 0;
+    let v = 0;
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.032);
+      last = now;
+      const acceleration = (-300 * (x - 1) - 32 * v);
+      v += acceleration * dt;
+      x += v * dt;
+      const p = Math.min(Math.max(x, 0), 1.2);
+      el.style.opacity = String(Math.min(p, 1));
+      el.style.transform = `translateY(${(1 - p) * -16}px)`;
+      if (Math.abs(x - 1) > 0.002 || Math.abs(v) > 0.01) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen]);
 
   return (
     <header
@@ -89,7 +123,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile drawer */}
       {isOpen && (
-        <nav id="mobile-nav" className="drawer-in lg:hidden container-x mt-3 pb-5" aria-label="Mobile navigation">
+        <nav ref={drawerRef} id="mobile-nav" className="lg:hidden container-x mt-3 pb-5" aria-label="Mobile navigation" style={{ opacity: 0 }}>
           <div className="cyber-panel p-3 grid grid-cols-2 gap-2">
             {navLinks.map((link, i) => (
               <NavLink
