@@ -1,131 +1,209 @@
-import React, { useState } from 'react';
-import { Users, Linkedin, Github, Twitter, ShieldCheck } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Linkedin, Github, Twitter, ShieldCheck, Mail, X } from 'lucide-react';
 import { TEAM_MEMBERS } from '../data/mockData';
+import { TeamMember } from '../types';
+import { Reveal } from '../components/Reveal';
+import { SectionHeading } from '../components/SectionHeading';
+import { FlipTile } from '../components/FlipTile';
+import OrbitImages from '../components/OrbitImages';
+
+const categories = ['all', 'Core Team', 'Faculty Advisor', 'Judge', 'Mentor', 'Tech Lead'];
+const EMAIL = 'nirnoychatterjee2004@gmail.com';
+
+const initials = (name: string) =>
+  name.replace(/^(Prof\.|Dr\.)\s*/i, '').split(/\s+/).slice(0, 2).map((n) => n[0]).join('').toUpperCase();
+
+/** Code-drawn colour avatar for each crew member — no external images. */
+const memberAvatar = (member: TeamMember) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5FF00"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs>
+    <rect width="300" height="300" rx="40" fill="#111313"/>
+    <rect x="12" y="12" width="276" height="276" rx="32" fill="none" stroke="url(#g)" stroke-width="4"/>
+    <text x="150" y="178" text-anchor="middle" font-family="monospace" font-size="96" font-weight="700" fill="#E5FF00">${initials(member.name)}</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
 
 export const Teams: React.FC = () => {
   const [filter, setFilter] = useState<string>('all');
+  const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
+  const orbitImages = useMemo(() => TEAM_MEMBERS.map(memberAvatar), []);
+  const filteredMembers = TEAM_MEMBERS.filter((m) => filter === 'all' || m.category === filter);
 
-  const categories = ['all', 'Core Team', 'Faculty Advisor', 'Judge', 'Mentor', 'Tech Lead'];
-
-  const filteredMembers = TEAM_MEMBERS.filter(
-    (member) => filter === 'all' || member.category === filter
-  );
+  useEffect(() => {
+    if (!selectedMember) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedMember(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedMember]);
 
   return (
-    <div className="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-14">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7A81B]/10 border border-[#F7A81B]/40 text-[#F7A81B] text-xs font-semibold mb-4">
-          <Users className="w-3.5 h-3.5" />
-          <span>People Behind MCKVIE Hackathon 2027</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-[#F4F6F9] tracking-tight mb-4">
-          Meet Our Team, Mentors & Judges
-        </h1>
-        <p className="text-[#6E7785] text-sm sm:text-base leading-relaxed">
-          A dedicated crew of student leaders, distinguished faculty members, and visionary industry veterans working together to bring you East India's most exhilarating hackathon experience.
-        </p>
+    <div className="relative min-h-screen overflow-hidden pt-28 pb-24">
+      <div className="container-x relative-z">
+        <SectionHeading
+          index="08"
+          label="Personnel roster"
+          title={<>The crew behind <span>2K27</span></>}
+          description="Student leads, faculty advisors, mentors and executive judges running the build floor."
+          center
+        />
 
-        {/* Filter Pills */}
+        {/* Crew orbit — grayscale until hover, tap for member bio */}
+        <Reveal variant="late" className="mt-8">
+          <div className="cyber-panel relative overflow-hidden p-2 sm:p-4">
+            <OrbitImages
+              images={orbitImages}
+              altPrefix="Crew member"
+              shape="ellipse"
+              radiusX={340}
+              radiusY={80}
+              rotation={-8}
+              duration={30}
+              itemSize={90}
+              depth={0.6}
+              showPath
+              pathColor="rgba(229,255,0,0.3)"
+              centerContent={
+                <div className="text-center max-w-[220px]">
+                  <span className="mono-label text-[#E5FF00]">// crew orbit</span>
+                  <h2 className="font-['Orbitron'] text-xl sm:text-2xl font-medium text-[#F5F5F5] mt-2">The Crew</h2>
+                  <p className="mono-label mt-2">Hover for colour · tap for bio</p>
+                </div>
+              }
+              radius={160}
+              itemRadius={14}
+              shadow={0.3}
+              hoverScale={1.08}
+              hoverSpeed={0.3}
+              pathDash={0}
+              direction="normal"
+              easing="linear"
+              fill
+              alignToPath={false}
+              draggable
+              clickToFront
+              paused={false}
+              intro
+              onItemClick={(index: number) => setSelectedMember(TEAM_MEMBERS[index])}
+            />
+          </div>
+        </Reveal>
+
         <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setFilter(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold capitalize transition-all ${
-                filter === cat
-                  ? 'bg-[#F7A81B] text-[#0D0E12] font-bold shadow-lg shadow-[#F7A81B]/20'
-                  : 'bg-[#141C2B] border border-[#6E7785]/25 text-[#6E7785] hover:text-[#F4F6F9] hover:border-[#F7A81B]/40'
-              }`}
+              className={`chip capitalize transition-colors ${filter === cat ? '!bg-[#E5FF00] !text-[#080909] !border-[#E5FF00]' : ''}`}
+              aria-pressed={filter === cat}
             >
-              {cat === 'all' ? 'All Members' : cat}
+              {cat === 'all' ? 'All personnel' : cat}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {filteredMembers.map((member) => (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
+          {filteredMembers.map((member, i) => (
+            <Reveal key={member.id} delay={(i % 3 + 1) as 1 | 2 | 3}>
+              <FlipTile
+                height={300}
+                ariaLabel={`${member.name} — flip for social links`}
+                front={
+                  <div className="h-full flex flex-col items-center text-center">
+                    <div className="w-24 h-24 rounded-xl border border-[#E5FF00]/25 bg-gradient-to-br from-[#E5FF00]/12 to-[#00E5FF]/5 flex items-center justify-center">
+                      <span className="font-['Orbitron'] text-2xl font-medium text-[#E5FF00]">{initials(member.name)}</span>
+                    </div>
+                    <h3 className="font-['Orbitron'] text-xs font-medium text-[#F5F5F5] mt-5 leading-snug">{member.name}</h3>
+                    <p className="text-[11px] font-medium text-[#E5FF00] mt-2">{member.role}</p>
+                    <p className="text-xs text-[#A0A0A0] mt-1">{member.affiliation}</p>
+                    <span className="mono-label mt-auto pt-4 border-t border-white/10 w-full">
+                      {member.category.replace('Faculty Advisor', 'Advisor').replace('Tech Lead', 'Lead')} · flip
+                    </span>
+                  </div>
+                }
+                back={
+                  <div
+                    className="h-full flex flex-col items-center text-center"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="mono-label text-[#E5FF00]">// {member.category}</span>
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mt-4">{member.name}</h3>
+                    <p className="text-xs text-[#A0A0A0] mt-2">{member.role} · {member.affiliation}</p>
+                    <div className="flex items-center gap-2 mt-auto pt-4 border-t border-white/10 w-full justify-center">
+                      {member.linkedin && (
+                        <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`${member.name} on LinkedIn`}><Linkedin className="w-4 h-4" /></a>
+                      )}
+                      {member.github && (
+                        <a href={member.github} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`${member.name} on GitHub`}><Github className="w-4 h-4" /></a>
+                      )}
+                      {member.twitter && (
+                        <a href={member.twitter} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`${member.name} on Twitter`}><Twitter className="w-4 h-4" /></a>
+                      )}
+                    </div>
+                  </div>
+                }
+              />
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal>
+          <div className="cyber-panel cyber-panel--flat mt-16 max-w-2xl mx-auto p-8 text-center">
+            <ShieldCheck className="w-8 h-8 text-[#E5FF00] mx-auto mb-3" />
+            <h3 className="font-['Orbitron'] text-sm font-bold text-[#F5F5F5] mb-2">Want to join as a mentor or judge?</h3>
+            <p className="text-xs text-[#A0A0A0] leading-relaxed mb-4">
+              Senior engineers, tech leads and founders — help guide the next wave of builders at MCKVIE.
+            </p>
+            <a href={`mailto:${EMAIL}?subject=Mentor%20or%20Judge%20Interest%20-%20MCKVIE%20Hackathon%202K27`} className="btn btn--ghost">
+              <Mail className="w-4 h-4 text-[#E5FF00]" /> Email the committee
+            </a>
+          </div>
+        </Reveal>
+
+        {/* Tap/click description panel */}
+        {selectedMember && (
           <div
-            key={member.id}
-            className="rounded-2xl bg-[#141C2B]/60 border border-[#6E7785]/25 hover:border-[#F7A81B]/50 p-5 flex flex-col items-center text-center group transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-[#F7A81B]/10"
+            className="fixed inset-0 z-[70] bg-[#080909]/85 backdrop-blur-md flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedMember.name} details`}
+            onClick={() => setSelectedMember(null)}
           >
-            {/* Avatar */}
-            <div className="relative w-28 h-28 mb-4">
-              <div className="w-full h-full rounded-full overflow-hidden border-2 border-[#6E7785]/40 group-hover:border-[#F7A81B] transition-colors p-1 bg-[#0D0E12]">
-                <img
-                  src={member.image}
-                  alt={member.name}
-                  className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
-                />
+            <div className="cyber-panel cyber-panel--flat w-full max-w-md p-8 text-center relative" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() => setSelectedMember(null)}
+                className="absolute top-4 right-4 p-2 rounded-lg border border-white/10 text-[#E5FF00]"
+                aria-label="Close details"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <div className="w-24 h-24 rounded-xl border border-[#E5FF00]/40 bg-gradient-to-br from-[#E5FF00]/15 to-[#FF8A00]/10 flex items-center justify-center mx-auto">
+                <span className="font-['Orbitron'] text-2xl font-medium text-[#E5FF00]">{initials(selectedMember.name)}</span>
               </div>
-              <span className="absolute bottom-0 right-1 text-[10px] font-mono font-bold bg-[#0D0E12] text-[#F7A81B] border border-[#F7A81B]/50 px-2 py-0.5 rounded-full shadow-md">
-                {member.category.replace('Faculty Advisor', 'Advisor').replace('Tech Lead', 'Lead')}
-              </span>
-            </div>
-
-            {/* Member Info */}
-            <h3 className="text-base font-bold text-[#F4F6F9] group-hover:text-[#F7A81B] transition-colors">
-              {member.name}
-            </h3>
-            <p className="text-xs font-semibold text-[#1B75BC] mt-1">{member.role}</p>
-            <p className="text-[11px] text-[#6E7785] mt-1 mb-4">{member.affiliation}</p>
-
-            {/* Social Links */}
-            <div className="flex items-center gap-2 mt-auto pt-3 border-t border-[#6E7785]/20 w-full justify-center">
-              {member.linkedin && (
-                <a
-                  href={member.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-7 h-7 rounded-lg bg-[#0D0E12] hover:bg-[#F7A81B] hover:text-[#0D0E12] text-[#6E7785] flex items-center justify-center transition-colors"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="w-3.5 h-3.5" />
-                </a>
-              )}
-              {member.github && (
-                <a
-                  href={member.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-7 h-7 rounded-lg bg-[#0D0E12] hover:bg-[#F4F6F9] hover:text-[#0D0E12] text-[#6E7785] flex items-center justify-center transition-colors"
-                  aria-label="GitHub"
-                >
-                  <Github className="w-3.5 h-3.5" />
-                </a>
-              )}
-              {member.twitter && (
-                <a
-                  href={member.twitter}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-7 h-7 rounded-lg bg-[#0D0E12] hover:bg-[#1B75BC] hover:text-[#F4F6F9] text-[#6E7785] flex items-center justify-center transition-colors"
-                  aria-label="Twitter"
-                >
-                  <Twitter className="w-3.5 h-3.5" />
-                </a>
-              )}
+              <span className="mono-label text-[#E5FF00] block mt-5">{selectedMember.category}</span>
+              <h3 className="font-['Orbitron'] text-lg font-medium text-[#F5F5F5] mt-2">{selectedMember.name}</h3>
+              <p className="text-sm text-[#E5FF00] mt-2">{selectedMember.role}</p>
+              <p className="text-sm text-[#A0A0A0] mt-3 leading-relaxed">{selectedMember.affiliation}</p>
+              <div className="flex items-center justify-center gap-2 mt-6 pt-5 border-t border-white/10">
+                {selectedMember.linkedin && (
+                  <a href={selectedMember.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn"><Linkedin className="w-4 h-4" /></a>
+                )}
+                {selectedMember.github && (
+                  <a href={selectedMember.github} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="GitHub"><Github className="w-4 h-4" /></a>
+                )}
+                {selectedMember.twitter && (
+                  <a href={selectedMember.twitter} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Twitter"><Twitter className="w-4 h-4" /></a>
+                )}
+              </div>
             </div>
           </div>
-        ))}
-      </div>
-
-      {/* Advisory & Support Notice */}
-      <div className="mt-16 p-8 rounded-2xl bg-[#141C2B]/50 border border-[#6E7785]/25 text-center max-w-2xl mx-auto">
-        <ShieldCheck className="w-8 h-8 text-[#F7A81B] mx-auto mb-3" />
-        <h4 className="text-base font-bold text-[#F4F6F9] mb-2">Want to Join as a Mentor or Judge?</h4>
-        <p className="text-xs text-[#6E7785] mb-4 leading-relaxed">
-          Are you a senior engineer, tech lead, or founder eager to guide upcoming talent at MCKVIE? Reach out to our organizing committee to get onboarded.
-        </p>
-        <a
-          href="mailto:nirnoychatterjee2004@gmail.com"
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#F7A81B] hover:underline"
-        >
-          <span>Email Committee: nirnoychatterjee2004@gmail.com</span>
-        </a>
+        )}
       </div>
     </div>
   );
 };
+
+export default Teams;

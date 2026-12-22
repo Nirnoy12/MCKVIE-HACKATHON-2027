@@ -1,170 +1,102 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Terminal, MapPin, Mail, Phone, Heart, Github, Linkedin, Twitter, ArrowUpRight } from 'lucide-react';
+import { Mail, Phone, MapPin, Github, Linkedin, Twitter, ArrowUpRight } from 'lucide-react';
+import { ASSETS } from '../assets';
 import { HACKATHON_CONFIG } from '../data/mockData';
 
-export const Footer: React.FC = () => {
-  return (
-    <footer className="bg-[#0D0E12] border-t border-[#141C2B] text-[#6E7785] pt-16 pb-12 relative overflow-hidden">
-      {/* Background glow in Cyber Amber */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-48 bg-gradient-to-t from-[#F7A81B]/10 via-transparent to-transparent pointer-events-none" />
+const REPO_URL = 'https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027';
+const EMAIL = 'nirnoychatterjee2004@gmail.com';
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#141C2B]">
-          {/* Brand Info */}
-          <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#F7A81B] via-[#FFAE33] to-[#1B75BC] p-[1.5px]">
-                <div className="w-full h-full bg-[#0D0E12] rounded-[10px] flex items-center justify-center">
-                  <Terminal className="w-5 h-5 text-[#F7A81B]" />
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-black tracking-wider text-[#F4F6F9]">
-                  MCKVIE <span className="text-[#F7A81B]">HACKATHON 2027</span>
-                </span>
-                <span className="text-xs text-[#6E7785]">MCKV Institute of Engineering</span>
-              </div>
-            </Link>
-            <p className="text-sm text-[#6E7785] leading-relaxed max-w-sm">
-              Empowering the next generation of engineers, coders, and innovators. 36 hours of non-stop creativity, deep tech, and groundbreaking digital solutions.
-            </p>
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href="https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-[#141C2B] border border-[#6E7785]/30 flex items-center justify-center text-[#6E7785] hover:text-[#F4F6F9] hover:border-[#F7A81B]/60 transition-colors"
-                aria-label="GitHub Repository"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-[#141C2B] border border-[#6E7785]/30 flex items-center justify-center text-[#6E7785] hover:text-[#F4F6F9] hover:border-[#F7A81B]/60 transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-[#141C2B] border border-[#6E7785]/30 flex items-center justify-center text-[#6E7785] hover:text-[#F4F6F9] hover:border-[#F7A81B]/60 transition-colors"
-                aria-label="Twitter"
-              >
-                <Twitter className="w-4 h-4" />
-              </a>
+const quickLinks = [
+  { name: 'Home', path: '/' },
+  { name: 'Schedule', path: '/schedule' },
+  { name: 'Events', path: '/events' },
+  { name: 'Teams', path: '/teams' },
+  { name: 'Gallery', path: '/gallery' },
+  { name: 'Sponsors', path: '/sponsors' },
+  { name: 'Contact', path: '/contact' },
+];
+
+export const Footer: React.FC = () => (
+  <footer className="relative border-t border-white/10 bg-[#080909] overflow-hidden">
+    <div className="container-x relative-z pt-16 pb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-10 lg:gap-6 pb-12 border-b border-white/10">
+        {/* Brand */}
+        <div className="col-span-2 md:col-span-4 lg:col-span-4">
+          <Link to="/" className="flex items-center gap-3" aria-label="MCKVIE Hackathon 2K27 — home">
+            <img src={ASSETS.mckvieHackathonLogo} alt="MCKVIE Hackathon 2K27 logo" className="h-16 w-16 object-contain" loading="lazy" />
+            <div>
+              <span className="display text-sm text-[#F5F5F5] block">MCKVIE <span>2K27</span></span>
+              <span className="mono-label mt-1 block">Innovate // Build // Transform</span>
             </div>
-          </div>
-
-          {/* Quick Links */}
-          <div className="space-y-4">
-            <h4 className="text-[#F4F6F9] font-semibold text-sm tracking-wider uppercase font-mono">Quick Links</h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/" className="hover:text-[#F7A81B] transition-colors flex items-center gap-1.5">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/schedule" className="hover:text-[#F7A81B] transition-colors flex items-center gap-1.5">
-                  Schedule & Timeline
-                </Link>
-              </li>
-              <li>
-                <Link to="/events" className="hover:text-[#F7A81B] transition-colors flex items-center gap-1.5">
-                  Workshops & Events
-                </Link>
-              </li>
-              <li>
-                <Link to="/teams" className="hover:text-[#F7A81B] transition-colors flex items-center gap-1.5">
-                  Organizers & Mentors
-                </Link>
-              </li>
-              <li>
-                <Link to="/sponsors" className="hover:text-[#F7A81B] transition-colors flex items-center gap-1.5">
-                  Our Sponsors
-                </Link>
-              </li>
-              <li>
-                <Link to="/gallery" className="hover:text-[#F7A81B] transition-colors flex items-center gap-1.5">
-                  Photo Gallery
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div className="space-y-4">
-            <h4 className="text-[#F4F6F9] font-semibold text-sm tracking-wider uppercase font-mono">Resources</h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <a href="/#tracks" className="hover:text-[#F7A81B] transition-colors">
-                  Hackathon Tracks
-                </a>
-              </li>
-              <li>
-                <a href="/#prizes" className="hover:text-[#F7A81B] transition-colors">
-                  Prizes & Grants
-                </a>
-              </li>
-              <li>
-                <Link to="/sponsors#tiers" className="hover:text-[#F7A81B] transition-colors">
-                  Sponsorship Packages
-                </Link>
-              </li>
-              <li>
-                <a href="/#faq" className="hover:text-[#F7A81B] transition-colors">
-                  Rules & FAQ
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#F7A81B] transition-colors flex items-center gap-1"
-                >
-                  Codebase on GitHub
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Venue & Contact */}
-          <div className="space-y-4">
-            <h4 className="text-[#F4F6F9] font-semibold text-sm tracking-wider uppercase font-mono">Campus Venue</h4>
-            <div className="space-y-2.5 text-sm">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#1B75BC] flex-shrink-0 mt-1" />
-                <span className="text-xs leading-relaxed">{HACKATHON_CONFIG.venue}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#1B75BC] flex-shrink-0" />
-                <a href="mailto:nirnoychatterjee2004@gmail.com" className="text-xs hover:text-[#F7A81B] transition-colors">
-                  nirnoychatterjee2004@gmail.com
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#1B75BC] flex-shrink-0" />
-                <span className="text-xs">+91 33 2654 9315 / 17</span>
-              </div>
-            </div>
+          </Link>
+          <p className="lead text-xs mt-5 max-w-sm">
+            East India's premier 36-hour national-level student hackathon, hosted by the Department of Computer Science & Engineering, MCKV Institute of Engineering.
+          </p>
+          <div className="flex items-center gap-2 mt-5">
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="GitHub repository"><Github className="w-4 h-4" /></a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn"><Linkedin className="w-4 h-4" /></a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Twitter"><Twitter className="w-4 h-4" /></a>
           </div>
         </div>
 
-        {/* Bottom Credits */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#6E7785] gap-4">
-          <p>© 2027 MCKVIE Hackathon. MCKV Institute of Engineering. All rights reserved.</p>
-          <p className="flex items-center gap-1.5">
-            Designed & Developed with <Heart className="w-3.5 h-3.5 text-[#F7A81B] fill-[#F7A81B]" /> for builders at MCKVIE
-          </p>
+        {/* Quick links */}
+        <div className="lg:col-span-2">
+          <h3 className="mono-label mono-label--hot mb-5">// Quick links</h3>
+          <ul className="space-y-3">
+            {quickLinks.map((l) => (
+              <li key={l.path}>
+                <Link to={l.path} className="text-xs text-[#A0A0A0] hover:text-[#E5FF00] transition-colors flex items-center gap-1.5">
+                  <span className="text-[#E5FF00]/50">›</span>{l.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Resources */}
+        <div className="lg:col-span-2">
+          <h3 className="mono-label mono-label--hot mb-5">// Resources</h3>
+          <ul className="space-y-3 text-xs">
+            <li><Link to="/" className="text-[#A0A0A0] hover:text-[#E5FF00] transition-colors">Hackathon tracks</Link></li>
+            <li><Link to="/" className="text-[#A0A0A0] hover:text-[#E5FF00] transition-colors">Prizes & grants</Link></li>
+            <li><Link to="/sponsors" className="text-[#A0A0A0] hover:text-[#E5FF00] transition-colors">Sponsorship packages</Link></li>
+            <li><Link to="/schedule" className="text-[#A0A0A0] hover:text-[#E5FF00] transition-colors">Rules & schedule</Link></li>
+            <li>
+              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="text-[#A0A0A0] hover:text-[#E5FF00] transition-colors inline-flex items-center gap-1">
+                Codebase <ArrowUpRight className="w-3 h-3" />
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        {/* Contact */}
+        <div className="col-span-2 md:col-span-2 lg:col-span-4">
+          <h3 className="mono-label mono-label--hot mb-5">// Campus node</h3>
+          <div className="space-y-4 text-xs">
+            <div className="flex gap-3">
+              <MapPin className="w-4 h-4 text-[#E5FF00] shrink-0 mt-0.5" />
+              <span className="text-[#A0A0A0] leading-relaxed">{HACKATHON_CONFIG.venue}</span>
+            </div>
+            <div className="flex gap-3">
+              <Mail className="w-4 h-4 text-[#E5FF00] shrink-0" />
+              <a href={`mailto:${EMAIL}`} className="text-[#A0A0A0] hover:text-[#E5FF00] transition-colors break-all">{EMAIL}</a>
+            </div>
+            <div className="flex gap-3">
+              <Phone className="w-4 h-4 text-[#E5FF00] shrink-0" />
+              <span className="text-[#A0A0A0]">+91 33 2654 9315 / 17</span>
+            </div>
+          </div>
+          <Link to="/contact" className="btn btn--ghost mt-6 !py-2 !px-4">Contact secretariat</Link>
         </div>
       </div>
-    </footer>
-  );
-};
+
+      <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] font-['JetBrains_Mono'] uppercase tracking-[0.12em] text-[#6b6f74]">
+        <p>© 2027 MCKVIE Hackathon // MCKV Institute of Engineering</p>
+        <p>Status: <span className="text-[#E5FF00]">Systems online</span> // Built for builders</p>
+      </div>
+    </div>
+  </footer>
+);
+
+export default Footer;

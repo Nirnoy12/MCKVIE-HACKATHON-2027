@@ -1,157 +1,135 @@
 import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  Check, 
-  Bookmark
-} from 'lucide-react';
+import { Sparkles, Calendar, Clock, MapPin, Check, Bookmark, Mic, Cpu, Zap, Users } from 'lucide-react';
 import { EVENTS } from '../data/mockData';
+import { Reveal } from '../components/Reveal';
+import { SectionHeading } from '../components/SectionHeading';
+import { FlipTile } from '../components/FlipTile';
+import { ASSETS } from '../assets';
+
+const filterOptions = ['all', 'Workshop', 'Keynote', 'Mini-Challenge', 'Networking'];
+
+const coverIcon = (category: string) => {
+  if (category === 'Workshop') return Cpu;
+  if (category === 'Keynote') return Mic;
+  if (category === 'Mini-Challenge') return Zap;
+  return Users;
+};
 
 export const Events: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [registeredEvents, setRegisteredEvents] = useState<Record<string, boolean>>({});
 
-  const filterOptions = ['all', 'Workshop', 'Keynote', 'Mini-Challenge', 'Networking'];
-
-  const filteredEvents = EVENTS.filter(
-    (ev) => activeFilter === 'all' || ev.category === activeFilter
-  );
+  const filteredEvents = EVENTS.filter((ev) => activeFilter === 'all' || ev.category === activeFilter);
 
   const toggleRegister = (id: string) => {
-    setRegisteredEvents((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setRegisteredEvents((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   return (
-    <div className="pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-14">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B75BC]/15 border border-[#1B75BC]/40 text-[#1B75BC] text-xs font-semibold mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Workshops, Keynotes & Sub-Events</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-[#F4F6F9] tracking-tight mb-4">
-          Special Hackathon Events
-        </h1>
-        <p className="text-[#6E7785] text-sm sm:text-base leading-relaxed">
-          Level up your stack before and during the hackathon. Attend masterclasses led by principal architects, participate in midnight coding jams, and connect with venture capitalists.
-        </p>
+    <div className="relative min-h-screen overflow-hidden pt-28 pb-24">
+      <div className="container-x relative-z">
+        <SectionHeading
+          index="07"
+          label="Side quests // workshops"
+          title={<>Special <span>hackathon events</span></>}
+          description="Level up before and during the hackathon — masterclasses, midnight jams and investor sessions. Reserve a free seat below."
+          center
+        />
 
-        {/* Filter Bar */}
         <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
           {filterOptions.map((opt) => (
             <button
               key={opt}
+              type="button"
               onClick={() => setActiveFilter(opt)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold capitalize transition-all ${
-                activeFilter === opt
-                  ? 'bg-[#F7A81B] text-[#0D0E12] font-bold shadow-lg shadow-[#F7A81B]/20'
-                  : 'bg-[#141C2B] border border-[#6E7785]/30 text-[#6E7785] hover:text-[#F4F6F9] hover:border-[#F7A81B]/40'
-              }`}
+              className={`chip capitalize transition-colors ${activeFilter === opt ? '!bg-[#E5FF00] !text-[#080909] !border-[#E5FF00]' : ''}`}
+              aria-pressed={activeFilter === opt}
             >
-              {opt === 'all' ? 'All Events' : opt}
+              {opt === 'all' ? 'All events' : opt}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Events Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {filteredEvents.map((ev) => {
-          const isRegistered = registeredEvents[ev.id];
-
-          return (
-            <div
-              key={ev.id}
-              className="rounded-2xl bg-[#141C2B]/70 border border-[#6E7785]/25 hover:border-[#F7A81B]/50 transition-all duration-300 overflow-hidden flex flex-col justify-between group shadow-lg hover:shadow-[#F7A81B]/10"
-            >
-              <div>
-                {/* Image Cover */}
-                <div className="relative h-48 w-full overflow-hidden">
-                  <img
-                    src={ev.image}
-                    alt={ev.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141C2B] via-[#141C2B]/40 to-transparent" />
-                  
-                  {/* Category Pill */}
-                  <div className="absolute top-4 left-4">
-                    <span className="text-xs font-bold font-mono px-3 py-1 rounded-full bg-[#0D0E12]/90 border border-[#F7A81B]/50 text-[#F7A81B] backdrop-blur-md">
-                      {ev.category}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-[#F4F6F9] mb-2.5 group-hover:text-[#F7A81B] transition-colors line-clamp-2">
-                    {ev.title}
-                  </h3>
-                  <p className="text-xs text-[#6E7785] mb-5 leading-relaxed line-clamp-3">
-                    {ev.description}
-                  </p>
-
-                  {/* Speaker Details */}
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-[#0D0E12] border border-[#6E7785]/25 mb-5">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#F7A81B] to-[#1B75BC] flex items-center justify-center text-[#0D0E12] text-xs font-bold">
-                      {ev.speaker.charAt(0)}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
+          {filteredEvents.map((ev, i) => {
+            const Icon = coverIcon(ev.category);
+            const isRegistered = registeredEvents[ev.id];
+            return (
+              <Reveal key={ev.id} variant="attraction" delay={i}>
+                <FlipTile
+                  height={420}
+                  ariaLabel={`${ev.title} — flip for details and RSVP`}
+                  front={
+                    <div className="h-full flex flex-col -m-6">
+                      <div className="relative h-36 overflow-hidden grid-bg border-b border-white/10 flex items-center justify-center shrink-0">
+                        <Icon className="w-14 h-14 text-[#E5FF00]/45" strokeWidth={1} />
+                        <span className="absolute top-3 left-3 chip chip--hot !text-[9px]">{ev.category}</span>
+                        <span className="absolute bottom-3 right-3 mono-label !text-[9px]">0{i + 1}</span>
+                      </div>
+                      <div className="p-5 flex-1 flex flex-col">
+                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#F5F5F5] mb-3 leading-snug">{ev.title}</h3>
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#080909]/70 border border-white/10 mt-auto">
+                          <div className="w-8 h-8 rounded-lg bg-[#E5FF00]/10 border border-[#E5FF00]/30 flex items-center justify-center text-[#E5FF00] font-['Orbitron'] text-xs font-medium shrink-0">
+                            {ev.speaker.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[#F5F5F5] truncate">{ev.speaker}</p>
+                            <p className="text-[10px] text-[#A0A0A0] truncate">{ev.role}</p>
+                          </div>
+                        </div>
+                        <span className="mono-label mt-4">Flip for details & RSVP</span>
+                      </div>
                     </div>
-                    <div>
-                      <div className="text-xs font-bold text-[#F4F6F9]">{ev.speaker}</div>
-                      <div className="text-[11px] text-[#6E7785]">{ev.role}</div>
+                  }
+                  back={
+                    <div
+                      className="h-full flex flex-col"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span className="mono-label text-[#E5FF00] mb-3">{ev.category} // 0{i + 1}</span>
+                      <h3 className="text-sm font-medium text-[#F5F5F5] mb-3 leading-snug">{ev.title}</h3>
+                      <p className="text-xs text-[#A0A0A0] leading-relaxed">{ev.description}</p>
+                      <div className="space-y-2 mono-label mt-4 border-t border-white/10 pt-4">
+                        <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.date}</div>
+                        <div className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.time}</div>
+                        <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.venue}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleRegister(ev.id)}
+                        className={`btn w-full mt-auto ${isRegistered ? 'btn--ghost !border-[#00E5FF]/40 !text-[#00E5FF]' : 'btn--hot'}`}
+                        aria-pressed={isRegistered}
+                      >
+                        {isRegistered ? <><Check className="w-4 h-4" /> RSVP confirmed</> : <><Bookmark className="w-4 h-4" /> Reserve free seat</>}
+                      </button>
                     </div>
-                  </div>
+                  }
+                />
+              </Reveal>
+            );
+          })}
+        </div>
 
-                  {/* Metadata */}
-                  <div className="space-y-2 text-xs text-[#F4F6F9] border-t border-[#6E7785]/20 pt-4">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-[#F7A81B]" />
-                      <span>{ev.date}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-[#1B75BC]" />
-                      <span>{ev.time}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-[#F7A81B]" />
-                      <span className="text-[#6E7785]">{ev.venue}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Button */}
-              <div className="p-6 pt-0">
-                <button
-                  onClick={() => toggleRegister(ev.id)}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                    isRegistered
-                      ? 'bg-[#1B75BC]/20 text-[#74B9FF] border border-[#1B75BC]/50'
-                      : 'bg-[#F7A81B] hover:bg-[#E09614] text-[#0D0E12] shadow-md shadow-[#F7A81B]/20'
-                  }`}
-                >
-                  {isRegistered ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      <span>RSVP Confirmed</span>
-                    </>
-                  ) : (
-                    <>
-                      <Bookmark className="w-4 h-4" />
-                      <span>Reserve Free Seat</span>
-                    </>
-                  )}
-                </button>
-              </div>
+        {/* Community banner */}
+        <Reveal>
+          <div className="cyber-panel hover-lift spotlight mt-16 grid md:grid-cols-[260px_1fr] gap-6 items-center p-6 md:p-8">
+            <div className="holo-screen aspect-[1599/1280] max-h-64 mx-auto w-full">
+              <img src={ASSETS.mascotMinionGuitarist} alt="Guitar-playing hacker mascot" loading="lazy" />
             </div>
-          );
-        })}
+            <div>
+              <div className="mono-label mono-label--hot mb-3">// community & entertainment</div>
+              <h2 className="font-['Orbitron'] text-xl sm:text-2xl font-bold text-[#F5F5F5] mb-3">More than just code.</h2>
+              <p className="lead text-sm max-w-2xl">
+                Acoustic jams, arcade breaks and midnight challenges keep the floor alive. The hackathon is a city — come for the build, stay for the people.
+              </p>
+              <Sparkles className="w-5 h-5 text-[#E5FF00] mt-4" />
+            </div>
+          </div>
+        </Reveal>
       </div>
     </div>
   );
 };
+
+export default Events;

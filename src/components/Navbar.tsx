@@ -1,154 +1,154 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Menu, X, Terminal, Sparkles, ExternalLink, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { ASSETS } from '../assets';
+
+const REPO_URL = 'https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027';
+
+const navLinks = [
+  { name: 'Home', path: '/' },
+  { name: 'Schedule', path: '/schedule' },
+  { name: 'Events', path: '/events' },
+  { name: 'Teams', path: '/teams' },
+  { name: 'Gallery', path: '/gallery' },
+  { name: 'Sponsors', path: '/sponsors' },
+  { name: 'Contact', path: '/contact' },
+];
 
 export const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close mobile drawer on route change
-  useEffect(() => {
-    setIsOpen(false);
-  }, [location.pathname]);
+  useEffect(() => { setIsOpen(false); }, [location.pathname]);
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Schedule', path: '/schedule' },
-    { name: 'Events', path: '/events' },
-    { name: 'Teams', path: '/teams' },
-    { name: 'Gallery', path: '/gallery' },
-    { name: 'Sponsors', path: '/sponsors' },
-    { name: 'Contact', path: '/contact' },
-  ];
+  // UTOPIA drawer spring: stiffness 300, damping 32, mass 1.
+  useEffect(() => {
+    const el = drawerRef.current;
+    if (!el || !isOpen) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      return;
+    }
+    let x = 0;
+    let v = 0;
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.032);
+      last = now;
+      const acceleration = (-300 * (x - 1) - 32 * v);
+      v += acceleration * dt;
+      x += v * dt;
+      const p = Math.min(Math.max(x, 0), 1.2);
+      el.style.opacity = String(Math.min(p, 1));
+      el.style.transform = `translateY(${(1 - p) * -16}px)`;
+      if (Math.abs(x - 1) > 0.002 || Math.abs(v) > 0.01) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen]);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-[#0D0E12]/95 backdrop-blur-md border-b border-[#141C2B] shadow-lg shadow-black/60 py-3'
-          : 'bg-transparent py-5'
+      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
+        scrolled || isOpen
+          ? 'bg-[#080909]/95 backdrop-blur-xl border-b border-[#E5FF00]/15 py-2.5 shadow-[0_12px_40px_-20px_rgba(229,255,0,0.25)]'
+          : 'bg-transparent py-4'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#F7A81B] via-[#FFAE33] to-[#1B75BC] p-[1.5px] shadow-lg shadow-[#F7A81B]/20 group-hover:shadow-[#F7A81B]/40 transition-shadow">
-              <div className="w-full h-full bg-[#0D0E12] rounded-[10px] flex items-center justify-center">
-                <Terminal className="w-5 h-5 text-[#F7A81B] group-hover:scale-110 transition-transform" />
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-base sm:text-lg font-black tracking-wider text-[#F4F6F9] flex items-center gap-1.5">
-                MCKVIE <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F7A81B] via-[#FFAE33] to-[#1B75BC]">HACKATHON</span>
-                <span className="text-[10px] bg-[#F7A81B]/10 text-[#F7A81B] border border-[#F7A81B]/40 px-1.5 py-0.5 rounded font-mono font-bold">2027</span>
-              </span>
-              <span className="text-[10px] text-[#6E7785] font-mono tracking-tight -mt-0.5">MCKV Institute of Engineering</span>
-            </div>
+      <div className="container-x flex items-center justify-between gap-4">
+        {/* Logo + wordmark */}
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0" aria-label="MCKVIE Hackathon 2K27 — home">
+          <img
+            src={ASSETS.mckvieHackathonLogo}
+            alt="MCKVIE Hackathon 2K27 logo"
+            className="h-10 w-10 sm:h-11 sm:w-11 object-contain"
+            loading="eager"
+          />
+          <div className="hidden sm:flex flex-col leading-none">
+            <span className="display text-sm text-[#F5F5F5]">
+              MCKVIE <span className="text-[#E5FF00]">2K27</span>
+            </span>
+            <span className="mono-label mt-1">Hackathon · Howrah</span>
+          </div>
+        </Link>
+
+        {/* Desktop nav */}
+        <nav className="hidden lg:flex items-center gap-6" aria-label="Main navigation">
+          {navLinks.map((link) => (
+            <NavLink
+              key={link.path}
+              to={link.path}
+              className={({ isActive }) =>
+                `text-sm transition-colors ${isActive ? 'text-[#E5FF00]' : 'text-[#A0A0A0] hover:text-[#F5F5F5]'}`
+              }
+            >
+              {link.name}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <Link to="/contact" className="btn btn--hot hidden sm:inline-flex !py-2.5 !px-4" data-magnetic>
+            Register <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-1.5 bg-[#141C2B]/80 border border-[#6E7785]/25 rounded-full px-4 py-1.5 backdrop-blur-md">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-all ${
-                    isActive
-                      ? 'text-[#F7A81B] bg-[#F7A81B]/15 border border-[#F7A81B]/40 font-semibold shadow-sm'
-                      : 'text-[#6E7785] hover:text-[#F4F6F9] hover:bg-[#141C2B]'
-                  }`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </nav>
-
-          {/* Action CTAs */}
-          <div className="hidden lg:flex items-center gap-3">
-            <a
-              href="https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 rounded-xl text-[#6E7785] hover:text-[#F4F6F9] hover:bg-[#141C2B] transition-colors border border-transparent hover:border-[#6E7785]/30"
-              title="GitHub Repository"
-            >
-              <ExternalLink className="w-4 h-4" />
-            </a>
-            <Link
-              to="/contact"
-              className="inline-flex items-center justify-center px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-[#F7A81B] via-[#FFAE33] to-[#1B75BC] text-[#0D0E12] shadow-md shadow-[#F7A81B]/20 hover:shadow-[#F7A81B]/40 hover:scale-[1.02] active:scale-95 transition-all gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5 fill-[#0D0E12]" />
-              <span>Register Now</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center gap-2">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-xl bg-[#141C2B] border border-[#6E7785]/30 text-[#6E7785] hover:text-[#F4F6F9] focus:outline-none"
-              aria-label="Toggle Navigation Menu"
-            >
-              {isOpen ? <X className="w-6 h-6 text-[#F7A81B]" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsOpen((v) => !v)}
+            className="lg:hidden p-2.5 rounded-lg border border-white/10 bg-[#111313] text-[#E5FF00]"
+            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav"
+          >
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile drawer */}
       {isOpen && (
-        <div className="md:hidden bg-[#0D0E12] border-b border-[#141C2B] px-4 pt-4 pb-6 mt-3 shadow-2xl animate-in slide-in-from-top duration-200">
-          <div className="flex flex-col space-y-2">
-            {navLinks.map((link) => (
+        <nav ref={drawerRef} id="mobile-nav" className="lg:hidden container-x mt-3 pb-5" aria-label="Mobile navigation" style={{ opacity: 0 }}>
+          <div className="cyber-panel p-3 grid grid-cols-2 gap-2">
+            {navLinks.map((link, i) => (
               <NavLink
                 key={link.path}
                 to={link.path}
                 className={({ isActive }) =>
-                  `px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                  `px-3 py-3 rounded-lg font-['JetBrains_Mono'] text-[11px] uppercase tracking-wider transition-colors ${
                     isActive
-                      ? 'bg-[#F7A81B]/15 text-[#F7A81B] border border-[#F7A81B]/40'
-                      : 'text-[#6E7785] hover:text-[#F4F6F9] hover:bg-[#141C2B]'
+                      ? 'bg-[#E5FF00]/15 text-[#E5FF00] border border-[#E5FF00]/40'
+                      : 'text-[#A0A0A0] bg-white/[0.03] border border-white/5'
                   }`
                 }
               >
+                <span className="text-[#A0A0A0] mr-1.5 text-[9px]">0{i + 1}</span>
                 {link.name}
               </NavLink>
             ))}
-            <div className="pt-4 border-t border-[#141C2B] flex flex-col gap-2">
-              <Link
-                to="/contact"
-                className="w-full text-center py-2.5 px-4 rounded-xl text-sm font-bold bg-[#F7A81B] text-[#0D0E12] shadow-lg shadow-[#F7A81B]/25 flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-4 h-4 fill-[#0D0E12]" />
-                <span>Register for 2027</span>
-              </Link>
-              <a
-                href="https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full text-center py-2 px-4 rounded-xl text-xs font-medium text-[#6E7785] hover:text-[#F4F6F9] bg-[#141C2B] border border-[#6E7785]/30 flex items-center justify-center gap-1.5"
-              >
-                <span>View on GitHub</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
+            <Link to="/contact" className="btn btn--hot col-span-2 mt-1" data-magnetic>
+              Register now <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );
 };
+
+export default Navbar;

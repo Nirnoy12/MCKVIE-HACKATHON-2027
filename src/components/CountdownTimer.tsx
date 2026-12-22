@@ -11,6 +11,17 @@ interface TimeLeft {
   seconds: number;
 }
 
+const FlipValue: React.FC<{ value: string }> = ({ value }) => {
+  const cls = "block font-['Orbitron'] text-2xl sm:text-3xl font-medium text-[#E5FF00] tabular-nums";
+  return (
+    <span className="flip-stage">
+      <span className={`flip-base ${cls}`}>{value}</span>
+      <span className={`flip-half flip-half--top ${cls}`}>{value}</span>
+      <span className={`flip-half flip-half--bottom ${cls}`}>{value}</span>
+    </span>
+  );
+};
+
 export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) => {
   const calculateTimeLeft = (): TimeLeft => {
     const difference = +new Date(targetDate) - +new Date();
@@ -25,37 +36,44 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) =>
     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
   };
 
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft());
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft());
-    }, 1000);
+    const timer = setInterval(() => setTimeLeft(calculateTimeLeft()), 1000);
     return () => clearInterval(timer);
   }, [targetDate]);
 
-  const units = [
+  const units: { label: string; value: number }[] = [
     { label: 'Days', value: timeLeft.days },
     { label: 'Hours', value: timeLeft.hours },
-    { label: 'Minutes', value: timeLeft.minutes },
-    { label: 'Seconds', value: timeLeft.seconds },
+    { label: 'Mins', value: timeLeft.minutes },
+    { label: 'Secs', value: timeLeft.seconds },
   ];
 
   return (
-    <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-lg mx-auto">
-      {units.map((unit, idx) => (
-        <div
-          key={idx}
-          className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl bg-[#141C2B]/90 border border-[#6E7785]/30 backdrop-blur-md shadow-lg shadow-black/40 hover:border-[#F7A81B]/50 transition-colors"
-        >
-          <span className="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#F7A81B] via-[#FFAE33] to-[#1B75BC] font-mono tracking-tight">
-            {String(unit.value).padStart(2, '0')}
-          </span>
-          <span className="text-[10px] sm:text-xs uppercase tracking-wider text-[#6E7785] font-semibold mt-1">
-            {unit.label}
-          </span>
-        </div>
-      ))}
+    <div className="w-full max-w-xl">
+      <div className="mono-label mb-3 flex items-center gap-3">
+        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E5FF00] ticker-blink" />
+        <span className="flex items-end gap-0.5 h-3" aria-hidden="true">
+          <i className="eq-bar w-0.5 h-3 bg-[#E5FF00]/70 block" />
+          <i className="eq-bar w-0.5 h-3 bg-[#E5FF00]/50 block" style={{ animationDelay: '120ms' }} />
+          <i className="eq-bar w-0.5 h-3 bg-[#E5FF00]/70 block" style={{ animationDelay: '240ms' }} />
+        </span>
+        Hacking starts in
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {units.map((unit) => {
+          const display = String(unit.value).padStart(2, '0');
+          return (
+            <div key={unit.label} className="cyber-panel cyber-panel--flat px-3 py-4 text-center">
+              <FlipValue key={display} value={display} />
+              <span className="mono-label mt-2 block">{unit.label}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };
+
+export default CountdownTimer;

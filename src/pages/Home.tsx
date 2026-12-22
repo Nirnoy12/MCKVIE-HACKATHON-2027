@@ -1,416 +1,364 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Sparkles, 
-  Calendar, 
-  MapPin, 
-  Trophy, 
-  Code2, 
-  ChevronRight, 
-  ChevronDown, 
-  ArrowRight, 
-  CheckCircle2, 
-  Zap, 
-  Users, 
-  Brain,
-  Coins,
-  Activity,
-  Leaf,
-  GraduationCap,
-  Layers
+import {
+  ArrowRight, ChevronDown, Check, Code2, Calendar, MapPin, Trophy,
+  Users, Brain, Coins, Activity, Leaf, GraduationCap, Sparkles,
+  Shield, Cpu, Briefcase, Coffee
 } from 'lucide-react';
 import { CountdownTimer } from '../components/CountdownTimer';
+import { SectionHeading } from '../components/SectionHeading';
+import { Reveal } from '../components/Reveal';
+import { FlipTile } from '../components/FlipTile';
+import { ASSETS } from '../assets';
 import { HACKATHON_CONFIG, TRACKS, PRIZES, FAQS, SPONSORS } from '../data/mockData';
+
+const trackIcon = (name: string) => {
+  const props = { className: 'w-[18px] h-[18px] text-[#A0A0A0]' };
+  switch (name) {
+    case 'Brain': return <Brain {...props} />;
+    case 'Coins': return <Coins {...props} />;
+    case 'Activity': return <Activity {...props} />;
+    case 'Leaf': return <Leaf {...props} />;
+    case 'GraduationCap': return <GraduationCap {...props} />;
+    default: return <Sparkles {...props} />;
+  }
+};
+
+const advantages = [
+  { icon: Shield, title: '36 hours of mentorship', copy: 'Architects from product companies review designs on the floor.' },
+  { icon: Cpu, title: 'Hardware on site', copy: 'Raspberry Pi 5, ESP32 and LoRa kits for physical builds.' },
+  { icon: Briefcase, title: 'Incubation access', copy: 'Fast-track internship and incubator evaluations for finalists.' },
+  { icon: Coffee, title: 'Food and workspace', copy: 'Gigabit Wi-Fi, meals, caffeine and resting areas included.' },
+];
 
 export const Home: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const toggleFaq = (index: number) => {
-    setOpenFaq(openFaq === index ? null : index);
-  };
-
-  // Track icon helper
-  const renderTrackIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Brain':
-        return <Brain className="w-6 h-6 text-[#F7A81B]" />;
-      case 'Coins':
-        return <Coins className="w-6 h-6 text-[#1B75BC]" />;
-      case 'Activity':
-        return <Activity className="w-6 h-6 text-[#F7A81B]" />;
-      case 'Leaf':
-        return <Leaf className="w-6 h-6 text-[#1B75BC]" />;
-      case 'GraduationCap':
-        return <GraduationCap className="w-6 h-6 text-[#F7A81B]" />;
-      default:
-        return <Sparkles className="w-6 h-6 text-[#1B75BC]" />;
-    }
-  };
-
   return (
-    <div className="relative overflow-hidden pt-24 pb-16">
-      {/* Background Cyber Accents in Cyber Amber & Electric Code Blue */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-[#F7A81B]/15 via-[#1B75BC]/15 to-[#F7A81B]/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-2/3 right-0 w-96 h-96 bg-[#1B75BC]/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-10 left-10 w-96 h-96 bg-[#F7A81B]/10 rounded-full blur-3xl pointer-events-none -z-10" />
-
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-8 pb-20">
-        {/* Status Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F7A81B]/10 border border-[#F7A81B]/40 text-[#F7A81B] text-xs sm:text-sm font-semibold mb-6 animate-pulse">
-          <span className="w-2 h-2 rounded-full bg-[#F7A81B] animate-ping" />
-          <span>Registrations Open • 36-Hour National Hackathon</span>
-        </div>
-
-        {/* Main Heading */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#F4F6F9] mb-6">
-          MCKVIE <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F7A81B] via-[#FFAE33] to-[#1B75BC]">HACKATHON</span> <span className="text-[#F7A81B] font-mono">2027</span>
-        </h1>
-        <p className="text-lg sm:text-xl lg:text-2xl text-[#F4F6F9] font-medium max-w-3xl mx-auto mb-4">
-          Innovate • Build • Transform
-        </p>
-        <p className="text-sm sm:text-base text-[#6E7785] max-w-2xl mx-auto mb-10 leading-relaxed">
-          Join 600+ top student developers, designers, and problem-solvers for 36 hours of adrenaline-fueled building at MCKV Institute of Engineering.
-        </p>
-
-        {/* Meta badges: Date & Location */}
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm text-[#F4F6F9] mb-12">
-          <div className="flex items-center gap-2 bg-[#141C2B]/90 border border-[#6E7785]/30 px-4 py-2 rounded-xl backdrop-blur-sm">
-            <Calendar className="w-4 h-4 text-[#F7A81B]" />
-            <span className="font-medium">{HACKATHON_CONFIG.dateRange}</span>
-          </div>
-          <div className="flex items-center gap-2 bg-[#141C2B]/90 border border-[#6E7785]/30 px-4 py-2 rounded-xl backdrop-blur-sm">
-            <MapPin className="w-4 h-4 text-[#1B75BC]" />
-            <span className="font-medium">Liluah, Howrah, Kolkata W.B.</span>
-          </div>
-          <div className="flex items-center gap-2 bg-[#141C2B]/90 border border-[#6E7785]/30 px-4 py-2 rounded-xl backdrop-blur-sm">
-            <Trophy className="w-4 h-4 text-[#F7A81B]" />
-            <span className="font-medium">₹2,50,000+ Prize Pool</span>
-          </div>
-        </div>
-
-        {/* Live Countdown */}
-        <div className="mb-12">
-          <div className="text-xs uppercase font-mono tracking-widest text-[#6E7785] mb-4">
-            Hacking Commences In
-          </div>
-          <CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} />
-        </div>
-
-        {/* CTAs */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-          <Link
-            to="/contact"
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-sm font-bold bg-[#F7A81B] hover:bg-[#E09614] text-[#0D0E12] shadow-lg shadow-[#F7A81B]/25 hover:shadow-[#F7A81B]/40 hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
-          >
-            <span>Register Your Team</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <a
-            href="#tracks"
-            className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-sm font-semibold bg-[#141C2B] hover:bg-[#141C2B]/80 border border-[#6E7785]/30 hover:border-[#F7A81B]/50 text-[#F4F6F9] transition-all flex items-center justify-center gap-2"
-          >
-            <Layers className="w-4 h-4 text-[#1B75BC]" />
-            <span>Explore Tracks</span>
-          </a>
-        </div>
-      </section>
-
-      {/* Stats Counter Bar */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 p-6 rounded-2xl bg-[#141C2B]/60 border border-[#6E7785]/25 backdrop-blur-md">
-          {HACKATHON_CONFIG.stats.map((stat, idx) => (
-            <div key={idx} className="text-center p-3">
-              <div className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#F7A81B] to-[#1B75BC] font-mono">
-                {stat.value}
-              </div>
-              <div className="text-xs text-[#6E7785] font-semibold mt-1">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B75BC]/15 border border-[#1B75BC]/40 text-[#1B75BC] text-xs font-semibold mb-4">
-              <Zap className="w-3.5 h-3.5" />
-              <span>About The Hackathon</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#F4F6F9] mb-6 leading-tight">
-              A Launchpad for India's Brightest Engineers & Innovators
-            </h2>
-            <p className="text-[#6E7785] leading-relaxed mb-6 text-sm sm:text-base">
-              Organized by the Department of Computer Science & Engineering at <strong className="text-[#F4F6F9]">MCKV Institute of Engineering (MCKVIE)</strong>, this 36-hour hackathon brings together university students across the nation to build ground-truth tech solutions.
+    <div className="relative overflow-hidden bg-[#080909]">
+      {/* ================= HERO — one rich visual, quiet chrome ================= */}
+      <section className="relative pt-32 pb-24">
+        <div className="container-x grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div className="hero-stagger">
+            <p className="mono-label flex items-center gap-2 mb-8">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E5FF00] neon-pulse" />
+              Registration open
             </p>
-            <div className="space-y-3.5">
-              {[
-                "36 Hours of immersive, round-the-clock mentorship from FAANG & unicorn startup architects",
-                "Complimentary high-speed gigabit Wi-Fi, food, caffeine bars, and resting areas",
-                "Direct entry into startup incubators and fast-track tech internship evaluations",
-                "Cutting-edge hardware kits (Raspberry Pi 5, ESP32, LoRa) available on campus"
-              ].map((point, index) => (
-                <div key={index} className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#F7A81B] flex-shrink-0 mt-0.5" />
-                  <span className="text-sm text-[#F4F6F9]">{point}</span>
+
+            <h1 className="parallax-far mix-difference-hero display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-[4rem] text-[#F5F5F5]">
+              MCKVIE
+              <br />
+              <span className="text-gradient-hot glitch inline-block" data-text="HACKATHON">HACKATHON</span>
+              <br />
+              2K27
+            </h1>
+
+            <p className="mt-6 text-lg text-[#A0A0A0]">Innovate • Build • Transform</p>
+            <p className="water-reflection-text mt-10 font-['Orbitron'] text-sm tracking-[0.2em] text-[#FFD21F]" aria-hidden="true">Innovate • Build • Transform</p>
+            <p className="mt-4 text-sm text-[#A0A0A0] leading-6 max-w-xl">
+              600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 mono-label">
+              <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#A0A0A0]" />March 12–14, 2027</span>
+              <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-[#A0A0A0]" />Liluah, Howrah</span>
+              <span className="flex items-center gap-2"><Trophy className="w-4 h-4 text-[#A0A0A0]" />₹2,50,000+ pool</span>
+            </div>
+
+            <div className="mt-12"><CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} /></div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/contact" className="btn btn--hot" data-magnetic>Register your team <ArrowRight className="w-4 h-4" /></Link>
+              <a href="#tracks" className="btn btn--ghost">Explore tracks</a>
+            </div>
+          </div>
+
+          <figure className="parallax-near">
+            <div
+              className="spotlight relative rounded-xl overflow-hidden border border-white/10"
+              onPointerMove={(e) => {
+                const box = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty('--spot-x', `${Math.round(((e.clientX - box.left) / Math.max(box.width, 1)) * 100)}%`);
+                e.currentTarget.style.setProperty('--spot-y', `${Math.round(((e.clientY - box.top) / Math.max(box.height, 1)) * 100)}%`);
+              }}
+            >
+              <div className="ambient-drift">
+                <img
+                  src={ASSETS.cyberpunkMinionHero}
+                  alt="Hooded hacker mascot in a neon cyberpunk city — MCKVIE Hackathon 2K27"
+                  className="w-full h-auto block scale-110"
+                  fetchPriority="high"
+                />
+              </div>
+              <div className="beam-layer" aria-hidden="true" />
+            </div>
+            <figcaption className="mono-label mt-4 flex items-center justify-between gap-4">
+              <span>The city never sleeps</span>
+              <span>36 hours · 6 tracks · 1 campus</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* ================= TELEMETRY — seamless 28s marquee ================= */}
+      <section className="marquee-viewport border-y border-white/10" aria-label="Hackathon statistics">
+        <div className="marquee-track">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
+              {HACKATHON_CONFIG.stats.map((stat) => (
+                <div key={`${copy}-${stat.label}`} className="flex items-center gap-3 border-r border-white/10 px-8 py-5">
+                  <span className="text-2xl font-medium tabular-nums text-[#F5F5F5]">{stat.value}</span>
+                  <span className="mono-label">{stat.label}</span>
+                  <span className="text-[#E5FF00]/40" aria-hidden="true">·</span>
                 </div>
               ))}
             </div>
-
-            <div className="pt-8 flex items-center gap-4">
-              <Link
-                to="/schedule"
-                className="text-[#F7A81B] text-sm font-semibold flex items-center gap-1.5 hover:gap-2.5 transition-all"
-              >
-                <span>View Full 36-Hour Schedule</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Visual Showcase Card */}
-          <div className="relative">
-            <div className="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-[#6E7785]/30 shadow-2xl relative group">
-              <img
-                src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80"
-                alt="Hackers collaborating at MCKVIE"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D0E12] via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-[#141C2B]/95 border border-[#6E7785]/30 backdrop-blur-md">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-[#F4F6F9] font-bold text-sm">MCKVIE Central Computing Pod</h4>
-                    <p className="text-xs text-[#6E7785]">Home to 600+ hackers, 120 teams, and non-stop energy</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs bg-[#F7A81B]/15 text-[#F7A81B] border border-[#F7A81B]/40 px-2.5 py-0.5 rounded font-mono font-bold">
-                      HYBRID
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Tracks Section */}
-      <section id="tracks" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 scroll-mt-24">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7A81B]/10 border border-[#F7A81B]/40 text-[#F7A81B] text-xs font-semibold mb-4">
-            <Code2 className="w-3.5 h-3.5" />
-            <span>Problem Statements</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#F4F6F9] mb-4">
-            6 Specialized Innovation Tracks
-          </h2>
-          <p className="text-[#6E7785] text-sm sm:text-base">
-            Select a theme that challenges your skills. Build software or integrated hardware prototypes that solve genuine real-world bottlenecks.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {TRACKS.map((track) => (
-            <div
-              key={track.id}
-              className="p-6 rounded-2xl bg-[#141C2B]/60 border border-[#6E7785]/25 hover:border-[#F7A81B]/60 transition-all duration-300 group hover:-translate-y-1 shadow-lg hover:shadow-[#F7A81B]/10 flex flex-col justify-between"
-            >
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-[#0D0E12] border border-[#6E7785]/30 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                  {renderTrackIcon(track.icon)}
-                </div>
-                <h3 className="text-lg font-bold text-[#F4F6F9] mb-2 group-hover:text-[#F7A81B] transition-colors">
-                  {track.title}
-                </h3>
-                <p className="text-sm text-[#6E7785] leading-relaxed mb-6">
-                  {track.description}
-                </p>
-              </div>
-
-              <div>
-                <div className="flex flex-wrap gap-2 pt-4 border-t border-[#6E7785]/20">
-                  {track.tags.map((tag, i) => (
-                    <span
-                      key={i}
-                      className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-[#0D0E12] text-[#F4F6F9] border border-[#6E7785]/30"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
           ))}
         </div>
       </section>
 
-      {/* Prize Pool Section */}
-      <section id="prizes" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 scroll-mt-24">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7A81B]/10 border border-[#F7A81B]/40 text-[#F7A81B] text-xs font-semibold mb-4">
-            <Trophy className="w-3.5 h-3.5" />
-            <span>Rewards & Recognition</span>
+      {/* ================= ABOUT — mission briefing ================= */}
+      <section id="about" className="section-pad container-x scroll-mt-24">
+        <SectionHeading
+          index="01"
+          label="Mission briefing"
+          title="Built by students, for builders"
+          description="Organized by the Department of Computer Science and Engineering at MCKV Institute of Engineering, this hackathon brings students from across India to build working prototypes in 36 hours."
+        />
+
+        <div className="grid lg:grid-cols-2 gap-12 items-center mt-12">
+          <div className="space-y-4">
+            {[
+              'Mentors from product companies join each team for design and architecture reviews',
+              'Gigabit Wi-Fi, meals, caffeine and resting areas are included',
+              'Finalists get fast-track internship and startup incubator evaluations',
+              'Raspberry Pi 5, ESP32 and LoRa kits are available on campus',
+            ].map((point) => (
+              <div key={point} className="flex items-start gap-3">
+                <Check className="w-[18px] h-[18px] text-[#A0A0A0] mt-0.5 shrink-0" />
+                <span className="text-sm text-[#F5F5F5]">{point}</span>
+              </div>
+            ))}
+            <Link to="/schedule" className="inline-flex items-center gap-2 mt-4 text-sm text-[#E5FF00] hover:text-[#F5F5F5] transition-colors">
+              View the 36-hour schedule <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#F4F6F9] mb-4">
-            ₹2,50,000+ in Cash Prizes & Bounties
-          </h2>
-          <p className="text-[#6E7785] text-sm sm:text-base">
-            Compete for champion honors, direct fast-track internships, credits, and recognition from industry executives.
-          </p>
+
+          <div className="holo-screen aspect-[1600/1067]">
+            <img src={ASSETS.mascotMinionDuo} alt="Two hacker mascots collaborating at a laptop" loading="lazy" />
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {PRIZES.slice(0, 3).map((prize, idx) => {
-            const isWinner = idx === 0;
-            return (
-              <div
-                key={prize.id}
-                className={`p-8 rounded-2xl relative overflow-hidden transition-all duration-300 ${
-                  isWinner
-                    ? 'bg-gradient-to-b from-[#F7A81B]/15 via-[#141C2B] to-[#0D0E12] border-2 border-[#F7A81B] shadow-2xl shadow-[#F7A81B]/15 scale-105 z-10'
-                    : 'bg-[#141C2B]/70 border border-[#6E7785]/30 hover:border-[#F7A81B]/50'
-                }`}
-              >
-                {isWinner && (
-                  <div className="absolute top-4 right-4">
-                    <span className="px-3 py-1 rounded-full bg-[#F7A81B] text-[#0D0E12] text-xs font-black uppercase tracking-wider">
-                      Grand Winner
-                    </span>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-16">
+          {advantages.map((a, i) => (
+            <Reveal key={a.title} variant="soft" delay={i}>
+              <FlipTile
+                height={220}
+                ariaLabel={`${a.title} — flip for details`}
+                front={
+                  <>
+                    <a.icon className="w-[18px] h-[18px] text-[#E5FF00]" />
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mt-auto mb-2">{a.title}</h3>
+                    <p className="text-sm text-[#A0A0A0] leading-6">{a.copy}</p>
+                  </>
+                }
+                back={
+                  <>
+                    <span className="mono-label text-[#E5FF00]">// {a.title}</span>
+                    <p className="text-sm text-[#A0A0A0] leading-6 mt-auto">{a.copy}</p>
+                    <Link to="/schedule" className="text-sm text-[#E5FF00] mt-4 flex items-center gap-2">
+                      See the schedule <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </>
+                }
+              />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= TRACKS — mission cards ================= */}
+      <section id="tracks" className="section-pad container-x scroll-mt-24">
+        <SectionHeading
+          index="02"
+          label="Problem statements"
+          title="Six innovation tracks"
+          description="Choose a theme and build software or integrated hardware around it. These are the tracks published for the event."
+          center
+        />
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+          {TRACKS.map((track, i) => (
+            <Reveal key={track.id} delay={i} className="h-full">
+              <FlipTile
+                height={300}
+                ariaLabel={`${track.title} — flip for tags`}
+                front={
+                  <>
+                    <div className="flex items-center justify-between mb-6">
+                      {trackIcon(track.icon)}
+                      <span className="mono-label tabular-nums">0{i + 1}</span>
+                    </div>
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{track.title}</h3>
+                    <p className="text-sm text-[#A0A0A0] leading-6">{track.description}</p>
+                    <span className="mono-label mt-auto pt-4 border-t border-white/10">Click or drag to flip</span>
+                  </>
+                }
+                back={
+                  <>
+                    <span className="mono-label text-[#E5FF00]">Track 0{i + 1} // tags</span>
+                    <h3 className="text-sm font-medium text-[#F5F5F5] mt-4">{track.title}</h3>
+                    <div className="flex flex-wrap gap-2 mt-6">
+                      {track.tags.map((t) => <span key={t} className="chip">{`#${t}`}</span>)}
+                    </div>
+                    <Link to="/contact" className="text-sm text-[#E5FF00] mt-auto flex items-center gap-2">
+                      Register for this track <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </>
+                }
+              />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= PRIZES — one painted object, solid figures ================= */}
+      <section id="prizes" className="section-pad border-y border-white/10 scroll-mt-24">
+        <div className="container-x">
+          <SectionHeading
+            index="03"
+            label="Rewards and recognition"
+            title="Cash prizes and bounties"
+            description="Compete for champion honours, internships, cloud credits and recognition from industry judges."
+            center
+          />
+
+          <div className="grid lg:grid-cols-[minmax(0,340px)_1fr] gap-12 items-start mt-12">
+            <div className="relative max-w-sm mx-auto w-full">
+              <img
+                src={ASSETS.mascotMinionChampion}
+                alt="Hacker mascot lifting the MCKVIE Hackathon 2K27 trophy"
+                className="w-full h-auto block"
+                loading="lazy"
+              />
+              <div className="beam-layer" style={{ '--beam-tilt': '-8deg' } as React.CSSProperties} aria-hidden="true" />
+              <p className="mono-label mt-4 text-center">Grand champion · MCKVIE 2K27</p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {PRIZES.map((prize, i) => (
+                <Reveal key={prize.id} variant="soft" delay={i} className="h-full">
+                  <FlipTile
+                    height={300}
+                    ariaLabel={`${prize.title} — flip for perks`}
+                    front={
+                      <>
+                        <p className="mono-label mb-4">{prize.badge}</p>
+                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{prize.title}</h3>
+                        <p className={`text-2xl font-medium tabular-nums mb-auto ${i === 0 ? 'text-[#E5FF00]' : 'text-[#F5F5F5]'}`}>{prize.amount}</p>
+                        <span className="mono-label pt-4 border-t border-white/10">Flip for perks</span>
+                      </>
+                    }
+                    back={
+                      <>
+                        <p className="mono-label text-[#E5FF00] mb-4">{prize.badge}</p>
+                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-4">{prize.title}</h3>
+                        <ul className="space-y-3">
+                          {prize.perks.map((perk) => (
+                            <li key={perk} className="flex gap-3 text-sm text-[#A0A0A0] leading-5">
+                              <span className="w-1 h-1 rounded-full bg-[#E5FF00] mt-2 shrink-0" />{perk}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    }
+                  />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= SPONSORS — plain wordmarks ================= */}
+      <section className="section-pad container-x">
+        <SectionHeading index="04" label="Partners" title="Platforms and sponsors" center />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mt-4">
+          {SPONSORS.map((sponsor, i) => (
+            <Reveal key={sponsor.name} variant="soft" delay={i}>
+              <FlipTile
+                height={120}
+                ariaLabel={`${sponsor.name} — flip for tier`}
+                front={
+                  <div className="h-full flex flex-col items-center justify-center text-center">
+                    <span className="text-sm font-medium text-[#F5F5F5]">{sponsor.name}</span>
+                    <span className="mono-label mt-2">{sponsor.tier}</span>
+                  </div>
+                }
+                back={
+                  <div className="h-full flex flex-col items-center justify-center text-center">
+                    <span className="mono-label text-[#E5FF00]">Partner</span>
+                    <span className="text-sm text-[#F5F5F5] mt-2">{sponsor.name}</span>
+                    <Link to="/sponsors" className="text-xs text-[#E5FF00] mt-2">View partnerships</Link>
+                  </div>
+                }
+              />
+            </Reveal>
+          ))}
+        </div>
+        <div className="text-center mt-8">
+          <Link to="/sponsors" className="btn btn--ghost">View partnership packages <ArrowRight className="w-4 h-4" /></Link>
+        </div>
+      </section>
+
+      {/* ================= FAQ — terminal accordion ================= */}
+      <section id="faq" className="section-pad container-x scroll-mt-24">
+        <SectionHeading index="05" label="Support" title="Frequently asked questions" center />
+        <Reveal variant="late" className="max-w-3xl mx-auto mt-4">
+        <div className="border border-white/10 bg-[#111313] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-white/10 mono-label">Support · MCKVIE 2K27</div>
+          <div className="divide-y divide-white/10">
+            {FAQS.map((faq, idx) => (
+              <Reveal key={faq.question} variant="split" delay={idx}>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                  className="w-full flex items-center justify-between gap-4 p-5 text-left hover:bg-white/[0.03] transition-colors"
+                  aria-expanded={openFaq === idx}
+                  aria-controls={`faq-panel-${idx}`}
+                >
+                  <span className="flex items-start gap-4">
+                    <span className="mono-label tabular-nums shrink-0">Q{String(idx + 1).padStart(2, '0')}</span>
+                    <span className="text-sm font-medium text-[#F5F5F5]">{faq.question}</span>
+                  </span>
+                  <ChevronDown className={`w-4 h-4 shrink-0 text-[#A0A0A0] transition-transform ${openFaq === idx ? 'rotate-180' : ''}`} />
+                </button>
+                {openFaq === idx && (
+                  <div id={`faq-panel-${idx}`} className="px-5 pb-5 pl-[3.5rem] text-sm text-[#A0A0A0] leading-6">
+                    <span className="mono-label block mb-1">A{String(idx + 1).padStart(2, '0')}</span>
+                    {faq.answer}
                   </div>
                 )}
-                <div className="text-xs uppercase font-mono tracking-wider text-[#6E7785] mb-2">
-                  {prize.badge}
-                </div>
-                <h3 className="text-xl font-bold text-[#F4F6F9] mb-4">{prize.title}</h3>
-                <div className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#F7A81B] via-[#FFAE33] to-[#1B75BC] font-mono mb-6">
-                  {prize.amount}
-                </div>
-                <div className="space-y-2.5 border-t border-[#6E7785]/20 pt-6">
-                  {prize.perks.map((perk, i) => (
-                    <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#F4F6F9]">
-                      <CheckCircle2 className="w-4 h-4 text-[#F7A81B] flex-shrink-0 mt-0.5" />
-                      <span>{perk}</span>
-                    </div>
-                  ))}
-                </div>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Special category prizes */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {PRIZES.slice(3).map((prize) => (
-            <div
-              key={prize.id}
-              className="p-6 rounded-2xl bg-[#141C2B]/50 border border-[#6E7785]/25 hover:border-[#F7A81B]/50 transition-colors"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono text-[#F7A81B] uppercase tracking-wider">{prize.badge}</span>
-                <span className="text-xl font-bold text-[#F4F6F9] font-mono">{prize.amount}</span>
-              </div>
-              <h4 className="text-base font-bold text-[#F4F6F9] mb-3">{prize.title}</h4>
-              <div className="space-y-1.5 text-xs text-[#6E7785]">
-                {prize.perks.map((p, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1B75BC]" />
-                    <span className="text-[#F4F6F9]">{p}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Sponsors & Partners */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-24">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h3 className="text-xs font-mono uppercase tracking-widest text-[#6E7785] mb-2">
-            Backed By Industry Leaders
-          </h3>
-          <p className="text-xl font-bold text-[#F4F6F9]">Our 2027 Partners & Sponsors</p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {SPONSORS.map((sponsor, idx) => (
-            <div
-              key={idx}
-              className="p-6 rounded-xl bg-[#141C2B]/60 border border-[#6E7785]/25 flex flex-col items-center justify-center text-center hover:border-[#F7A81B]/50 transition-colors group"
-            >
-              <span className="text-sm font-bold text-[#F4F6F9] group-hover:text-[#F7A81B] transition-colors">
-                {sponsor.name}
-              </span>
-              <span className="text-[10px] text-[#6E7785] mt-1 uppercase font-mono">{sponsor.tier}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-24 scroll-mt-24">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B75BC]/15 border border-[#1B75BC]/40 text-[#1B75BC] text-xs font-semibold mb-3">
-            <span>Got Questions?</span>
+              </Reveal>
+            ))}
           </div>
-          <h2 className="text-3xl font-extrabold text-[#F4F6F9] mb-2">Frequently Asked Questions</h2>
-          <p className="text-sm text-[#6E7785]">Everything you need to know about the 2027 edition</p>
         </div>
-
-        <div className="space-y-3">
-          {FAQS.map((faq, idx) => (
-            <div
-              key={idx}
-              className="rounded-xl bg-[#141C2B]/70 border border-[#6E7785]/25 overflow-hidden transition-colors"
-            >
-              <button
-                onClick={() => toggleFaq(idx)}
-                className="w-full p-5 text-left flex items-center justify-between gap-4 focus:outline-none"
-              >
-                <span className="text-sm sm:text-base font-semibold text-[#F4F6F9]">{faq.question}</span>
-                <ChevronDown
-                  className={`w-5 h-5 text-[#6E7785] transition-transform duration-200 flex-shrink-0 ${
-                    openFaq === idx ? 'rotate-180 text-[#F7A81B]' : ''
-                  }`}
-                />
-              </button>
-              {openFaq === idx && (
-                <div className="px-5 pb-5 text-sm text-[#6E7785] leading-relaxed border-t border-[#6E7785]/20 pt-3">
-                  {faq.answer}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        </Reveal>
       </section>
 
-      {/* Call to Action Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden p-8 sm:p-14 bg-gradient-to-r from-[#141C2B] via-[#0D0E12] to-[#141C2B] border-2 border-[#F7A81B]/40 text-center shadow-2xl">
-          <div className="max-w-2xl mx-auto space-y-6">
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#F4F6F9] tracking-tight">
-              Ready to Build the Future at MCKVIE?
-            </h2>
-            <p className="text-sm sm:text-base text-[#6E7785]">
-              Gather your squad, prepare your laptops, and prepare for 36 hours of unforgettable coding, mentorship, and breakthrough ideas.
+      {/* ================= CTA — plain surface, two actions ================= */}
+      <section className="border-t border-white/10">
+        <div className="container-x py-24">
+          <div className="cyber-panel hover-lift spotlight p-12 text-center">
+            <h2 className="display text-2xl sm:text-4xl text-[#F5F5F5]">Ready to build at MCKVIE</h2>
+            <p className="text-sm text-[#A0A0A0] leading-6 max-w-xl mx-auto mt-4">
+              Gather your team, bring your laptops, and join 36 hours of building, mentoring and prototyping.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-              <Link
-                to="/contact"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-xl text-sm font-bold bg-[#F7A81B] hover:bg-[#E09614] text-[#0D0E12] shadow-lg shadow-[#F7A81B]/25 transition-all flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-4 h-4 fill-[#0D0E12]" />
-                <span>Submit Your Application</span>
-              </Link>
-              <Link
-                to="/teams"
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-sm font-semibold bg-[#141C2B] hover:bg-[#141C2B]/80 border border-[#6E7785]/40 text-[#F4F6F9] transition-all flex items-center justify-center gap-2"
-              >
-                <Users className="w-4 h-4 text-[#1B75BC]" />
-                <span>Meet the Organizing Team</span>
-              </Link>
+            <div className="flex flex-wrap justify-center gap-3 mt-8">
+              <Link to="/contact" className="btn btn--hot" data-magnetic>Register your team <ArrowRight className="w-4 h-4" /></Link>
+              <Link to="/teams" className="btn btn--ghost"><Users className="w-4 h-4" /> Meet the organizers</Link>
             </div>
           </div>
         </div>
@@ -418,3 +366,5 @@ export const Home: React.FC = () => {
     </div>
   );
 };
+
+export default Home;
