@@ -630,3 +630,13 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
 .sponsor-hover-zoom:hover {
   transform: scale(1.025);
 }
+
+/* Sponsors flow — brief highlight pulse when jumping to a section via #hash */
+@keyframes sponsor-target-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(247, 168, 27, 0.55); }
+  70% { box-shadow: 0 0 0 14px rgba(247, 168, 27, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(247, 168, 27, 0); }
+}
+.sponsor-step-target:target {
+  animation: sponsor-target-pulse 1.1s ease-out 1;
+}

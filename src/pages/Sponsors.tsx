@@ -1,18 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Building2, ExternalLink, Sparkles, Check, ArrowRight,
+  Building2, Sparkles, Check, ArrowRight,
   Users, School, Globe2, Clock, Mail, Phone,
 } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { FlipTile } from '../components/FlipTile';
 import { SectionHeading } from '../components/SectionHeading';
-
-/* ------------------------------------------------------------------
-   Local data — kept inside this file only. Source: MCKVIE Hackathon
-   2K27 Sponsorship Proposal (real past sponsors/partners; current-year
-   tiers are plain pricing cards since no sponsor is confirmed yet).
------------------------------------------------------------------- */
 
 const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
 
@@ -49,7 +43,7 @@ const PAST_SPONSORS: PastEntry[] = [
 const PAST_PARTNERS: PastEntry[] = [
   { id: 'gdg-tms', name: 'GDG on Campus · Techno Main Salt Lake', tagline: 'Google Developer Group on Campus — student-led developer community.' },
   { id: 'gdg-rcc', name: 'GDG · RCC Institute of Information Technology', tagline: 'Google Developer Group — collaborating on technical sessions and hackathons.' },
-  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: "Our own campus chapter — co-hosts of MCKVIE Hackathon." },
+  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: 'Our own campus chapter — co-hosts of MCKVIE Hackathon.' },
   { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Google Developer Group on Campus — student developer community partner.' },
   { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Google Developer Group on Campus — collaborative tech community.' },
   { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Google Developer Group on Campus, Kolkata — student developer community.' },
@@ -156,10 +150,10 @@ export const Sponsors: React.FC = () => {
 
         <Reveal delay={1}>
           <div className="flex flex-wrap gap-3 mt-7">
-            <a href="#tiers" className="btn" style={{ background: '#F7A81B', color: '#0D0E12' }}>
+            <a href="#tiers" className="btn sponsor-hover-zoom" style={{ background: '#F7A81B', color: '#0D0E12' }}>
               <Sparkles className="w-4 h-4" /> Explore packages
             </a>
-            <Link to="/contact" className="btn btn--ghost">
+            <Link to="/contact" className="btn btn--ghost sponsor-hover-zoom">
               <Mail className="w-4 h-4" /> Discuss a partnership
             </Link>
           </div>
@@ -192,25 +186,27 @@ export const Sponsors: React.FC = () => {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
             {PAST_SPONSORS.map((sp, i) => (
               <Reveal key={sp.id} delay={((i % 3) + 1) as 1 | 2 | 3}>
-                <FlipTile
-                  height={220}
-                  ariaLabel={`${sp.name} — flip for details`}
-                  front={
-                    <>
-                      <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
-                        <Building2 className="w-5 h-5 text-amber-cyber" />
+                <div className="sponsor-hover-zoom rounded-xl">
+                  <FlipTile
+                    height={220}
+                    ariaLabel={`${sp.name} — flip for details`}
+                    front={
+                      <>
+                        <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
+                          <Building2 className="w-5 h-5 text-amber-cyber" />
+                        </div>
+                        <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{sp.name}</h3>
+                        <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
+                      </>
+                    }
+                    back={
+                      <div className="h-full flex flex-col">
+                        <h3 className="text-sm font-semibold text-crisp-white mb-2">{sp.name}</h3>
+                        <p className="text-xs text-goggle-slate leading-relaxed">{sp.tagline}</p>
                       </div>
-                      <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{sp.name}</h3>
-                      <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
-                    </>
-                  }
-                  back={
-                    <div className="h-full flex flex-col">
-                      <h3 className="text-sm font-semibold text-crisp-white mb-2">{sp.name}</h3>
-                      <p className="text-xs text-goggle-slate leading-relaxed">{sp.tagline}</p>
-                    </div>
-                  }
-                />
+                    }
+                  />
+                </div>
               </Reveal>
             ))}
           </div>
@@ -229,25 +225,27 @@ export const Sponsors: React.FC = () => {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
             {PAST_PARTNERS.map((p, i) => (
               <Reveal key={p.id} delay={((i % 3) + 1) as 1 | 2 | 3}>
-                <FlipTile
-                  height={220}
-                  ariaLabel={`${p.name} — flip for details`}
-                  front={
-                    <>
-                      <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
-                        <Users className="w-5 h-5 text-electric-blue" />
+                <div className="sponsor-hover-zoom rounded-xl">
+                  <FlipTile
+                    height={220}
+                    ariaLabel={`${p.name} — flip for details`}
+                    front={
+                      <>
+                        <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
+                          <Users className="w-5 h-5 text-electric-blue" />
+                        </div>
+                        <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{p.name}</h3>
+                        <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
+                      </>
+                    }
+                    back={
+                      <div className="h-full flex flex-col">
+                        <h3 className="text-sm font-semibold text-crisp-white mb-2">{p.name}</h3>
+                        <p className="text-xs text-goggle-slate leading-relaxed">{p.tagline}</p>
                       </div>
-                      <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{p.name}</h3>
-                      <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
-                    </>
-                  }
-                  back={
-                    <div className="h-full flex flex-col">
-                      <h3 className="text-sm font-semibold text-crisp-white mb-2">{p.name}</h3>
-                      <p className="text-xs text-goggle-slate leading-relaxed">{p.tagline}</p>
-                    </div>
-                  }
-                />
+                    }
+                  />
+                </div>
               </Reveal>
             ))}
           </div>
@@ -323,12 +321,12 @@ export const Sponsors: React.FC = () => {
             <div className="flex flex-wrap justify-center gap-3 mb-8">
               <a
                 href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
-                className="btn"
+                className="btn sponsor-hover-zoom"
                 style={{ background: '#F7A81B', color: '#0D0E12' }}
               >
                 <Mail className="w-4 h-4" /> Email the committee
               </a>
-              <Link to="/contact" className="btn btn--ghost">
+              <Link to="/contact" className="btn btn--ghost sponsor-hover-zoom">
                 Contact committee <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
