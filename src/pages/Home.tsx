@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, ChevronDown, Check, Code2, Calendar, MapPin, Trophy,
+  ArrowRight, ChevronDown, Check,
   Users, Brain, Coins, Activity, Leaf, GraduationCap, Sparkles,
   Shield, Cpu, Briefcase, Coffee
 } from 'lucide-react';
-import { CountdownTimer } from '../components/CountdownTimer';
 import { SectionHeading } from '../components/SectionHeading';
 import { Reveal } from '../components/Reveal';
 import { FlipTile } from '../components/FlipTile';
@@ -40,77 +39,13 @@ export const Home: React.FC = () => {
       {/* ================= THE DIGITAL DESCENT — 7-stage cinematic journey ================= */}
       <DigitalDescent />
 
-      {/* ================= HERO — one rich visual, quiet chrome ================= */}
-      <section className="relative pt-32 pb-24">
-        <div className="container-x grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <div className="hero-stagger">
-            <p className="mono-label flex items-center gap-2 mb-8">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B76549] neon-pulse" />
-              Registration open
-            </p>
-
-            <h1 className="parallax-far mix-difference-hero display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-[4rem] text-[#514239]">
-              MCKVIE
-              <br />
-              <span className="text-gradient-hot glitch inline-block" data-text="HACKATHON">HACKATHON</span>
-              <br />
-              2K27
-            </h1>
-
-            <p className="mt-6 text-lg text-[#827367]">Innovate • Build • Transform</p>
-            <p className="water-reflection-text mt-10 font-['Orbitron'] text-sm tracking-[0.2em] text-[#C77B5B]" aria-hidden="true">Innovate • Build • Transform</p>
-            <p className="mt-4 text-sm text-[#827367] leading-6 max-w-xl">
-              600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 mono-label">
-              <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#827367]" />March 12–14, 2027</span>
-              <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-[#827367]" />Liluah, Howrah</span>
-              <span className="flex items-center gap-2"><Trophy className="w-4 h-4 text-[#827367]" />₹2,50,000+ pool</span>
-            </div>
-
-            <div className="mt-12"><CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} /></div>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/contact" className="btn btn--hot" data-magnetic>Register your team <ArrowRight className="w-4 h-4" /></Link>
-              <a href="#tracks" className="btn btn--ghost">Explore tracks</a>
-            </div>
-          </div>
-
-          <figure className="parallax-near">
-            <div
-              className="spotlight relative rounded-xl overflow-hidden border border-white/10"
-              onPointerMove={(e) => {
-                const box = e.currentTarget.getBoundingClientRect();
-                e.currentTarget.style.setProperty('--spot-x', `${Math.round(((e.clientX - box.left) / Math.max(box.width, 1)) * 100)}%`);
-                e.currentTarget.style.setProperty('--spot-y', `${Math.round(((e.clientY - box.top) / Math.max(box.height, 1)) * 100)}%`);
-              }}
-            >
-              <div className="ambient-drift">
-                <img
-                  src={ASSETS.cyberpunkMinionHero}
-                  alt="Hooded hacker mascot in a neon cyberpunk city — MCKVIE Hackathon 2K27"
-                  className="w-full h-auto block scale-110"
-                  fetchPriority="high"
-                />
-              </div>
-              <div className="beam-layer" aria-hidden="true" />
-            </div>
-            <figcaption className="mono-label mt-4 flex items-center justify-between gap-4">
-              <span>The city never sleeps</span>
-              <span>36 hours · 6 tracks · 1 campus</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
       {/* ================= TELEMETRY — seamless 28s marquee ================= */}
-      <section className="marquee-viewport border-y border-white/10" aria-label="Hackathon statistics">
+      <section className="marquee-viewport border-y border-[#D9C5AD]" aria-label="Hackathon statistics">
         <div className="marquee-track">
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
               {HACKATHON_CONFIG.stats.map((stat) => (
-                <div key={`${copy}-${stat.label}`} className="flex items-center gap-3 border-r border-white/10 px-8 py-5">
+                <div key={`${copy}-${stat.label}`} className="flex items-center gap-3 border-r border-[#D9C5AD] px-8 py-5">
                   <span className="text-2xl font-medium tabular-nums text-[#514239]">{stat.value}</span>
                   <span className="mono-label">{stat.label}</span>
                   <span className="text-[#B76549]/40" aria-hidden="true">·</span>
@@ -205,7 +140,7 @@ export const Home: React.FC = () => {
                     </div>
                     <h3 className="text-sm font-medium text-[#514239] mb-3">{track.title}</h3>
                     <p className="text-sm text-[#827367] leading-6">{track.description}</p>
-                    <span className="mono-label mt-auto pt-4 border-t border-white/10">Click or drag to flip</span>
+                    <span className="mono-label mt-auto pt-4 border-t border-[#D9C5AD]">Click or drag to flip</span>
                   </>
                 }
                 back={
@@ -227,7 +162,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ================= PRIZES — one painted object, solid figures ================= */}
-      <section id="prizes" className="section-pad border-y border-white/10 scroll-mt-24">
+      <section id="prizes" className="section-pad border-y border-[#D9C5AD] scroll-mt-24">
         <div className="container-x">
           <SectionHeading
             index="03"
@@ -260,7 +195,7 @@ export const Home: React.FC = () => {
                         <p className="mono-label mb-4">{prize.badge}</p>
                         <h3 className="text-sm font-medium text-[#514239] mb-3">{prize.title}</h3>
                         <p className={`text-2xl font-medium tabular-nums mb-auto ${i === 0 ? 'text-[#B76549]' : 'text-[#514239]'}`}>{prize.amount}</p>
-                        <span className="mono-label pt-4 border-t border-white/10">Flip for perks</span>
+                        <span className="mono-label pt-4 border-t border-[#D9C5AD]">Flip for perks</span>
                       </>
                     }
                     back={
@@ -319,16 +254,16 @@ export const Home: React.FC = () => {
       <section id="faq" className="section-pad container-x scroll-mt-24">
         <SectionHeading index="05" label="Support" title="Frequently asked questions" center />
         <Reveal variant="late" className="max-w-3xl mx-auto mt-4">
-        <div className="border border-white/10 bg-[#F7F2E9] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-white/10 mono-label">Support · MCKVIE 2K27</div>
-          <div className="divide-y divide-white/10">
+        <div className="border border-[#D9C5AD] bg-[#F7F2E9] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#D9C5AD] mono-label">Support · MCKVIE 2K27</div>
+          <div className="divide-y divide-[#D9C5AD]">
             {FAQS.map((faq, idx) => (
               <Reveal key={faq.question} variant="split" delay={idx}>
               <div>
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between gap-4 p-5 text-left hover:bg-white/[0.03] transition-colors"
+                  className="w-full flex items-center justify-between gap-4 p-5 text-left hover:bg-[#EDE2D1]/60 transition-colors"
                   aria-expanded={openFaq === idx}
                   aria-controls={`faq-panel-${idx}`}
                 >
@@ -353,7 +288,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ================= CTA — plain surface, two actions ================= */}
-      <section className="border-t border-white/10">
+      <section className="border-t border-[#D9C5AD]">
         <div className="container-x py-24">
           <div className="cyber-panel hover-lift spotlight p-12 text-center">
             <h2 className="display text-2xl sm:text-4xl text-[#514239]">Ready to build at MCKVIE</h2>

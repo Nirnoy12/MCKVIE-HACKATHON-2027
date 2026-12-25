@@ -667,8 +667,7 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
   .marquee-track, .ambient-drift, .beam-layer, .flip-half, .drawer-in, .scroll-progress { transform: none !important; }
   .hero-stagger > * { animation: none !important; opacity: 1; transform: none; }
   .hover-lift:hover { transform: none !important; }
-  .scroll-progress, .scroll-rail, .route-wipe { display: none !important; }
-  .route-wipe { animation: none !important; }
+  .scroll-progress, .scroll-rail, .route-wipe, .holo-route-wipe { display: none !important; }
   .water-reflection-text { transform: none !important; filter: none !important; opacity: 0.2; }
 }
 

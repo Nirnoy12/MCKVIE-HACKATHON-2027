@@ -61,14 +61,14 @@ export const Events: React.FC = () => {
                   ariaLabel={`${ev.title} — flip for details and RSVP`}
                   front={
                     <div className="h-full flex flex-col -m-6">
-                      <div className="relative h-36 overflow-hidden grid-bg border-b border-white/10 flex items-center justify-center shrink-0">
+                      <div className="relative h-36 overflow-hidden grid-bg border-b border-[#D9C5AD] flex items-center justify-center shrink-0">
                         <Icon className="w-14 h-14 text-[#B76549]/45" strokeWidth={1} />
                         <span className="absolute top-3 left-3 chip chip--hot !text-[9px]">{ev.category}</span>
                         <span className="absolute bottom-3 right-3 mono-label !text-[9px]">0{i + 1}</span>
                       </div>
                       <div className="p-5 flex-1 flex flex-col">
                         <h3 className="font-['Orbitron'] text-sm font-medium text-[#514239] mb-3 leading-snug">{ev.title}</h3>
-                        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#EDE2D1]/70 border border-white/10 mt-auto">
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#EDE2D1]/70 border border-[#D9C5AD] mt-auto">
                           <div className="w-8 h-8 rounded-lg bg-[#B76549]/10 border border-[#B76549]/30 flex items-center justify-center text-[#B76549] font-['Orbitron'] text-xs font-medium shrink-0">
                             {ev.speaker.charAt(0)}
                           </div>
@@ -90,7 +90,7 @@ export const Events: React.FC = () => {
                       <span className="mono-label text-[#B76549] mb-3">{ev.category} // 0{i + 1}</span>
                       <h3 className="text-sm font-medium text-[#514239] mb-3 leading-snug">{ev.title}</h3>
                       <p className="text-xs text-[#827367] leading-relaxed">{ev.description}</p>
-                      <div className="space-y-2 mono-label mt-4 border-t border-white/10 pt-4">
+                      <div className="space-y-2 mono-label mt-4 border-t border-[#D9C5AD] pt-4">
                         <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-[#B76549]" />{ev.date}</div>
                         <div className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-[#B76549]" />{ev.time}</div>
                         <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#B76549]" />{ev.venue}</div>
