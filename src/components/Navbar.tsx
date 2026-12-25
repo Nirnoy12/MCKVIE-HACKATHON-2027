@@ -67,8 +67,8 @@ export const Navbar: React.FC = () => {
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
         scrolled || isOpen
-          ? 'bg-[#080909]/95 backdrop-blur-xl border-b border-[#E5FF00]/15 py-2.5 shadow-[0_12px_40px_-20px_rgba(229,255,0,0.25)]'
-          : 'bg-transparent py-4'
+          ? 'bg-[#F7F2E9]/95 backdrop-blur-xl border-b border-[#D9C5AD] py-2.5 shadow-[0_12px_40px_-20px_rgba(183,101,73,0.18)]'
+          : 'bg-[#F7F2E9]/75 backdrop-blur-md border-b border-[#D9C5AD]/70 py-4'
       }`}
     >
       <div className="container-x flex items-center justify-between gap-4">
@@ -81,8 +81,8 @@ export const Navbar: React.FC = () => {
             loading="eager"
           />
           <div className="hidden sm:flex flex-col leading-none">
-            <span className="display text-sm text-[#F5F5F5]">
-              MCKVIE <span className="text-[#E5FF00]">2K27</span>
+            <span className="display text-sm text-[#514239]">
+              MCKVIE <span className="text-[#B76549]">2K27</span>
             </span>
             <span className="mono-label mt-1">Hackathon · Howrah</span>
           </div>
@@ -95,7 +95,7 @@ export const Navbar: React.FC = () => {
               key={link.path}
               to={link.path}
               className={({ isActive }) =>
-                `text-sm transition-colors ${isActive ? 'text-[#E5FF00]' : 'text-[#A0A0A0] hover:text-[#F5F5F5]'}`
+                `text-sm transition-colors ${isActive ? 'text-[#B76549]' : 'text-[#827367] hover:text-[#514239]'}`
               }
             >
               {link.name}
@@ -111,7 +111,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsOpen((v) => !v)}
-            className="lg:hidden p-2.5 rounded-lg border border-white/10 bg-[#111313] text-[#E5FF00]"
+            className="lg:hidden p-2.5 rounded-lg border border-white/10 bg-[#F7F2E9] text-[#B76549]"
             aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isOpen}
             aria-controls="mobile-nav"
@@ -132,12 +132,12 @@ export const Navbar: React.FC = () => {
                 className={({ isActive }) =>
                   `px-3 py-3 rounded-lg font-['JetBrains_Mono'] text-[11px] uppercase tracking-wider transition-colors ${
                     isActive
-                      ? 'bg-[#E5FF00]/15 text-[#E5FF00] border border-[#E5FF00]/40'
-                      : 'text-[#A0A0A0] bg-white/[0.03] border border-white/5'
+                      ? 'bg-[#B76549]/15 text-[#B76549] border border-[#B76549]/40'
+                      : 'text-[#827367] bg-white/[0.03] border border-white/5'
                   }`
                 }
               >
-                <span className="text-[#A0A0A0] mr-1.5 text-[9px]">0{i + 1}</span>
+                <span className="text-[#827367] mr-1.5 text-[9px]">0{i + 1}</span>
                 {link.name}
               </NavLink>
             ))}

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { CinematicIntro } from './components/CinematicIntro';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
@@ -18,9 +19,11 @@ import { Contact } from './pages/Contact';
 
 const AppShell: React.FC = () => {
   const { displayLocation, active } = usePageTransition();
+  const [introDone, setIntroDone] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080909] text-[#F5F5F5]">
+    <div className="min-h-screen flex flex-col bg-[#EDE2D1] text-[#514239]">
+      {!introDone && <CinematicIntro onDone={() => setIntroDone(true)} />}
       <ScrollProgress />
       <CustomCursor />
       <PagePixelOverlay active={active} />

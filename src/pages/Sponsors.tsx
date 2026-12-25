@@ -75,17 +75,17 @@ Phone: +91 33 2654 9315 / 17
           <button type="button" onClick={downloadBrochure} className="btn btn--hot" data-magnetic>
             <Download className="w-4 h-4" /> {downloaded ? 'Prospectus downloaded' : 'Download prospectus (.txt)'}
           </button>
-          <a href="#tiers" className="btn btn--ghost"><Sparkles className="w-4 h-4 text-[#E5FF00]" /> View packages</a>
+          <a href="#tiers" className="btn btn--ghost"><Sparkles className="w-4 h-4 text-[#B76549]" /> View packages</a>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14">
           {metrics.map((m, i) => (
             <Reveal key={m.label} delay={(i % 3 + 1) as 1 | 2 | 3}>
               <div className="cyber-panel hover-lift spotlight h-full p-5">
-                <m.icon className="w-5 h-5 text-[#E5FF00] mb-4" />
-                <p className="font-['Orbitron'] text-2xl font-black text-[#F5F5F5]">{m.stat}</p>
-                <p className="text-xs font-semibold text-[#E5FF00] mt-1 mb-2">{m.label}</p>
-                <p className="text-[11px] text-[#A0A0A0] leading-relaxed">{m.desc}</p>
+                <m.icon className="w-5 h-5 text-[#B76549] mb-4" />
+                <p className="font-['Orbitron'] text-2xl font-black text-[#514239]">{m.stat}</p>
+                <p className="text-xs font-semibold text-[#B76549] mt-1 mb-2">{m.label}</p>
+                <p className="text-[11px] text-[#827367] leading-relaxed">{m.desc}</p>
               </div>
             </Reveal>
           ))}
@@ -97,9 +97,9 @@ Phone: +91 33 2654 9315 / 17
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
                 {DETAILED_SPONSORS.map((s) => (
-                  <span key={`${copy}-${s.id}`} className="flex items-center gap-4 px-8 text-sm text-[#A0A0A0]">
-                    <span className="text-[#F5F5F5]">{s.name}</span>
-                    <span className="text-[#E5FF00]/40">·</span>
+                  <span key={`${copy}-${s.id}`} className="flex items-center gap-4 px-8 text-sm text-[#827367]">
+                    <span className="text-[#514239]">{s.name}</span>
+                    <span className="text-[#B76549]/40">·</span>
                   </span>
                 ))}
               </div>
@@ -122,11 +122,11 @@ Phone: +91 33 2654 9315 / 17
                     front={
                       <>
                         <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
-                          <Building2 className="w-5 h-5 text-[#E5FF00]" />
+                          <Building2 className="w-5 h-5 text-[#B76549]" />
                         </div>
-                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#F5F5F5] mt-6 mb-1">{sp.name}</h3>
-                        <p className="mono-label text-[#E5FF00] mb-3">{tierLabel(sp.tier)}</p>
-                        <p className="text-xs text-[#FFD21F]">{sp.tagline}</p>
+                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#514239] mt-6 mb-1">{sp.name}</h3>
+                        <p className="mono-label text-[#B76549] mb-3">{tierLabel(sp.tier)}</p>
+                        <p className="text-xs text-[#C77B5B]">{sp.tagline}</p>
                         <span className="mono-label mt-auto pt-4 border-t border-white/10">Flip for details</span>
                       </>
                     }
@@ -136,11 +136,11 @@ Phone: +91 33 2654 9315 / 17
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <span className="mono-label text-[#E5FF00] mb-3">{tierLabel(sp.tier)}</span>
-                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-2">{sp.name}</h3>
-                        <p className="text-xs text-[#A0A0A0] leading-relaxed">{sp.description}</p>
+                        <span className="mono-label text-[#B76549] mb-3">{tierLabel(sp.tier)}</span>
+                        <h3 className="text-sm font-medium text-[#514239] mb-2">{sp.name}</h3>
+                        <p className="text-xs text-[#827367] leading-relaxed">{sp.description}</p>
                         {sp.bounty && (
-                          <p className="mono-label text-[#E5FF00] mt-3">{sp.bounty}</p>
+                          <p className="mono-label text-[#B76549] mt-3">{sp.bounty}</p>
                         )}
                         <a href={sp.website} target="_blank" rel="noopener noreferrer" className="btn btn--ghost w-full mt-auto">
                           Visit partner <ExternalLink className="w-3.5 h-3.5" />
@@ -162,12 +162,12 @@ Phone: +91 33 2654 9315 / 17
               <Reveal key={tier.name} delay={(i % 3 + 1) as 1 | 2 | 3}>
                 <article className="cyber-panel hover-lift spotlight h-full p-6 flex flex-col">
                   <span className="mono-label mono-label--hot mb-2">{tier.badge}</span>
-                  <h3 className="font-['Orbitron'] text-base font-bold text-[#F5F5F5] mb-3">{tier.name}</h3>
+                  <h3 className="font-['Orbitron'] text-base font-bold text-[#514239] mb-3">{tier.name}</h3>
                   <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot mb-5">{tier.price}</p>
                   <ul className="space-y-2.5 border-t border-white/10 pt-5 flex-1">
                     {tier.benefits.map((b) => (
-                      <li key={b} className="flex gap-2 text-[11px] text-[#A0A0A0] leading-relaxed">
-                        <Check className="w-3.5 h-3.5 text-[#E5FF00] shrink-0 mt-0.5" /> {b}
+                      <li key={b} className="flex gap-2 text-[11px] text-[#827367] leading-relaxed">
+                        <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {b}
                       </li>
                     ))}
                   </ul>
@@ -183,8 +183,8 @@ Phone: +91 33 2654 9315 / 17
         {/* CTA */}
         <Reveal>
           <div className="cyber-panel hover-lift spotlight mt-20 p-8 sm:p-12 text-center">
-            <Mail className="w-7 h-7 text-[#E5FF00] mx-auto mb-4" />
-            <h2 className="font-['Orbitron'] text-xl sm:text-3xl font-bold text-[#F5F5F5] mb-3">Partner with MCKVIE Hackathon 2K27</h2>
+            <Mail className="w-7 h-7 text-[#B76549] mx-auto mb-4" />
+            <h2 className="font-['Orbitron'] text-xl sm:text-3xl font-bold text-[#514239] mb-3">Partner with MCKVIE Hackathon 2K27</h2>
             <p className="lead text-sm max-w-2xl mx-auto mb-6">
               Bespoke sponsorship tiers, API bounty tracks, workshop hosting and recruitment booths tailored to your objectives.
             </p>

@@ -36,8 +36,8 @@ export const FlipTile: React.FC<FlipTileProps> = ({
     width="100%"
     height={height}
     radius={16}
-    background="#111313"
-    color="#F5F5F5"
+    background="#F7F2E9"
+    color="#514239"
     shadow
     shadowColor="#000000"
     shadowOpacity={0.45}

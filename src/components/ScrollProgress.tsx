@@ -43,7 +43,7 @@ export const ScrollProgress: React.FC = () => {
 
       const w = canvas.clientWidth || 28;
       const h = canvas.clientHeight || 500;
-      const accent = getComputedStyle(document.documentElement).getPropertyValue('--toxic').trim() || '#E5FF00';
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--toxic').trim() || '#B76549';
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = 'rgba(245,245,245,0.12)';
       ctx.fillRect(w / 2 - 1, 0, 2, h);

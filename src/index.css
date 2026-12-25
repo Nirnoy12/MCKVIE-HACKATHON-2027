@@ -7,31 +7,45 @@
    ============================================================ */
 
 :root {
-  /* Backgrounds */
-  --obsidian: #080909;
-  --charcoal: #111313;
-  --graphite: #191B1C;
+  /* TERRACOTTA FUTURISM — single source of truth */
+  --bg: #EDE2D1;
+  --surface: #F7F2E9;
+  --surface-alt: #D9C5AD;
+  --surface-clay: #C9AE96;
 
-  /* Primary accents — yellow / amber dominate */
-  --toxic: #E5FF00;
-  --minion: #FFD21F;
-  --amber: #FFAE00;
-  --orange: #FF8A00;
+  --primary: #B76549;
+  --primary-hover: #A2543D;
+  --secondary: #C77B5B;
+  --copper: #A96D58;
+  --coral-muted: #D99576;
 
-  /* Secondary neon — occasional technical accents */
-  --cyan: #00E5FF;
-  --blue: #287BFF;
-  --purple: #A855F7;
-  --magenta: #FF2BD6;
+  --holo-champagne: #E8D5B7;
+  --holo-peach: #E9BBA9;
+  --holo-opal: #D9D9CD;
+  --holo-lilac: #C9BDD0;
 
-  /* Typography */
-  --text: #F5F5F5;
-  --muted: #A0A0A0;
+  --text: #514239;
+  --text-muted: #827367;
+  --border: #D9C5AD;
+
+  /* Internal aliases mapped to the Terracotta grade */
+  --obsidian: #EDE2D1;
+  --charcoal: #F7F2E9;
+  --graphite: #D9C5AD;
+  --toxic: #B76549;
+  --minion: #C77B5B;
+  --amber: #D99576;
+  --orange: #A96D58;
+  --cyan: #E8D5B7;
+  --blue: #E9BBA9;
+  --purple: #D9D9CD;
+  --magenta: #C9BDD0;
+  --muted: #827367;
 
   /* Structure */
-  --line: rgba(245, 245, 245, 0.09);
-  --line-hot: rgba(229, 255, 0, 0.35);
-  --holo: #EDEFF2;
+  --line: rgba(81, 66, 57, 0.16);
+  --line-hot: rgba(183, 101, 73, 0.45);
+  --holo: #F7F2E9;
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -52,10 +66,10 @@
 
   /* UTOPIA palette/font tokens — opt-in via .skin-utopia, never applied globally */
   --festival-parchment: #f2eae1;
-  --festival-cocoa: #18110f;
-  --festival-ember-ink: #d9381e;
+  --festival-cocoa: #514239;
+  --festival-ember-ink: #B76549;
   --festival-ember: #eb5e28;
-  --festival-highlight: #f5a832;
+  --festival-highlight: #D99576;
   --font-display-utopia: 'Bricolage Grotesque', Georgia, serif;
   --font-sans-utopia: 'DM Sans', sans-serif;
 }
@@ -78,7 +92,7 @@
     font-family: 'Space Grotesk', 'Rajdhani', sans-serif;
     background-color: var(--obsidian);
     color: var(--text);
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -146,7 +160,7 @@
   color: transparent;
 }
 
-.text-glow { text-shadow: 0 0 24px rgba(229, 255, 0, 0.35); }
+.text-glow { text-shadow: 0 0 24px rgba(183, 101, 73, 0.35); }
 
 .lead { color: var(--muted); font-size: 0.95rem; line-height: 1.75; }
 @media (min-width: 640px) { .lead { font-size: 1.05rem; } }
@@ -180,7 +194,7 @@
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  background: radial-gradient(ellipse at center, transparent 30%, rgba(8, 9, 9, 0.75) 100%);
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(81, 66, 57, 0.45) 100%);
 }
 
 .amber-bloom {
@@ -275,7 +289,7 @@
   color: var(--text);
   border: 1px solid rgba(245, 245, 245, 0.18);
 }
-.btn--ghost:hover { border-color: rgba(229, 255, 0, 0.5); color: var(--toxic); }
+.btn--ghost:hover { border-color: rgba(183, 101, 73, 0.5); color: var(--toxic); }
 
 .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
@@ -294,7 +308,7 @@
 .social-btn:hover {
   color: var(--toxic);
   border-color: var(--line-hot);
-  background: rgba(229, 255, 0, 0.06);
+  background: rgba(183, 101, 73, 0.06);
 }
 
 /* ---------- Section heading ---------- */
@@ -336,16 +350,16 @@
 .field {
   width: 100%;
   padding: 0.85rem 1rem;
-  background: rgba(8, 9, 9, 0.8);
-  border: 1px solid var(--line);
+  background: #F7F2E9;
+  border: 1px solid #D9C5AD;
   border-radius: 0.5rem;
-  color: var(--text);
+  color: #514239;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 0.9rem;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
-.field::placeholder { color: #6b6f74; }
-.field:focus { outline: none; border-color: var(--toxic); box-shadow: 0 0 0 3px rgba(229, 255, 0, 0.09); }
+.field::placeholder { color: #827367; }
+.field:focus { outline: none; border-color: var(--toxic); box-shadow: 0 0 0 3px rgba(183, 101, 73, 0.09); }
 select.field option { background: var(--charcoal); }
 
 /* ---------- Motion ---------- */
@@ -410,7 +424,7 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
 .drawer-in { animation: drawer-in 0.2s var(--ease-enter) both; }
 
 /* Typographic visual treatments (UTOPIA mechanisms) */
-.mix-difference-hero { mix-blend-mode: difference; color: #F5F5F5; }
+.mix-difference-hero { mix-blend-mode: difference; color: #514239; }
 .water-reflection-text {
   transform: perspective(580px) rotateX(40deg) scaleY(-0.74);
   transform-origin: center top;
@@ -456,7 +470,7 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
   pointer-events: none;
   background: radial-gradient(
     320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(229, 255, 0, 0.14),
+    rgba(183, 101, 73, 0.14),
     transparent 60%
   );
   opacity: 0;
@@ -483,8 +497,8 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
 .float-med { animation: float-y 4.5s ease-in-out infinite; }
 
 @keyframes neon-pulse {
-  0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(229, 255, 0, 0.5)); }
-  50% { opacity: 0.72; filter: drop-shadow(0 0 20px rgba(229, 255, 0, 0.85)); }
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(183, 101, 73, 0.5)); }
+  50% { opacity: 0.72; filter: drop-shadow(0 0 20px rgba(183, 101, 73, 0.85)); }
 }
 .neon-pulse { animation: neon-pulse 2.6s ease-in-out infinite; }
 
@@ -502,7 +516,7 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
 }
 .scan-sweep {
   position: absolute; left: 0; right: 0; height: 60px;
-  background: linear-gradient(to bottom, transparent, rgba(229, 255, 0, 0.08), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(183, 101, 73, 0.08), transparent);
   animation: scan-sweep 6s linear infinite;
   pointer-events: none;
 }
@@ -559,7 +573,7 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
   inset: 0;
   pointer-events: none;
   mix-blend-mode: screen;
-  background: linear-gradient(115deg, transparent 30%, rgba(229, 255, 0, 0.16) 50%, transparent 70%);
+  background: linear-gradient(115deg, transparent 30%, rgba(183, 101, 73, 0.16) 50%, transparent 70%);
   animation: beam-sway 6.5s ease-in-out infinite;
 }
 
@@ -597,6 +611,41 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
   clip-path: inset(50% 0 0 0);
   transform: rotateX(90deg);
   animation: utopia-flip-bottom 0.24s cubic-bezier(0.15, 0.45, 0.28, 1) 0.24s forwards;
+}
+
+/* ---------- Terracotta holographic route transition ---------- */
+.holo-route-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.holo-route-wipe.is-active {
+  visibility: visible;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(232, 213, 183, 0.55) 42%,
+    rgba(233, 187, 169, 0.7) 52%,
+    rgba(217, 217, 205, 0.55) 62%,
+    transparent 85%
+  );
+  background-size: 220% 100%;
+  animation: holo-route 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.holo-route-wipe.is-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 14px, rgba(183, 101, 73, 0.14) 15px 16px);
+}
+@keyframes holo-route {
+  0% { opacity: 0; background-position: 120% 0; clip-path: inset(0 0 0 0); }
+  25% { opacity: 1; background-position: 40% 0; }
+  50% { opacity: 0.95; background-position: 0 0; clip-path: inset(4% 0 4% 0); transform: scale(1.02); }
+  100% { opacity: 0; background-position: -120% 0; clip-path: inset(0 0 0 0); transform: none; }
 }
 
 /* ---------- Scrollbar ---------- */

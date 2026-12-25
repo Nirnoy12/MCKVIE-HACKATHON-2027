@@ -42,7 +42,7 @@ export const Events: React.FC = () => {
               key={opt}
               type="button"
               onClick={() => setActiveFilter(opt)}
-              className={`chip capitalize transition-colors ${activeFilter === opt ? '!bg-[#E5FF00] !text-[#080909] !border-[#E5FF00]' : ''}`}
+              className={`chip capitalize transition-colors ${activeFilter === opt ? '!bg-[#B76549] !text-[#EDE2D1] !border-[#B76549]' : ''}`}
               aria-pressed={activeFilter === opt}
             >
               {opt === 'all' ? 'All events' : opt}
@@ -62,19 +62,19 @@ export const Events: React.FC = () => {
                   front={
                     <div className="h-full flex flex-col -m-6">
                       <div className="relative h-36 overflow-hidden grid-bg border-b border-white/10 flex items-center justify-center shrink-0">
-                        <Icon className="w-14 h-14 text-[#E5FF00]/45" strokeWidth={1} />
+                        <Icon className="w-14 h-14 text-[#B76549]/45" strokeWidth={1} />
                         <span className="absolute top-3 left-3 chip chip--hot !text-[9px]">{ev.category}</span>
                         <span className="absolute bottom-3 right-3 mono-label !text-[9px]">0{i + 1}</span>
                       </div>
                       <div className="p-5 flex-1 flex flex-col">
-                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#F5F5F5] mb-3 leading-snug">{ev.title}</h3>
-                        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#080909]/70 border border-white/10 mt-auto">
-                          <div className="w-8 h-8 rounded-lg bg-[#E5FF00]/10 border border-[#E5FF00]/30 flex items-center justify-center text-[#E5FF00] font-['Orbitron'] text-xs font-medium shrink-0">
+                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#514239] mb-3 leading-snug">{ev.title}</h3>
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#EDE2D1]/70 border border-white/10 mt-auto">
+                          <div className="w-8 h-8 rounded-lg bg-[#B76549]/10 border border-[#B76549]/30 flex items-center justify-center text-[#B76549] font-['Orbitron'] text-xs font-medium shrink-0">
                             {ev.speaker.charAt(0)}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-medium text-[#F5F5F5] truncate">{ev.speaker}</p>
-                            <p className="text-[10px] text-[#A0A0A0] truncate">{ev.role}</p>
+                            <p className="text-xs font-medium text-[#514239] truncate">{ev.speaker}</p>
+                            <p className="text-[10px] text-[#827367] truncate">{ev.role}</p>
                           </div>
                         </div>
                         <span className="mono-label mt-4">Flip for details & RSVP</span>
@@ -87,18 +87,18 @@ export const Events: React.FC = () => {
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <span className="mono-label text-[#E5FF00] mb-3">{ev.category} // 0{i + 1}</span>
-                      <h3 className="text-sm font-medium text-[#F5F5F5] mb-3 leading-snug">{ev.title}</h3>
-                      <p className="text-xs text-[#A0A0A0] leading-relaxed">{ev.description}</p>
+                      <span className="mono-label text-[#B76549] mb-3">{ev.category} // 0{i + 1}</span>
+                      <h3 className="text-sm font-medium text-[#514239] mb-3 leading-snug">{ev.title}</h3>
+                      <p className="text-xs text-[#827367] leading-relaxed">{ev.description}</p>
                       <div className="space-y-2 mono-label mt-4 border-t border-white/10 pt-4">
-                        <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.date}</div>
-                        <div className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.time}</div>
-                        <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#E5FF00]" />{ev.venue}</div>
+                        <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-[#B76549]" />{ev.date}</div>
+                        <div className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-[#B76549]" />{ev.time}</div>
+                        <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#B76549]" />{ev.venue}</div>
                       </div>
                       <button
                         type="button"
                         onClick={() => toggleRegister(ev.id)}
-                        className={`btn w-full mt-auto ${isRegistered ? 'btn--ghost !border-[#00E5FF]/40 !text-[#00E5FF]' : 'btn--hot'}`}
+                        className={`btn w-full mt-auto ${isRegistered ? 'btn--ghost !border-[#E8D5B7]/40 !text-[#E8D5B7]' : 'btn--hot'}`}
                         aria-pressed={isRegistered}
                       >
                         {isRegistered ? <><Check className="w-4 h-4" /> RSVP confirmed</> : <><Bookmark className="w-4 h-4" /> Reserve free seat</>}
@@ -119,11 +119,11 @@ export const Events: React.FC = () => {
             </div>
             <div>
               <div className="mono-label mono-label--hot mb-3">// community & entertainment</div>
-              <h2 className="font-['Orbitron'] text-xl sm:text-2xl font-bold text-[#F5F5F5] mb-3">More than just code.</h2>
+              <h2 className="font-['Orbitron'] text-xl sm:text-2xl font-bold text-[#514239] mb-3">More than just code.</h2>
               <p className="lead text-sm max-w-2xl">
                 Acoustic jams, arcade breaks and midnight challenges keep the floor alive. The hackathon is a city — come for the build, stay for the people.
               </p>
-              <Sparkles className="w-5 h-5 text-[#E5FF00] mt-4" />
+              <Sparkles className="w-5 h-5 text-[#B76549] mt-4" />
             </div>
           </div>
         </Reveal>
