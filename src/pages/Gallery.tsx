@@ -49,7 +49,7 @@ export const Gallery: React.FC = () => {
               key={cat}
               type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`chip capitalize transition-colors ${activeCategory === cat ? '!bg-[#E5FF00] !text-[#080909] !border-[#E5FF00]' : ''}`}
+              className={`chip capitalize transition-colors ${activeCategory === cat ? '!bg-[#B76549] !text-[#EDE2D1] !border-[#B76549]' : ''}`}
               aria-pressed={activeCategory === cat}
             >
               {cat === 'all' ? 'All moments' : cat}
@@ -65,7 +65,7 @@ export const Gallery: React.FC = () => {
                 ariaLabel={`${item.title} — flip for details`}
                 front={
                   <div className="h-full flex flex-col -m-6">
-                    <div className={`aspect-[4/3] w-full overflow-hidden flex items-center justify-center p-2 shrink-0 ${isDarkArtwork(item.image) ? 'bg-[#080909]' : 'bg-[#EDEFF2]'}`}>
+                    <div className={`aspect-[4/3] w-full overflow-hidden flex items-center justify-center p-2 shrink-0 ${isDarkArtwork(item.image) ? 'bg-[#EDE2D1]' : 'bg-[#F7F2E9]'}`}>
                       <img
                         src={item.image}
                         alt={item.title}
@@ -75,8 +75,8 @@ export const Gallery: React.FC = () => {
                       />
                     </div>
                     <div className="p-4 flex-1">
-                      <span className="mono-label text-[#E5FF00] block mb-1">{item.category}</span>
-                      <h3 className="text-sm font-medium text-[#F5F5F5] mb-2">{item.title}</h3>
+                      <span className="mono-label text-[#B76549] block mb-1">{item.category}</span>
+                      <h3 className="text-sm font-medium text-[#514239] mb-2">{item.title}</h3>
                       <span className="mono-label">Flip for caption</span>
                     </div>
                   </div>
@@ -87,9 +87,9 @@ export const Gallery: React.FC = () => {
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <span className="mono-label text-[#E5FF00] mb-3">{item.category}</span>
-                    <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{item.title}</h3>
-                    <p className="text-xs text-[#A0A0A0] leading-relaxed">{item.caption}</p>
+                    <span className="mono-label text-[#B76549] mb-3">{item.category}</span>
+                    <h3 className="text-sm font-medium text-[#514239] mb-3">{item.title}</h3>
+                    <p className="text-xs text-[#827367] leading-relaxed">{item.caption}</p>
                     <button
                       type="button"
                       onClick={() => setSelectedPhoto(item)}
@@ -106,9 +106,9 @@ export const Gallery: React.FC = () => {
 
         {filteredItems.length === 0 && (
           <div className="cyber-panel hover-lift spotlight text-center py-16 mt-10">
-            <ImageIcon className="w-8 h-8 text-[#E5FF00] mx-auto mb-3" />
+            <ImageIcon className="w-8 h-8 text-[#B76549] mx-auto mb-3" />
             <p className="mono-label mono-label--hot mb-1">// no frames found</p>
-            <p className="text-sm text-[#A0A0A0]">No moments match this category.</p>
+            <p className="text-sm text-[#827367]">No moments match this category.</p>
           </div>
         )}
       </div>
@@ -116,7 +116,7 @@ export const Gallery: React.FC = () => {
       {/* Lightbox */}
       {selectedPhoto && (
         <div
-          className="fixed inset-0 z-[60] bg-[#080909]/95 backdrop-blur-xl flex items-center justify-center p-4"
+          className="fixed inset-0 z-[60] bg-[#EDE2D1]/95 backdrop-blur-xl flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={selectedPhoto.title}
@@ -132,18 +132,18 @@ export const Gallery: React.FC = () => {
                 ref={closeRef}
                 type="button"
                 onClick={() => setSelectedPhoto(null)}
-                className="p-2 rounded-lg border border-white/10 text-[#E5FF00] hover:bg-white/5"
+                className="p-2 rounded-lg border border-white/10 text-[#B76549] hover:bg-white/5"
                 aria-label="Close preview"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className={`flex-1 min-h-0 flex items-center justify-center p-4 ${isDarkArtwork(selectedPhoto.image) ? 'bg-[#080909]' : 'bg-[#EDEFF2]'}`}>
+            <div className={`flex-1 min-h-0 flex items-center justify-center p-4 ${isDarkArtwork(selectedPhoto.image) ? 'bg-[#EDE2D1]' : 'bg-[#F7F2E9]'}`}>
               <img src={selectedPhoto.image} alt={selectedPhoto.title} className={`max-h-[66vh] w-auto ${isDarkArtwork(selectedPhoto.image) ? 'object-cover' : 'object-contain'}`} />
             </div>
             <div className="p-5 border-t border-white/10">
-              <h3 className="font-['Orbitron'] text-base font-bold text-[#F5F5F5] mb-1">{selectedPhoto.title}</h3>
-              <p className="text-sm text-[#A0A0A0]">{selectedPhoto.caption}</p>
+              <h3 className="font-['Orbitron'] text-base font-bold text-[#514239] mb-1">{selectedPhoto.title}</h3>
+              <p className="text-sm text-[#827367]">{selectedPhoto.caption}</p>
             </div>
           </div>
         </div>

@@ -56,7 +56,7 @@ export const Schedule: React.FC = () => {
 
         <div className="flex justify-center mt-6">
           <button type="button" onClick={downloadScheduleText} className="btn btn--ghost">
-            <Download className="w-4 h-4 text-[#E5FF00]" /> Download schedule (.txt)
+            <Download className="w-4 h-4 text-[#B76549]" /> Download schedule (.txt)
           </button>
         </div>
 
@@ -67,21 +67,21 @@ export const Schedule: React.FC = () => {
           </div>
           <div>
             <p className="mono-label mono-label--hot mb-1">// night ops protocol</p>
-            <p className="text-sm text-[#F5F5F5]">The build floor never sleeps. Caffeine stations and debug jams run through the night shift.</p>
+            <p className="text-sm text-[#514239]">The build floor never sleeps. Caffeine stations and debug jams run through the night shift.</p>
           </div>
-          <Radio className="w-5 h-5 text-[#E5FF00] shrink-0 hidden sm:block" />
+          <Radio className="w-5 h-5 text-[#B76549] shrink-0 hidden sm:block" />
         </div>
 
         {/* Filters */}
         <div className="flex flex-col gap-5 mt-10 mb-12">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="mono-label mr-1 flex items-center gap-1.5"><Calendar className="w-3 h-3 text-[#E5FF00]" /> Day:</span>
+            <span className="mono-label mr-1 flex items-center gap-1.5"><Calendar className="w-3 h-3 text-[#B76549]" /> Day:</span>
             {(['all', 1, 2, 3] as const).map((day) => (
               <button
                 key={day}
                 type="button"
                 onClick={() => setSelectedDay(day)}
-                className={`chip transition-colors ${selectedDay === day ? '!bg-[#E5FF00] !text-[#080909] !border-[#E5FF00]' : 'hover:!border-[#E5FF00]/50'}`}
+                className={`chip transition-colors ${selectedDay === day ? '!bg-[#B76549] !text-[#EDE2D1] !border-[#B76549]' : 'hover:!border-[#B76549]/50'}`}
                 aria-pressed={selectedDay === day}
               >
                 {day === 'all' ? 'All days' : `Day ${day} · Mar ${11 + Number(day)}`}
@@ -89,13 +89,13 @@ export const Schedule: React.FC = () => {
             ))}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="mono-label mr-1 flex items-center gap-1.5"><Filter className="w-3 h-3 text-[#E5FF00]" /> Track:</span>
+            <span className="mono-label mr-1 flex items-center gap-1.5"><Filter className="w-3 h-3 text-[#B76549]" /> Track:</span>
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`chip capitalize transition-colors ${selectedCategory === cat ? '!border-[#E5FF00]/60 !text-[#E5FF00]' : ''}`}
+                className={`chip capitalize transition-colors ${selectedCategory === cat ? '!border-[#B76549]/60 !text-[#B76549]' : ''}`}
                 aria-pressed={selectedCategory === cat}
               >
                 {cat}
@@ -106,13 +106,13 @@ export const Schedule: React.FC = () => {
 
         {/* Timeline */}
         <div className="relative max-w-4xl mx-auto pl-8 sm:pl-12">
-          <div className="absolute left-[7px] sm:left-[11px] top-2 bottom-2 w-px bg-gradient-to-b from-[#E5FF00] via-[#00E5FF] to-[#E5FF00] opacity-40" aria-hidden="true" />
+          <div className="absolute left-[7px] sm:left-[11px] top-2 bottom-2 w-px bg-gradient-to-b from-[#B76549] via-[#E8D5B7] to-[#B76549] opacity-40" aria-hidden="true" />
 
           <div className="space-y-5">
             {filteredSchedule.map((item, i) => (
               <Reveal key={item.id} delay={(i % 3 + 1) as 1 | 2 | 3}>
                 <article className="cyber-panel cyber-panel--flat p-5 sm:p-6">
-                  <span className="absolute -left-[30px] sm:-left-[38px] top-8 w-3 h-3 rounded-full bg-[#080909] border-2 border-[#E5FF00] shadow-[0_0_14px_rgba(229,255,0,0.7)]" aria-hidden="true" />
+                  <span className="absolute -left-[30px] sm:-left-[38px] top-8 w-3 h-3 rounded-full bg-[#EDE2D1] border-2 border-[#B76549] shadow-[0_0_14px_rgba(183,101,73,0.7)]" aria-hidden="true" />
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="mono-label mono-label--hot">DAY {item.day}</span>
@@ -120,10 +120,10 @@ export const Schedule: React.FC = () => {
                     </div>
                     <span className={categoryClass(item.category)}>{item.category}</span>
                   </div>
-                  <h3 className="font-['Orbitron'] text-sm sm:text-base font-bold text-[#F5F5F5] mb-2">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-[#A0A0A0] leading-relaxed mb-4">{item.description}</p>
+                  <h3 className="font-['Orbitron'] text-sm sm:text-base font-bold text-[#514239] mb-2">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#827367] leading-relaxed mb-4">{item.description}</p>
                   <div className="flex items-center gap-2 pt-3 border-t border-white/10 mono-label">
-                    <MapPin className="w-3 h-3 text-[#E5FF00]" /> {item.location}
+                    <MapPin className="w-3 h-3 text-[#B76549]" /> {item.location}
                   </div>
                 </article>
               </Reveal>
@@ -133,7 +133,7 @@ export const Schedule: React.FC = () => {
           {filteredSchedule.length === 0 && (
             <div className="text-center py-16 cyber-panel">
               <p className="mono-label mono-label--hot mb-2">// no matching signals</p>
-              <p className="text-sm text-[#A0A0A0]">No items found for this selection.</p>
+              <p className="text-sm text-[#827367]">No items found for this selection.</p>
             </div>
           )}
         </div>

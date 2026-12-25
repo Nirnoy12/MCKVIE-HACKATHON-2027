@@ -143,99 +143,88 @@ export const Sponsors: React.FC = () => {
   return (
     <div className="relative min-h-screen overflow-hidden pt-28 pb-24 bg-jet">
       <div className="container-x relative-z">
+        <SectionHeading
+          index="10"
+          label="Industry partners"
+          title={<>Sponsors & <span>partners</span></>}
+          description="Developer platforms and infrastructure providers powering the 2K27 build floor."
+          center
+        />
 
-        {/* ---------- Hero ---------- */}
-        <Reveal>
-          <SectionHeading
-            index="10"
-            label="MCKVIE Hackathon 2K27 · Sponsorship"
-            title={<>Put your brand <span>in the spotlight.</span></>}
-            description="A 12-hour offline, open-innovation hackathon jointly hosted by GDGoC MCKVIE and the Department of CSE (AI & ML) — bringing together aspiring developers to build real-world solutions."
-          />
-        </Reveal>
+        <div className="flex flex-wrap justify-center gap-3 mt-7">
+          <button type="button" onClick={downloadBrochure} className="btn btn--hot" data-magnetic>
+            <Download className="w-4 h-4" /> {downloaded ? 'Prospectus downloaded' : 'Download prospectus (.txt)'}
+          </button>
+          <a href="#tiers" className="btn btn--ghost"><Sparkles className="w-4 h-4 text-[#B76549]" /> View packages</a>
+        </div>
 
-        <Reveal delay={1}>
-          <div className="flex flex-wrap gap-3 mt-7">
-            <a href="#tiers" className="btn" style={{ background: '#F7A81B', color: '#0D0E12' }}>
-              <Sparkles className="w-4 h-4" /> Explore packages
-            </a>
-            <Link to="/contact" className="btn btn--ghost">
-              <Mail className="w-4 h-4" /> Discuss a partnership
-            </Link>
-          </div>
-        </Reveal>
-
-        {/* ---------- Stats ---------- */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mt-14">
-          {METRICS.map((m, i) => (
-            <Reveal key={m.label} delay={((i % 3) + 1) as 1 | 2 | 3}>
-              <div className="rounded-xl border border-white/10 bg-terminal p-5 h-full hover-lift sponsor-hover-zoom">
-                <m.icon className="w-5 h-5 text-amber-cyber mb-3" />
-                <p className="font-bold text-2xl text-crisp-white">{m.stat}</p>
-                <p className="text-xs text-goggle-slate mt-1">{m.label}</p>
-                {m.note && <p className="text-[10px] text-goggle-slate/70 mt-0.5 italic">{m.note}</p>}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14">
+          {metrics.map((m, i) => (
+            <Reveal key={m.label} delay={(i % 3 + 1) as 1 | 2 | 3}>
+              <div className="cyber-panel hover-lift spotlight h-full p-5">
+                <m.icon className="w-5 h-5 text-[#B76549] mb-4" />
+                <p className="font-['Orbitron'] text-2xl font-black text-[#514239]">{m.stat}</p>
+                <p className="text-xs font-semibold text-[#B76549] mt-1 mb-2">{m.label}</p>
+                <p className="text-[11px] text-[#827367] leading-relaxed">{m.desc}</p>
               </div>
             </Reveal>
           ))}
         </div>
 
-        {/* ---------- Past Sponsors (flip tiles) ---------- */}
-        <section className="mt-20">
-          <Reveal>
-            <SectionHeading
-              index="11"
-              label="Past editions"
-              title={<>Our past <span>sponsors</span></>}
-              center
-            />
-          </Reveal>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
-            {PAST_SPONSORS.map((sp, i) => (
-              <Reveal key={sp.id} delay={((i % 3) + 1) as 1 | 2 | 3}>
-                <FlipTile
-                  height={220}
-                  ariaLabel={`${sp.name} — flip for details`}
-                  front={
-                    <>
-                      <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
-                        <Building2 className="w-5 h-5 text-amber-cyber" />
-                      </div>
-                      <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{sp.name}</h3>
-                      <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
-                    </>
-                  }
-                  back={
-                    <div className="h-full flex flex-col">
-                      <h3 className="text-sm font-semibold text-crisp-white mb-2">{sp.name}</h3>
-                      <p className="text-xs text-goggle-slate leading-relaxed">{sp.tagline}</p>
-                    </div>
-                  }
-                />
-              </Reveal>
+        {/* Sponsor marquee — UTOPIA-style seamless 26s scroll */}
+        <div className="marquee-viewport mt-12 border-y border-white/10 py-4" aria-label="Partners">
+          <div className="marquee-track">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
+                {DETAILED_SPONSORS.map((s) => (
+                  <span key={`${copy}-${s.id}`} className="flex items-center gap-4 px-8 text-sm text-[#827367]">
+                    <span className="text-[#514239]">{s.name}</span>
+                    <span className="text-[#B76549]/40">·</span>
+                  </span>
+                ))}
+              </div>
             ))}
           </div>
         </section>
 
-        {/* ---------- Past Partners (flip tiles) ---------- */}
-        <section className="mt-16">
-          <Reveal>
-            <SectionHeading
-              index="12"
-              label="Past editions"
-              title={<>Our past <span>partners</span></>}
-              center
-            />
-          </Reveal>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
-            {PAST_PARTNERS.map((p, i) => (
-              <Reveal key={p.id} delay={((i % 3) + 1) as 1 | 2 | 3}>
-                <FlipTile
-                  height={220}
-                  ariaLabel={`${p.name} — flip for details`}
-                  front={
-                    <>
-                      <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
-                        <Users className="w-5 h-5 text-electric-blue" />
+        {groups.map((group) => (
+          <section key={group.title} className="mt-16">
+            <div className="flex items-center gap-3 mb-6">
+              <span className={`chip ${group.hot ? 'chip--hot' : ''}`}>{group.title}</span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+            <div className={`grid gap-4 ${group.items.length > 2 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2'}`}>
+              {group.items.map((sp, i) => (
+                <Reveal key={sp.id} delay={(i % 3 + 1) as 1 | 2 | 3}>
+                  <FlipTile
+                    height={300}
+                    ariaLabel={`${sp.name} — flip for details`}
+                    front={
+                      <>
+                        <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
+                          <Building2 className="w-5 h-5 text-[#B76549]" />
+                        </div>
+                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#514239] mt-6 mb-1">{sp.name}</h3>
+                        <p className="mono-label text-[#B76549] mb-3">{tierLabel(sp.tier)}</p>
+                        <p className="text-xs text-[#C77B5B]">{sp.tagline}</p>
+                        <span className="mono-label mt-auto pt-4 border-t border-white/10">Flip for details</span>
+                      </>
+                    }
+                    back={
+                      <div
+                        className="h-full flex flex-col"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="mono-label text-[#B76549] mb-3">{tierLabel(sp.tier)}</span>
+                        <h3 className="text-sm font-medium text-[#514239] mb-2">{sp.name}</h3>
+                        <p className="text-xs text-[#827367] leading-relaxed">{sp.description}</p>
+                        {sp.bounty && (
+                          <p className="mono-label text-[#B76549] mt-3">{sp.bounty}</p>
+                        )}
+                        <a href={sp.website} target="_blank" rel="noopener noreferrer" className="btn btn--ghost w-full mt-auto">
+                          Visit partner <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
                       </div>
                       <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{p.name}</h3>
                       <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
@@ -255,28 +244,18 @@ export const Sponsors: React.FC = () => {
 
         {/* ---------- Sponsorship tiers ---------- */}
         <section id="tiers" className="mt-20 scroll-mt-28">
-          <Reveal>
-            <SectionHeading
-              index="13"
-              label="Partnership packages"
-              title={<>Sponsorship <span>tiers</span></>}
-              center
-            />
-          </Reveal>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
-            {TIERS.map((tier, i) => (
-              <Reveal key={tier.slug} delay={((i % 3) + 1) as 1 | 2 | 3}>
-                <article
-                  className={`rounded-xl p-6 flex flex-col h-full bg-terminal border hover-lift sponsor-hover-zoom ${
-                    tier.highlight ? 'border-amber-cyber' : 'border-white/10'
-                  }`}
-                >
-                  <h3 className="text-lg font-bold text-crisp-white mb-2">{tier.name}</h3>
-                  <p className="text-2xl font-black text-amber-cyber mb-5">{tier.price}</p>
+          <SectionHeading index="11" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+            {SPONSORSHIP_TIERS.map((tier, i) => (
+              <Reveal key={tier.name} delay={(i % 3 + 1) as 1 | 2 | 3}>
+                <article className="cyber-panel hover-lift spotlight h-full p-6 flex flex-col">
+                  <span className="mono-label mono-label--hot mb-2">{tier.badge}</span>
+                  <h3 className="font-['Orbitron'] text-base font-bold text-[#514239] mb-3">{tier.name}</h3>
+                  <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot mb-5">{tier.price}</p>
                   <ul className="space-y-2.5 border-t border-white/10 pt-5 flex-1">
                     {tier.benefits.map((b) => (
-                      <li key={b} className="flex gap-2 text-[12px] text-goggle-slate leading-relaxed">
-                        <Check className="w-3.5 h-3.5 text-electric-blue shrink-0 mt-0.5" /> {b}
+                      <li key={b} className="flex gap-2 text-[11px] text-[#827367] leading-relaxed">
+                        <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {b}
                       </li>
                     ))}
                   </ul>
@@ -312,13 +291,11 @@ export const Sponsors: React.FC = () => {
 
         {/* ---------- Contact CTA ---------- */}
         <Reveal>
-          <div className="rounded-xl border border-white/10 bg-terminal mt-20 p-8 sm:p-12 text-center hover-lift sponsor-hover-zoom">
-            <Mail className="w-7 h-7 text-amber-cyber mx-auto mb-4" />
-            <h2 className="text-xl sm:text-3xl font-bold text-crisp-white mb-3">
-              Partner with MCKVIE Hackathon 2K27
-            </h2>
-            <p className="text-sm text-goggle-slate max-w-2xl mx-auto mb-6">
-              Reach 400+ student developers from 50+ colleges. Get in touch to discuss the right package for your brand.
+          <div className="cyber-panel hover-lift spotlight mt-20 p-8 sm:p-12 text-center">
+            <Mail className="w-7 h-7 text-[#B76549] mx-auto mb-4" />
+            <h2 className="font-['Orbitron'] text-xl sm:text-3xl font-bold text-[#514239] mb-3">Partner with MCKVIE Hackathon 2K27</h2>
+            <p className="lead text-sm max-w-2xl mx-auto mb-6">
+              Bespoke sponsorship tiers, API bounty tracks, workshop hosting and recruitment booths tailored to your objectives.
             </p>
             <div className="flex flex-wrap justify-center gap-3 mb-8">
               <a

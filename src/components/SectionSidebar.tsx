@@ -15,9 +15,9 @@ export const SectionSidebar: React.FC = () => {
     <div className="fixed left-1 top-1/2 -translate-y-1/2 z-40 hidden min-[1440px]:block">
       <LineSidebar
         items={LABELS}
-        accentColor="#E5FF00"
-        textColor="#A0A0A0"
-        markerColor="#3A3D40"
+        accentColor="#B76549"
+        textColor="#827367"
+        markerColor="#C9AE96"
         showIndex
         showMarker
         proximityRadius={100}

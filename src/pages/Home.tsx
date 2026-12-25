@@ -10,10 +10,11 @@ import { SectionHeading } from '../components/SectionHeading';
 import { Reveal } from '../components/Reveal';
 import { FlipTile } from '../components/FlipTile';
 import { ASSETS } from '../assets';
+import { DigitalDescent } from '../components/DigitalDescent';
 import { HACKATHON_CONFIG, TRACKS, PRIZES, FAQS, SPONSORS } from '../data/mockData';
 
 const trackIcon = (name: string) => {
-  const props = { className: 'w-[18px] h-[18px] text-[#A0A0A0]' };
+  const props = { className: 'w-[18px] h-[18px] text-[#827367]' };
   switch (name) {
     case 'Brain': return <Brain {...props} />;
     case 'Coins': return <Coins {...props} />;
@@ -35,17 +36,20 @@ export const Home: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="relative overflow-hidden bg-[#080909]">
+    <div className="relative overflow-x-clip bg-[#EDE2D1]">
+      {/* ================= THE DIGITAL DESCENT — 7-stage cinematic journey ================= */}
+      <DigitalDescent />
+
       {/* ================= HERO — one rich visual, quiet chrome ================= */}
       <section className="relative pt-32 pb-24">
         <div className="container-x grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div className="hero-stagger">
             <p className="mono-label flex items-center gap-2 mb-8">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E5FF00] neon-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B76549] neon-pulse" />
               Registration open
             </p>
 
-            <h1 className="parallax-far mix-difference-hero display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-[4rem] text-[#F5F5F5]">
+            <h1 className="parallax-far mix-difference-hero display text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-[4rem] text-[#514239]">
               MCKVIE
               <br />
               <span className="text-gradient-hot glitch inline-block" data-text="HACKATHON">HACKATHON</span>
@@ -53,16 +57,16 @@ export const Home: React.FC = () => {
               2K27
             </h1>
 
-            <p className="mt-6 text-lg text-[#A0A0A0]">Innovate • Build • Transform</p>
-            <p className="water-reflection-text mt-10 font-['Orbitron'] text-sm tracking-[0.2em] text-[#FFD21F]" aria-hidden="true">Innovate • Build • Transform</p>
-            <p className="mt-4 text-sm text-[#A0A0A0] leading-6 max-w-xl">
+            <p className="mt-6 text-lg text-[#827367]">Innovate • Build • Transform</p>
+            <p className="water-reflection-text mt-10 font-['Orbitron'] text-sm tracking-[0.2em] text-[#C77B5B]" aria-hidden="true">Innovate • Build • Transform</p>
+            <p className="mt-4 text-sm text-[#827367] leading-6 max-w-xl">
               600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 mono-label">
-              <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#A0A0A0]" />March 12–14, 2027</span>
-              <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-[#A0A0A0]" />Liluah, Howrah</span>
-              <span className="flex items-center gap-2"><Trophy className="w-4 h-4 text-[#A0A0A0]" />₹2,50,000+ pool</span>
+              <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#827367]" />March 12–14, 2027</span>
+              <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-[#827367]" />Liluah, Howrah</span>
+              <span className="flex items-center gap-2"><Trophy className="w-4 h-4 text-[#827367]" />₹2,50,000+ pool</span>
             </div>
 
             <div className="mt-12"><CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} /></div>
@@ -107,9 +111,9 @@ export const Home: React.FC = () => {
             <div key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
               {HACKATHON_CONFIG.stats.map((stat) => (
                 <div key={`${copy}-${stat.label}`} className="flex items-center gap-3 border-r border-white/10 px-8 py-5">
-                  <span className="text-2xl font-medium tabular-nums text-[#F5F5F5]">{stat.value}</span>
+                  <span className="text-2xl font-medium tabular-nums text-[#514239]">{stat.value}</span>
                   <span className="mono-label">{stat.label}</span>
-                  <span className="text-[#E5FF00]/40" aria-hidden="true">·</span>
+                  <span className="text-[#B76549]/40" aria-hidden="true">·</span>
                 </div>
               ))}
             </div>
@@ -135,11 +139,11 @@ export const Home: React.FC = () => {
               'Raspberry Pi 5, ESP32 and LoRa kits are available on campus',
             ].map((point) => (
               <div key={point} className="flex items-start gap-3">
-                <Check className="w-[18px] h-[18px] text-[#A0A0A0] mt-0.5 shrink-0" />
-                <span className="text-sm text-[#F5F5F5]">{point}</span>
+                <Check className="w-[18px] h-[18px] text-[#827367] mt-0.5 shrink-0" />
+                <span className="text-sm text-[#514239]">{point}</span>
               </div>
             ))}
-            <Link to="/schedule" className="inline-flex items-center gap-2 mt-4 text-sm text-[#E5FF00] hover:text-[#F5F5F5] transition-colors">
+            <Link to="/schedule" className="inline-flex items-center gap-2 mt-4 text-sm text-[#B76549] hover:text-[#514239] transition-colors">
               View the 36-hour schedule <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -157,16 +161,16 @@ export const Home: React.FC = () => {
                 ariaLabel={`${a.title} — flip for details`}
                 front={
                   <>
-                    <a.icon className="w-[18px] h-[18px] text-[#E5FF00]" />
-                    <h3 className="text-sm font-medium text-[#F5F5F5] mt-auto mb-2">{a.title}</h3>
-                    <p className="text-sm text-[#A0A0A0] leading-6">{a.copy}</p>
+                    <a.icon className="w-[18px] h-[18px] text-[#B76549]" />
+                    <h3 className="text-sm font-medium text-[#514239] mt-auto mb-2">{a.title}</h3>
+                    <p className="text-sm text-[#827367] leading-6">{a.copy}</p>
                   </>
                 }
                 back={
                   <>
-                    <span className="mono-label text-[#E5FF00]">// {a.title}</span>
-                    <p className="text-sm text-[#A0A0A0] leading-6 mt-auto">{a.copy}</p>
-                    <Link to="/schedule" className="text-sm text-[#E5FF00] mt-4 flex items-center gap-2">
+                    <span className="mono-label text-[#B76549]">// {a.title}</span>
+                    <p className="text-sm text-[#827367] leading-6 mt-auto">{a.copy}</p>
+                    <Link to="/schedule" className="text-sm text-[#B76549] mt-4 flex items-center gap-2">
                       See the schedule <ArrowRight className="w-4 h-4" />
                     </Link>
                   </>
@@ -199,19 +203,19 @@ export const Home: React.FC = () => {
                       {trackIcon(track.icon)}
                       <span className="mono-label tabular-nums">0{i + 1}</span>
                     </div>
-                    <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{track.title}</h3>
-                    <p className="text-sm text-[#A0A0A0] leading-6">{track.description}</p>
+                    <h3 className="text-sm font-medium text-[#514239] mb-3">{track.title}</h3>
+                    <p className="text-sm text-[#827367] leading-6">{track.description}</p>
                     <span className="mono-label mt-auto pt-4 border-t border-white/10">Click or drag to flip</span>
                   </>
                 }
                 back={
                   <>
-                    <span className="mono-label text-[#E5FF00]">Track 0{i + 1} // tags</span>
-                    <h3 className="text-sm font-medium text-[#F5F5F5] mt-4">{track.title}</h3>
+                    <span className="mono-label text-[#B76549]">Track 0{i + 1} // tags</span>
+                    <h3 className="text-sm font-medium text-[#514239] mt-4">{track.title}</h3>
                     <div className="flex flex-wrap gap-2 mt-6">
                       {track.tags.map((t) => <span key={t} className="chip">{`#${t}`}</span>)}
                     </div>
-                    <Link to="/contact" className="text-sm text-[#E5FF00] mt-auto flex items-center gap-2">
+                    <Link to="/contact" className="text-sm text-[#B76549] mt-auto flex items-center gap-2">
                       Register for this track <ArrowRight className="w-4 h-4" />
                     </Link>
                   </>
@@ -254,19 +258,19 @@ export const Home: React.FC = () => {
                     front={
                       <>
                         <p className="mono-label mb-4">{prize.badge}</p>
-                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-3">{prize.title}</h3>
-                        <p className={`text-2xl font-medium tabular-nums mb-auto ${i === 0 ? 'text-[#E5FF00]' : 'text-[#F5F5F5]'}`}>{prize.amount}</p>
+                        <h3 className="text-sm font-medium text-[#514239] mb-3">{prize.title}</h3>
+                        <p className={`text-2xl font-medium tabular-nums mb-auto ${i === 0 ? 'text-[#B76549]' : 'text-[#514239]'}`}>{prize.amount}</p>
                         <span className="mono-label pt-4 border-t border-white/10">Flip for perks</span>
                       </>
                     }
                     back={
                       <>
-                        <p className="mono-label text-[#E5FF00] mb-4">{prize.badge}</p>
-                        <h3 className="text-sm font-medium text-[#F5F5F5] mb-4">{prize.title}</h3>
+                        <p className="mono-label text-[#B76549] mb-4">{prize.badge}</p>
+                        <h3 className="text-sm font-medium text-[#514239] mb-4">{prize.title}</h3>
                         <ul className="space-y-3">
                           {prize.perks.map((perk) => (
-                            <li key={perk} className="flex gap-3 text-sm text-[#A0A0A0] leading-5">
-                              <span className="w-1 h-1 rounded-full bg-[#E5FF00] mt-2 shrink-0" />{perk}
+                            <li key={perk} className="flex gap-3 text-sm text-[#827367] leading-5">
+                              <span className="w-1 h-1 rounded-full bg-[#B76549] mt-2 shrink-0" />{perk}
                             </li>
                           ))}
                         </ul>
@@ -291,15 +295,15 @@ export const Home: React.FC = () => {
                 ariaLabel={`${sponsor.name} — flip for tier`}
                 front={
                   <div className="h-full flex flex-col items-center justify-center text-center">
-                    <span className="text-sm font-medium text-[#F5F5F5]">{sponsor.name}</span>
+                    <span className="text-sm font-medium text-[#514239]">{sponsor.name}</span>
                     <span className="mono-label mt-2">{sponsor.tier}</span>
                   </div>
                 }
                 back={
                   <div className="h-full flex flex-col items-center justify-center text-center">
-                    <span className="mono-label text-[#E5FF00]">Partner</span>
-                    <span className="text-sm text-[#F5F5F5] mt-2">{sponsor.name}</span>
-                    <Link to="/sponsors" className="text-xs text-[#E5FF00] mt-2">View partnerships</Link>
+                    <span className="mono-label text-[#B76549]">Partner</span>
+                    <span className="text-sm text-[#514239] mt-2">{sponsor.name}</span>
+                    <Link to="/sponsors" className="text-xs text-[#B76549] mt-2">View partnerships</Link>
                   </div>
                 }
               />
@@ -315,7 +319,7 @@ export const Home: React.FC = () => {
       <section id="faq" className="section-pad container-x scroll-mt-24">
         <SectionHeading index="05" label="Support" title="Frequently asked questions" center />
         <Reveal variant="late" className="max-w-3xl mx-auto mt-4">
-        <div className="border border-white/10 bg-[#111313] rounded-xl overflow-hidden">
+        <div className="border border-white/10 bg-[#F7F2E9] rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-white/10 mono-label">Support · MCKVIE 2K27</div>
           <div className="divide-y divide-white/10">
             {FAQS.map((faq, idx) => (
@@ -330,12 +334,12 @@ export const Home: React.FC = () => {
                 >
                   <span className="flex items-start gap-4">
                     <span className="mono-label tabular-nums shrink-0">Q{String(idx + 1).padStart(2, '0')}</span>
-                    <span className="text-sm font-medium text-[#F5F5F5]">{faq.question}</span>
+                    <span className="text-sm font-medium text-[#514239]">{faq.question}</span>
                   </span>
-                  <ChevronDown className={`w-4 h-4 shrink-0 text-[#A0A0A0] transition-transform ${openFaq === idx ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 shrink-0 text-[#827367] transition-transform ${openFaq === idx ? 'rotate-180' : ''}`} />
                 </button>
                 {openFaq === idx && (
-                  <div id={`faq-panel-${idx}`} className="px-5 pb-5 pl-[3.5rem] text-sm text-[#A0A0A0] leading-6">
+                  <div id={`faq-panel-${idx}`} className="px-5 pb-5 pl-[3.5rem] text-sm text-[#827367] leading-6">
                     <span className="mono-label block mb-1">A{String(idx + 1).padStart(2, '0')}</span>
                     {faq.answer}
                   </div>
@@ -352,8 +356,8 @@ export const Home: React.FC = () => {
       <section className="border-t border-white/10">
         <div className="container-x py-24">
           <div className="cyber-panel hover-lift spotlight p-12 text-center">
-            <h2 className="display text-2xl sm:text-4xl text-[#F5F5F5]">Ready to build at MCKVIE</h2>
-            <p className="text-sm text-[#A0A0A0] leading-6 max-w-xl mx-auto mt-4">
+            <h2 className="display text-2xl sm:text-4xl text-[#514239]">Ready to build at MCKVIE</h2>
+            <p className="text-sm text-[#827367] leading-6 max-w-xl mx-auto mt-4">
               Gather your team, bring your laptops, and join 36 hours of building, mentoring and prototyping.
             </p>
             <div className="flex flex-wrap justify-center gap-3 mt-8">

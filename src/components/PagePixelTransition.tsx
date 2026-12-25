@@ -1,10 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import PixelTransition from './PixelTransition';
 
-const HALF_MS = 300;
-
-/** Holds the outgoing route until the pixel mosaic covers the screen, then swaps. */
+/** Digital glitch + warm holographic reveal between routes (500-700ms). */
 export const usePageTransition = () => {
   const location = useLocation();
   const [displayLocation, setDisplayLocation] = useState(location);
@@ -33,8 +30,8 @@ export const usePageTransition = () => {
       window.setTimeout(() => {
         setDisplayLocation(location);
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-      }, HALF_MS),
-      window.setTimeout(() => setActive(false), HALF_MS + 60),
+      }, 240),
+      window.setTimeout(() => setActive(false), 620),
     ];
   }, [location]);
 
@@ -44,23 +41,5 @@ export const usePageTransition = () => {
 };
 
 export const PagePixelOverlay: React.FC<{ active: boolean }> = ({ active }) => (
-  <div className="fixed inset-0 z-[300] pointer-events-none" aria-hidden="true" style={{ pointerEvents: 'none' }}>
-    <PixelTransition
-      active={active}
-      trigger="click"
-      firstContent={null}
-      secondContent={null}
-      pixelColor="#000000"
-      gridSize={360}
-      mosaic={0.35}
-      animationStepDuration={0.3}
-      pattern="random"
-      randomness={0.4}
-      pixelAnimation="pop"
-      pixelShape="square"
-      aspectRatio="1 / 1"
-      className="!w-full !h-full !rounded-none"
-      style={{ width: '100%', height: '100%' }}
-    />
-  </div>
+  <div className={`holo-route-wipe${active ? ' is-active' : ''}`} aria-hidden="true" />
 );
