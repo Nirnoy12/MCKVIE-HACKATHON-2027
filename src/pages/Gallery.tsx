@@ -126,13 +126,13 @@ export const Gallery: React.FC = () => {
             className="cyber-panel cyber-panel--flat w-full max-w-4xl max-h-[92vh] overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3 border-b border-white/10">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[#D9C5AD]">
               <span className="mono-label mono-label--hot">// archive frame // {selectedPhoto.category}</span>
               <button
                 ref={closeRef}
                 type="button"
                 onClick={() => setSelectedPhoto(null)}
-                className="p-2 rounded-lg border border-white/10 text-[#B76549] hover:bg-white/5"
+                className="p-2 rounded-lg border border-[#D9C5AD] text-[#B76549] hover:bg-[#EDE2D1]"
                 aria-label="Close preview"
               >
                 <X className="w-5 h-5" />
@@ -141,7 +141,7 @@ export const Gallery: React.FC = () => {
             <div className={`flex-1 min-h-0 flex items-center justify-center p-4 ${isDarkArtwork(selectedPhoto.image) ? 'bg-[#EDE2D1]' : 'bg-[#F7F2E9]'}`}>
               <img src={selectedPhoto.image} alt={selectedPhoto.title} className={`max-h-[66vh] w-auto ${isDarkArtwork(selectedPhoto.image) ? 'object-cover' : 'object-contain'}`} />
             </div>
-            <div className="p-5 border-t border-white/10">
+            <div className="p-5 border-t border-[#D9C5AD]">
               <h3 className="font-['Orbitron'] text-base font-bold text-[#514239] mb-1">{selectedPhoto.title}</h3>
               <p className="text-sm text-[#827367]">{selectedPhoto.caption}</p>
             </div>

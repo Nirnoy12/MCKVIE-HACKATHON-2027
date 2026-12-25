@@ -117,7 +117,7 @@ export const Teams: React.FC = () => {
                     <h3 className="font-['Orbitron'] text-xs font-medium text-[#514239] mt-5 leading-snug">{member.name}</h3>
                     <p className="text-[11px] font-medium text-[#B76549] mt-2">{member.role}</p>
                     <p className="text-xs text-[#827367] mt-1">{member.affiliation}</p>
-                    <span className="mono-label mt-auto pt-4 border-t border-white/10 w-full">
+                    <span className="mono-label mt-auto pt-4 border-t border-[#D9C5AD] w-full">
                       {member.category.replace('Faculty Advisor', 'Advisor').replace('Tech Lead', 'Lead')} · flip
                     </span>
                   </div>
@@ -131,7 +131,7 @@ export const Teams: React.FC = () => {
                     <span className="mono-label text-[#B76549]">// {member.category}</span>
                     <h3 className="text-sm font-medium text-[#514239] mt-4">{member.name}</h3>
                     <p className="text-xs text-[#827367] mt-2">{member.role} · {member.affiliation}</p>
-                    <div className="flex items-center gap-2 mt-auto pt-4 border-t border-white/10 w-full justify-center">
+                    <div className="flex items-center gap-2 mt-auto pt-4 border-t border-[#D9C5AD] w-full justify-center">
                       {member.linkedin && (
                         <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`${member.name} on LinkedIn`}><Linkedin className="w-4 h-4" /></a>
                       )}
@@ -175,7 +175,7 @@ export const Teams: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedMember(null)}
-                className="absolute top-4 right-4 p-2 rounded-lg border border-white/10 text-[#B76549]"
+                className="absolute top-4 right-4 p-2 rounded-lg border border-[#D9C5AD] text-[#B76549]"
                 aria-label="Close details"
               >
                 <X className="w-4 h-4" />
@@ -187,7 +187,7 @@ export const Teams: React.FC = () => {
               <h3 className="font-['Orbitron'] text-lg font-medium text-[#514239] mt-2">{selectedMember.name}</h3>
               <p className="text-sm text-[#B76549] mt-2">{selectedMember.role}</p>
               <p className="text-sm text-[#827367] mt-3 leading-relaxed">{selectedMember.affiliation}</p>
-              <div className="flex items-center justify-center gap-2 mt-6 pt-5 border-t border-white/10">
+              <div className="flex items-center justify-center gap-2 mt-6 pt-5 border-t border-[#D9C5AD]">
                 {selectedMember.linkedin && (
                   <a href={selectedMember.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn"><Linkedin className="w-4 h-4" /></a>
                 )}

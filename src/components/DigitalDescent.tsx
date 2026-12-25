@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, Calendar, MapPin, Trophy, Sparkles } from 'lucide-react';
 import { ASSETS } from '../assets';
+import { CountdownTimer } from './CountdownTimer';
 import { HACKATHON_CONFIG } from '../data/mockData';
 import './DigitalDescent.css';
 
@@ -20,6 +21,7 @@ const CUBE_FACES = ['front', 'back', 'left', 'right', 'top', 'bottom'];
 
 /** Seven-stage, scroll-driven cinematic homepage journey. */
 export const DigitalDescent: React.FC = () => {
+  const prizePool = HACKATHON_CONFIG.stats.find((s) => s.label === 'Prize Pool')?.value ?? '₹2,50,000+';
   const wrapRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [reduced, setReduced] = useState(false);
@@ -65,8 +67,13 @@ export const DigitalDescent: React.FC = () => {
         <div className="descent-reduced__copy">
           <span className="eyebrow">NEXT-GEN AI // GDG ON CAMPUS MCKVIE</span>
           <h1 className="display">MCKVIE HACKATHON <span>2K27</span></h1>
-          <p>ENTER THE NEXT GENERATION. BUILD THE FUTURE.</p>
-          <Link to="/contact" className="btn btn--primary">Register your team <ArrowRight className="w-4 h-4" /></Link>
+          <p>{HACKATHON_CONFIG.tagline} · {HACKATHON_CONFIG.dateRange} · Liluah, Howrah · {prizePool} pool</p>
+          <p className="descent-reduced__lead">600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.</p>
+          <CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} />
+          <div className="descent-reduced__actions">
+            <Link to="/contact" className="btn btn--hot">Register your team <ArrowRight className="w-4 h-4" /></Link>
+            <a href="#tracks" className="btn btn--ghost">Explore tracks</a>
+          </div>
         </div>
       </section>
     );
@@ -83,15 +90,30 @@ export const DigitalDescent: React.FC = () => {
           <div className="descent-city__haze" />
         </div>
 
-        {/* STAGE 01 overlay — identity */}
+        {/* STAGE 01 overlay - identity + verified event essentials */}
         <div className="descent-title">
-          <span className="eyebrow">NEXT-GEN AI // MCKVIE</span>
+          <span className="eyebrow">REGISTRATION OPEN // NEXT-GEN AI · MCKVIE</span>
           <h1 className="display">MCKVIE<br />HACKATHON <span>2K27</span></h1>
-          <p>ENTER THE NEXT GENERATION. BUILD THE FUTURE.</p>
+          <p className="descent-title__tagline">{HACKATHON_CONFIG.tagline}</p>
+          <p className="descent-title__lead">600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.</p>
+          <div className="descent-title__facts mono-label">
+            <span><Calendar className="w-3.5 h-3.5" />{HACKATHON_CONFIG.dateRange}</span>
+            <span><MapPin className="w-3.5 h-3.5" />Liluah, Howrah</span>
+            <span><Trophy className="w-3.5 h-3.5" />{prizePool} pool</span>
+          </div>
+          <div className="descent-title__countdown"><CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} /></div>
+          <div className="descent-title__actions">
+            <Link to="/contact" className="btn btn--hot">Register your team <ArrowRight className="w-4 h-4" /></Link>
+            <a href="#tracks" className="btn btn--ghost">Explore tracks</a>
+          </div>
           <div className="descent-scroll">
             <span>SCROLL TO DESCEND</span>
             <ArrowDown className="w-4 h-4" />
           </div>
+        </div>
+        <div className="descent-caption mono-label" aria-hidden="true">
+          <span>The city never sleeps</span>
+          <span>36 hours · 6 tracks · 1 campus</span>
         </div>
 
         {/* STAGE 02 — city fragmentation */}
@@ -170,7 +192,10 @@ export const DigitalDescent: React.FC = () => {
           <span className="eyebrow">// COMMAND INTERFACE UNLOCKED</span>
           <h2 className="display">ENTER THE NEXT GENERATION</h2>
           <p>WHERE HUMAN CREATIVITY MEETS NEXT-GEN AI</p>
-          <Link to="/contact" className="btn btn--primary">Register your team <ArrowRight className="w-4 h-4" /></Link>
+          <div className="descent-final__actions">
+            <Link to="/contact" className="btn btn--hot">Register your team <ArrowRight className="w-4 h-4" /></Link>
+            <Link to="/teams" className="btn btn--ghost">Meet the organizers</Link>
+          </div>
         </div>
       </div>
     </section>

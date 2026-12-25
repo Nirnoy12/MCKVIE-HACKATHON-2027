@@ -111,7 +111,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsOpen((v) => !v)}
-            className="lg:hidden p-2.5 rounded-lg border border-white/10 bg-[#F7F2E9] text-[#B76549]"
+            className="lg:hidden p-2.5 rounded-lg border border-[#D9C5AD] bg-[#F7F2E9] text-[#B76549]"
             aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isOpen}
             aria-controls="mobile-nav"
@@ -133,7 +133,7 @@ export const Navbar: React.FC = () => {
                   `px-3 py-3 rounded-lg font-['JetBrains_Mono'] text-[11px] uppercase tracking-wider transition-colors ${
                     isActive
                       ? 'bg-[#B76549]/15 text-[#B76549] border border-[#B76549]/40'
-                      : 'text-[#827367] bg-white/[0.03] border border-white/5'
+                      : 'text-[#827367] bg-[#EDE2D1]/60 border border-[#D9C5AD]/70'
                   }`
                 }
               >

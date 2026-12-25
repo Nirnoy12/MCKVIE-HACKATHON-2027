@@ -18,9 +18,9 @@ const quickLinks = [
 ];
 
 export const Footer: React.FC = () => (
-  <footer className="relative border-t border-white/10 bg-[#EDE2D1] overflow-hidden">
+  <footer className="relative border-t border-[#D9C5AD] bg-[#EDE2D1] overflow-hidden">
     <div className="container-x relative-z pt-16 pb-8">
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-10 lg:gap-6 pb-12 border-b border-white/10">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-10 lg:gap-6 pb-12 border-b border-[#D9C5AD]">
         {/* Brand */}
         <div className="col-span-2 md:col-span-4 lg:col-span-4">
           <Link to="/" className="flex items-center gap-3" aria-label="MCKVIE Hackathon 2K27 — home">

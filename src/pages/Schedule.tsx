@@ -122,7 +122,7 @@ export const Schedule: React.FC = () => {
                   </div>
                   <h3 className="font-['Orbitron'] text-sm sm:text-base font-bold text-[#514239] mb-2">{item.title}</h3>
                   <p className="text-xs sm:text-sm text-[#827367] leading-relaxed mb-4">{item.description}</p>
-                  <div className="flex items-center gap-2 pt-3 border-t border-white/10 mono-label">
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#D9C5AD] mono-label">
                     <MapPin className="w-3 h-3 text-[#B76549]" /> {item.location}
                   </div>
                 </article>
