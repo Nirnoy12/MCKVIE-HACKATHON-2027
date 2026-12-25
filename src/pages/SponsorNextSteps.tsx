@@ -23,31 +23,40 @@ export const SponsorNextSteps: React.FC = () => {
     <div className="relative min-h-screen overflow-hidden pt-28 pb-24 bg-jet">
       <div className="container-x relative-z">
         <Reveal>
-          <Link to="/sponsors" className="inline-flex items-center gap-2 text-sm text-goggle-slate hover:text-amber-cyber mb-6">
+          <Link to="/sponsors#tiers" className="inline-flex items-center gap-2 text-sm text-goggle-slate hover:text-amber-cyber mb-6">
             <ArrowLeft className="w-4 h-4" /> Change sponsorship tier
           </Link>
           <p className="text-xs text-amber-cyber font-semibold mb-2">MCKVIE HACKATHON 2K27 · SPONSORSHIP NEXT STEPS</p>
           <h1 className="text-3xl sm:text-5xl font-black text-crisp-white mb-10">{tierName}</h1>
         </Reveal>
 
-        {/* 3-step tracker */}
+        {/* 3-step tracker — each step is clickable and jumps to the matching section */}
         <Reveal delay={1}>
           <div className="grid sm:grid-cols-3 gap-3 mb-8">
-            <div className="rounded-lg border border-white/10 bg-terminal px-4 py-3 text-sm text-goggle-slate">
+            <Link
+              to="/sponsors#tiers"
+              className="rounded-lg border border-white/10 bg-terminal px-4 py-3 text-sm text-goggle-slate hover:border-amber-cyber hover:text-crisp-white transition-colors"
+            >
               <span className="text-amber-cyber font-semibold mr-2">01</span> Select a tier
-            </div>
-            <div className="rounded-lg border border-amber-cyber bg-terminal px-4 py-3 text-sm text-crisp-white font-semibold">
+            </Link>
+            <a
+              href="#contact-step"
+              className="rounded-lg border border-amber-cyber bg-terminal px-4 py-3 text-sm text-crisp-white font-semibold"
+            >
               <span className="text-amber-cyber mr-2">02</span> Contact the team
-            </div>
-            <div className="rounded-lg border border-white/10 bg-terminal px-4 py-3 text-sm text-goggle-slate">
+            </a>
+            <a
+              href="#submit-step"
+              className="rounded-lg border border-white/10 bg-terminal px-4 py-3 text-sm text-goggle-slate hover:border-electric-blue hover:text-crisp-white transition-colors"
+            >
               <span className="text-amber-cyber font-semibold mr-2">03</span> Submit your details
-            </div>
+            </a>
           </div>
         </Reveal>
 
         <div className="grid md:grid-cols-2 gap-5">
           <Reveal delay={1}>
-            <div className="rounded-xl border border-white/10 bg-terminal p-7 h-full flex flex-col hover-lift">
+            <div id="contact-step" className="rounded-xl border border-white/10 bg-terminal p-7 h-full flex flex-col hover-lift scroll-mt-28">
               <HandHeart className="w-5 h-5 text-amber-cyber mb-3" />
               <p className="text-xs text-amber-cyber font-semibold mb-2">CONFIRM YOUR PACKAGE</p>
               <h2 className="text-xl font-bold text-crisp-white mb-2">Talk to the sponsorship team</h2>
@@ -61,7 +70,7 @@ export const SponsorNextSteps: React.FC = () => {
           </Reveal>
 
           <Reveal delay={2}>
-            <div className="rounded-xl border border-white/10 bg-terminal p-7 h-full flex flex-col hover-lift">
+            <div id="submit-step" className="rounded-xl border border-white/10 bg-terminal p-7 h-full flex flex-col hover-lift scroll-mt-28">
               <HandHeart className="w-5 h-5 text-electric-blue mb-3" />
               <p className="text-xs text-electric-blue font-semibold mb-2">AFTER CONFIRMATION</p>
               <h2 className="text-xl font-bold text-crisp-white mb-2">Submit your sponsorship details</h2>

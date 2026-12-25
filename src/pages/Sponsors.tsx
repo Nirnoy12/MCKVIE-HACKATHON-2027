@@ -5,11 +5,13 @@ import {
   Users, School, Globe2, Clock, Mail, Phone,
 } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
+import { FlipTile } from '../components/FlipTile';
 import { SectionHeading } from '../components/SectionHeading';
 
 /* ------------------------------------------------------------------
-   Local data — kept inside this file only, so nothing shared is
-   touched. Source: MCKVIE Hackathon 2K27 Sponsorship Proposal.
+   Local data — kept inside this file only. Source: MCKVIE Hackathon
+   2K27 Sponsorship Proposal (real past sponsors/partners; current-year
+   tiers are plain pricing cards since no sponsor is confirmed yet).
 ------------------------------------------------------------------ */
 
 const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
@@ -29,15 +31,28 @@ const METRICS = [
   { icon: Clock, stat: '12 hrs', label: 'Continuous hacking', note: 'previous edition' },
 ];
 
-const PAST_SPONSORS = ['T.I.M.E.', 'Imperial Overseas Educational Consultants', 'IETE', 'Perplexity', 'Kompath Printing House', 'K-Tech'];
+interface PastEntry {
+  id: string;
+  name: string;
+  tagline: string;
+}
 
-const PAST_PARTNERS = [
-  'GDG on Campus · Techno Main Salt Lake',
-  'GDG · RCC Institute of Information Technology',
-  'GDG on Campus · MCKV Institute of Engineering',
-  'GDG on Campus · Academy of Technology',
-  'GDG on Campus · Institute of Engineering & Management',
-  "GDG on Campus · St. Thomas' College of Engineering & Technology",
+const PAST_SPONSORS: PastEntry[] = [
+  { id: 'time', name: 'T.I.M.E.', tagline: 'Triumphant Institute of Management Education — management & test-prep education partner.' },
+  { id: 'imperial', name: 'Imperial Overseas Educational Consultants', tagline: 'Study-abroad and higher-education consultancy connecting students to global universities.' },
+  { id: 'iete', name: 'IETE', tagline: "The Institution of Electronics and Telecommunication Engineers — India's premier professional body for electronics & telecom engineers." },
+  { id: 'perplexity', name: 'Perplexity', tagline: 'AI-powered answer engine, supporting student innovation and technical outreach.' },
+  { id: 'kompath', name: 'Kompath Printing House', tagline: 'Print & branding partner handling banners, posters and merchandise for past editions.' },
+  { id: 'ktech', name: 'K-Tech', tagline: 'Learn & Prosper — technical training and skill-development partner for student developers.' },
+];
+
+const PAST_PARTNERS: PastEntry[] = [
+  { id: 'gdg-tms', name: 'GDG on Campus · Techno Main Salt Lake', tagline: 'Google Developer Group on Campus — student-led developer community.' },
+  { id: 'gdg-rcc', name: 'GDG · RCC Institute of Information Technology', tagline: 'Google Developer Group — collaborating on technical sessions and hackathons.' },
+  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: "Our own campus chapter — co-hosts of MCKVIE Hackathon." },
+  { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Google Developer Group on Campus — student developer community partner.' },
+  { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Google Developer Group on Campus — collaborative tech community.' },
+  { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Google Developer Group on Campus, Kolkata — student developer community.' },
 ];
 
 interface TierData {
@@ -141,15 +156,12 @@ export const Sponsors: React.FC = () => {
 
         <Reveal delay={1}>
           <div className="flex flex-wrap gap-3 mt-7">
-            <a href="#tiers" className="btn" style={{ background: 'var(--tw-color-amber-cyber, #F7A81B)' }}>
+            <a href="#tiers" className="btn" style={{ background: '#F7A81B', color: '#0D0E12' }}>
               <Sparkles className="w-4 h-4" /> Explore packages
             </a>
-            <a
-              href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
-              className="btn btn--ghost"
-            >
+            <Link to="/contact" className="btn btn--ghost">
               <Mail className="w-4 h-4" /> Discuss a partnership
-            </a>
+            </Link>
           </div>
         </Reveal>
 
@@ -167,30 +179,85 @@ export const Sponsors: React.FC = () => {
           ))}
         </div>
 
-        {/* ---------- Past sponsors / partners marquee ---------- */}
-        <div className="marquee-viewport mt-14 border-y border-white/10 py-4" aria-label="Past sponsors and partners">
-          <div className="marquee-track">
-            {[0, 1].map((copy) => (
-              <div key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
-                {[...PAST_SPONSORS, ...PAST_PARTNERS].map((name, idx) => (
-                  <span key={`${copy}-${idx}`} className="flex items-center gap-4 px-8 text-sm text-goggle-slate">
-                    <span className="text-crisp-white">{name}</span>
-                    <span className="text-amber-cyber/40">·</span>
-                  </span>
-                ))}
-              </div>
+        {/* ---------- Past Sponsors (flip tiles) ---------- */}
+        <section className="mt-20">
+          <Reveal>
+            <SectionHeading
+              index="11"
+              label="Past editions"
+              title={<>Our past <span>sponsors</span></>}
+              center
+            />
+          </Reveal>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+            {PAST_SPONSORS.map((sp, i) => (
+              <Reveal key={sp.id} delay={((i % 3) + 1) as 1 | 2 | 3}>
+                <FlipTile
+                  height={220}
+                  ariaLabel={`${sp.name} — flip for details`}
+                  front={
+                    <>
+                      <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
+                        <Building2 className="w-5 h-5 text-amber-cyber" />
+                      </div>
+                      <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{sp.name}</h3>
+                      <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
+                    </>
+                  }
+                  back={
+                    <div className="h-full flex flex-col">
+                      <h3 className="text-sm font-semibold text-crisp-white mb-2">{sp.name}</h3>
+                      <p className="text-xs text-goggle-slate leading-relaxed">{sp.tagline}</p>
+                    </div>
+                  }
+                />
+              </Reveal>
             ))}
           </div>
-        </div>
-        <p className="text-center text-[11px] text-goggle-slate mt-3">
-          Our previous sponsors &amp; GDGoC campus partners
-        </p>
+        </section>
+
+        {/* ---------- Past Partners (flip tiles) ---------- */}
+        <section className="mt-16">
+          <Reveal>
+            <SectionHeading
+              index="12"
+              label="Past editions"
+              title={<>Our past <span>partners</span></>}
+              center
+            />
+          </Reveal>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+            {PAST_PARTNERS.map((p, i) => (
+              <Reveal key={p.id} delay={((i % 3) + 1) as 1 | 2 | 3}>
+                <FlipTile
+                  height={220}
+                  ariaLabel={`${p.name} — flip for details`}
+                  front={
+                    <>
+                      <div className="w-12 h-12 rounded-lg border border-white/10 flex items-center justify-center">
+                        <Users className="w-5 h-5 text-electric-blue" />
+                      </div>
+                      <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{p.name}</h3>
+                      <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
+                    </>
+                  }
+                  back={
+                    <div className="h-full flex flex-col">
+                      <h3 className="text-sm font-semibold text-crisp-white mb-2">{p.name}</h3>
+                      <p className="text-xs text-goggle-slate leading-relaxed">{p.tagline}</p>
+                    </div>
+                  }
+                />
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         {/* ---------- Sponsorship tiers ---------- */}
         <section id="tiers" className="mt-20 scroll-mt-28">
           <Reveal>
             <SectionHeading
-              index="11"
+              index="13"
               label="Partnership packages"
               title={<>Sponsorship <span>tiers</span></>}
               center
