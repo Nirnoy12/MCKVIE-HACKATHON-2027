@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, HandHeart } from 'lucide-react';
+import { ArrowLeft, ArrowRight, HandHeart, ExternalLink } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 
 /* Change this to your real Google Form link once ready. */
@@ -83,8 +83,9 @@ export const SponsorNextSteps: React.FC = () => {
                 rel="noopener noreferrer"
                 className="btn btn--ghost w-full"
               >
-                Open submission form <ArrowRight className="w-4 h-4" />
+                Open submission form <ExternalLink className="w-4 h-4" />
               </a>
+              <p className="text-[11px] text-goggle-slate mt-2 text-center">Opens the Google Form in a new tab</p>
             </div>
           </Reveal>
         </div>

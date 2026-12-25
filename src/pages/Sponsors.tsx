@@ -8,12 +8,6 @@ import { Reveal } from '../components/Reveal';
 import { FlipTile } from '../components/FlipTile';
 import { SectionHeading } from '../components/SectionHeading';
 
-/* ------------------------------------------------------------------
-   Local data — kept inside this file only. Source: MCKVIE Hackathon
-   2K27 Sponsorship Proposal (real past sponsors/partners; current-year
-   tiers are plain pricing cards since no sponsor is confirmed yet).
------------------------------------------------------------------- */
-
 const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
 
 const CONTACTS = [
@@ -49,7 +43,7 @@ const PAST_SPONSORS: PastEntry[] = [
 const PAST_PARTNERS: PastEntry[] = [
   { id: 'gdg-tms', name: 'GDG on Campus · Techno Main Salt Lake', tagline: 'Google Developer Group on Campus — student-led developer community.' },
   { id: 'gdg-rcc', name: 'GDG · RCC Institute of Information Technology', tagline: 'Google Developer Group — collaborating on technical sessions and hackathons.' },
-  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: "Our own campus chapter — co-hosts of MCKVIE Hackathon." },
+  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: 'Our own campus chapter — co-hosts of MCKVIE Hackathon.' },
   { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Google Developer Group on Campus — student developer community partner.' },
   { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Google Developer Group on Campus — collaborative tech community.' },
   { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Google Developer Group on Campus, Kolkata — student developer community.' },
@@ -186,12 +180,15 @@ export const Sponsors: React.FC = () => {
           center
         />
 
-        <div className="flex flex-wrap justify-center gap-3 mt-7">
-          <button type="button" onClick={downloadBrochure} className="btn btn--hot" data-magnetic>
-            <Download className="w-4 h-4" /> {downloaded ? 'Prospectus downloaded' : 'Download prospectus (.txt)'}
-          </button>
-          <a href="#tiers" className="btn btn--ghost"><Sparkles className="w-4 h-4 text-[#B76549]" /> View packages</a>
-        </div>
+        {/* ---------- Hero ---------- */}
+        <Reveal>
+          <SectionHeading
+            index="10"
+            label="MCKVIE Hackathon 2K27 · Sponsorship"
+            title={<>Put your brand <span>in the spotlight.</span></>}
+            description="A 12-hour offline, open-innovation hackathon jointly hosted by GDGoC MCKVIE and the Department of CSE (AI & ML) — bringing together aspiring developers to build real-world solutions."
+          />
+        </Reveal>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-14">
           {METRICS.map((m, i) => (
@@ -254,8 +251,8 @@ export const Sponsors: React.FC = () => {
                   <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot mb-5">{tier.price}</p>
                   <ul className="space-y-2.5 border-t border-[#D9C5AD] pt-5 flex-1">
                     {tier.benefits.map((b) => (
-                      <li key={b} className="flex gap-2 text-[11px] text-[#827367] leading-relaxed">
-                        <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {b}
+                      <li key={b} className="flex gap-2 text-[12px] text-goggle-slate leading-relaxed">
+                        <Check className="w-3.5 h-3.5 text-electric-blue shrink-0 mt-0.5" /> {b}
                       </li>
                     ))}
                   </ul>
@@ -301,7 +298,7 @@ export const Sponsors: React.FC = () => {
               >
                 <Mail className="w-4 h-4" /> Email the committee
               </a>
-              <Link to="/contact" className="btn btn--ghost">
+              <Link to="/contact" className="btn btn--ghost sponsor-hover-zoom">
                 Contact committee <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
