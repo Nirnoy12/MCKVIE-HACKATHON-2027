@@ -1,67 +1,147 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, ExternalLink, Download, Sparkles, Check, ArrowRight, Users, TrendingUp, Code2, Award, Mail } from 'lucide-react';
-import { DETAILED_SPONSORS, SPONSORSHIP_TIERS } from '../data/mockData';
+import {
+  Building2, ExternalLink, Sparkles, Check, ArrowRight,
+  Users, School, Globe2, Clock, Mail, Phone,
+} from 'lucide-react';
 import { Reveal } from '../components/Reveal';
 import { FlipTile } from '../components/FlipTile';
 import { SectionHeading } from '../components/SectionHeading';
 
-const EMAIL = 'nirnoychatterjee2004@gmail.com';
+/* ------------------------------------------------------------------
+   Local data — kept inside this file only. Source: MCKVIE Hackathon
+   2K27 Sponsorship Proposal (real past sponsors/partners; current-year
+   tiers are plain pricing cards since no sponsor is confirmed yet).
+------------------------------------------------------------------ */
 
-const metrics = [
-  { icon: Users, stat: '600+', label: 'Vetted student hackers', desc: 'Top innovators from 200+ colleges across India' },
-  { icon: TrendingUp, stat: '50,000+', label: 'Targeted outreach', desc: 'Impressions across technical campus networks' },
-  { icon: Code2, stat: '150+ MVPs', label: 'Working prototypes', desc: 'API trials and code deployed in 36 hours' },
-  { icon: Award, stat: '₹2.5L+', label: 'Bounties & prizes', desc: 'High engagement through branded problem statements' },
+const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
+
+const CONTACTS = [
+  { name: 'Debayan Ghosh', phone: '+91 6291 873010' },
+  { name: 'Indrajit Biswas', phone: '+91 8617204007' },
+  { name: 'Prasun Kumar Ghosh', phone: '+91 8327644478' },
+  { name: 'Ankush Raj Saha', phone: '+91 7003897566' },
 ];
 
-const tierLabel = (tier: string) => tier === 'Community & Media' ? 'Community & Media' : `${tier} Partner`;
+const METRICS = [
+  { icon: Users, stat: '400+', label: 'Expected participants' },
+  { icon: Building2, stat: '200', label: 'Participating teams' },
+  { icon: School, stat: '50+', label: 'Colleges represented', note: 'previous edition' },
+  { icon: Globe2, stat: '100+', label: 'Participants outside MCKVIE', note: 'previous edition' },
+  { icon: Clock, stat: '12 hrs', label: 'Continuous hacking', note: 'previous edition' },
+];
+
+interface PastEntry {
+  id: string;
+  name: string;
+  tagline: string;
+}
+
+const PAST_SPONSORS: PastEntry[] = [
+  { id: 'time', name: 'T.I.M.E.', tagline: 'Triumphant Institute of Management Education — management & test-prep education partner.' },
+  { id: 'imperial', name: 'Imperial Overseas Educational Consultants', tagline: 'Study-abroad and higher-education consultancy connecting students to global universities.' },
+  { id: 'iete', name: 'IETE', tagline: "The Institution of Electronics and Telecommunication Engineers — India's premier professional body for electronics & telecom engineers." },
+  { id: 'perplexity', name: 'Perplexity', tagline: 'AI-powered answer engine, supporting student innovation and technical outreach.' },
+  { id: 'kompath', name: 'Kompath Printing House', tagline: 'Print & branding partner handling banners, posters and merchandise for past editions.' },
+  { id: 'ktech', name: 'K-Tech', tagline: 'Learn & Prosper — technical training and skill-development partner for student developers.' },
+];
+
+const PAST_PARTNERS: PastEntry[] = [
+  { id: 'gdg-tms', name: 'GDG on Campus · Techno Main Salt Lake', tagline: 'Google Developer Group on Campus — student-led developer community.' },
+  { id: 'gdg-rcc', name: 'GDG · RCC Institute of Information Technology', tagline: 'Google Developer Group — collaborating on technical sessions and hackathons.' },
+  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: "Our own campus chapter — co-hosts of MCKVIE Hackathon." },
+  { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Google Developer Group on Campus — student developer community partner.' },
+  { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Google Developer Group on Campus — collaborative tech community.' },
+  { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Google Developer Group on Campus, Kolkata — student developer community.' },
+];
+
+interface TierData {
+  slug: string;
+  name: string;
+  price: string;
+  highlight?: boolean;
+  benefits: string[];
+}
+
+const TIERS: TierData[] = [
+  {
+    slug: 'title',
+    name: 'Title Package',
+    price: '₹80,000',
+    highlight: true,
+    benefits: [
+      'Logo on the front side of the Hackathon T-shirt',
+      'Logo above the title of the Hackathon on posters and banners',
+      'Free stall at the venue of the Hackathon',
+      'Publicity through seminars (2 days, 350 students, if required)',
+      'Domain-specific students\u2019 database',
+      'All benefits of lower tiers included',
+    ],
+  },
+  {
+    slug: 'diamond',
+    name: 'Diamond Package',
+    price: '₹60,000',
+    benefits: [
+      'Logo on the front side of the Hackathon T-shirt',
+      'Exclusive "Presented by" tag across all event branding',
+      'Prime branding on certificates, lanyards & registration kits',
+      'Customized promotional campaign with dedicated social media ads + boosted posts',
+      'Sponsorship collaboration with placement cell for recruitment drives',
+      'VIP invitation for brand representatives in keynote slots / judging panel',
+      'All benefits of lower tiers included',
+    ],
+  },
+  {
+    slug: 'gold',
+    name: 'Gold Package',
+    price: '₹40,000',
+    benefits: [
+      'Exclusive "Presented by" tag across all event branding',
+      'Prime branding on certificates, lanyards & registration kits',
+      'Customized promotional campaign with dedicated social media ads + boosted posts',
+      'Sponsorship collaboration with placement cell for recruitment drives',
+      'VIP invitation for brand representatives in keynote slots / judging panel',
+      'All benefits of lower tiers included',
+    ],
+  },
+  {
+    slug: 'silver',
+    name: 'Silver Package',
+    price: '₹35,000',
+    benefits: [
+      'Exclusive "In association with" title on all promotional collaterals',
+      'Premium logo placement (larger & highlighted)',
+      'Running ads on official social media handles (Instagram/Facebook/LinkedIn)',
+      'Promotional booth setup at the event',
+      'On-stage acknowledgment during inauguration & closing ceremony',
+      '2-3 exclusive social media shoutouts',
+      'All benefits of lower tiers included',
+    ],
+  },
+  {
+    slug: 'bronze',
+    name: 'Bronze Package',
+    price: '₹25,000',
+    benefits: [
+      'Exclusive "Brought to you by" tag on posters, website & stage backdrops',
+      'Website visibility (logo featured on event site)',
+      'Right to distribute merchandise/goodies',
+      'Direct interaction opportunities with participants & top performers',
+      'All benefits of custom tiers included',
+    ],
+  },
+];
+
+const CUSTOM_TIERS = [
+  { price: '₹20,000', benefit: 'Logo on all event posters & digital materials, recognition during sessions' },
+  { price: '₹15,000', benefit: 'Logo on social media creatives & event banners, flyer distribution' },
+  { price: '₹10,000', benefit: 'Social media shoutout + recognition during closing ceremony' },
+];
 
 export const Sponsors: React.FC = () => {
-  const [downloaded, setDownloaded] = useState(false);
-
-  const downloadBrochure = () => {
-    const content = `MCKVIE HACKATHON 2K27 - SPONSORSHIP PROSPECTUS & PARTNERSHIP PACKAGES
-Venue: MCKV Institute of Engineering, Liluah, Howrah - 711204
-Event Dates: March 12-14, 2027
-
-Why Sponsor?
-- 600+ In-Person Student Developers & Innovators
-- 50,000+ Digital Impressions Across Technical Campuses
-- Direct Talent Acquisition & API Sandbox Adoption
-- Dedicated Industry Mentorship & Keynote Sessions
-
-Tier Summary:
-1. Title Partner: Rs 3,00,000 (Presented By, Keynote, Innovation Pod, Full Resume Access, Custom Bounty)
-2. Platinum Partner: Rs 1,75,000 (Workshop, Opt-in Resumes, Branded Track Bounty, Booth)
-3. Gold Partner: Rs 1,00,000 (Lightning Talk, Track Challenge, Swag Distribution)
-4. Silver Partner: Rs 50,000 (Logo Branding, Community Access, Product Vouchers)
-
-Official Contact:
-Email: ${EMAIL}
-Phone: +91 33 2654 9315 / 17
-`;
-    const element = document.createElement('a');
-    const file = new Blob([content], { type: 'text/plain' });
-    element.href = URL.createObjectURL(file);
-    element.download = 'MCKVIE_Hackathon_2027_Sponsorship_Brochure.txt';
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-    URL.revokeObjectURL(element.href);
-    setDownloaded(true);
-    setTimeout(() => setDownloaded(false), 3000);
-  };
-
-  const groups = [
-    { title: 'Title partner', items: DETAILED_SPONSORS.filter((s) => s.tier === 'Title Partner'), hot: true },
-    { title: 'Platinum partners', items: DETAILED_SPONSORS.filter((s) => s.tier === 'Platinum') },
-    { title: 'Gold partners', items: DETAILED_SPONSORS.filter((s) => s.tier === 'Gold') },
-    { title: 'Silver & ecosystem partners', items: DETAILED_SPONSORS.filter((s) => s.tier === 'Silver' || s.tier === 'Community & Media') },
-  ];
-
   return (
-    <div className="relative min-h-screen overflow-hidden pt-28 pb-24">
+    <div className="relative min-h-screen overflow-hidden pt-28 pb-24 bg-jet">
       <div className="container-x relative-z">
         <SectionHeading
           index="10"
@@ -105,7 +185,7 @@ Phone: +91 33 2654 9315 / 17
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
         {groups.map((group) => (
           <section key={group.title} className="mt-16">
@@ -146,15 +226,23 @@ Phone: +91 33 2654 9315 / 17
                           Visit partner <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       </div>
-                    }
-                  />
-                </Reveal>
-              ))}
-            </div>
-          </section>
-        ))}
+                      <h3 className="text-sm font-semibold text-crisp-white mt-6 mb-1">{p.name}</h3>
+                      <span className="mt-auto pt-4 border-t border-white/10 text-[11px] text-goggle-slate">Flip for details</span>
+                    </>
+                  }
+                  back={
+                    <div className="h-full flex flex-col">
+                      <h3 className="text-sm font-semibold text-crisp-white mb-2">{p.name}</h3>
+                      <p className="text-xs text-goggle-slate leading-relaxed">{p.tagline}</p>
+                    </div>
+                  }
+                />
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
-        {/* Tiers */}
+        {/* ---------- Sponsorship tiers ---------- */}
         <section id="tiers" className="mt-20 scroll-mt-28">
           <SectionHeading index="11" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
@@ -171,16 +259,37 @@ Phone: +91 33 2654 9315 / 17
                       </li>
                     ))}
                   </ul>
-                  <Link to="/contact" className="btn btn--ghost w-full mt-6">
-                    Select {tier.name} <ArrowRight className="w-3.5 h-3.5" />
+                  <Link
+                    to={`/sponsors/payment/${tier.slug}`}
+                    className="btn btn--ghost w-full mt-6"
+                  >
+                    Select {tier.name.replace(' Package', '')} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </article>
               </Reveal>
             ))}
           </div>
+
+          {/* Custom tier — small table, not a full card */}
+          <Reveal delay={2}>
+            <div className="rounded-xl border border-white/10 bg-terminal p-6 mt-5 hover-lift sponsor-hover-zoom">
+              <h3 className="text-lg font-bold text-crisp-white mb-4">Custom Package</h3>
+              <div className="grid sm:grid-cols-3 gap-4">
+                {CUSTOM_TIERS.map((c) => (
+                  <div key={c.price} className="border border-white/10 rounded-lg p-4">
+                    <p className="text-xl font-black text-amber-cyber mb-2">{c.price}</p>
+                    <p className="text-[12px] text-goggle-slate leading-relaxed">{c.benefit}</p>
+                  </div>
+                ))}
+              </div>
+              <Link to="/sponsors/payment/custom" className="btn btn--ghost w-full mt-5">
+                Select Custom Package <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </Reveal>
         </section>
 
-        {/* CTA */}
+        {/* ---------- Contact CTA ---------- */}
         <Reveal>
           <div className="cyber-panel hover-lift spotlight mt-20 p-8 sm:p-12 text-center">
             <Mail className="w-7 h-7 text-[#B76549] mx-auto mb-4" />
@@ -188,11 +297,30 @@ Phone: +91 33 2654 9315 / 17
             <p className="lead text-sm max-w-2xl mx-auto mb-6">
               Bespoke sponsorship tiers, API bounty tracks, workshop hosting and recruitment booths tailored to your objectives.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a href={`mailto:${EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`} className="btn btn--hot" data-magnetic>
-                <Mail className="w-4 h-4" /> Email the secretariat
+            <div className="flex flex-wrap justify-center gap-3 mb-8">
+              <a
+                href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
+                className="btn"
+                style={{ background: '#F7A81B', color: '#0D0E12' }}
+              >
+                <Mail className="w-4 h-4" /> Email the committee
               </a>
-              <Link to="/contact" className="btn btn--ghost">Contact committee <ArrowRight className="w-4 h-4" /></Link>
+              <Link to="/contact" className="btn btn--ghost">
+                Contact committee <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
+              {CONTACTS.map((c) => (
+                <div key={c.name} className="border border-white/10 rounded-lg p-3 sponsor-hover-zoom">
+                  <p className="text-sm font-semibold text-crisp-white">{c.name}</p>
+                  <a
+                    href={`tel:${c.phone.replace(/\s/g, '')}`}
+                    className="flex items-center gap-1.5 text-[12px] text-goggle-slate mt-1 hover:text-electric-blue"
+                  >
+                    <Phone className="w-3 h-3" /> {c.phone}
+                  </a>
+                </div>
+              ))}
             </div>
           </div>
         </Reveal>
