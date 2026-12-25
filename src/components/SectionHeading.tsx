@@ -17,11 +17,11 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
 }) => (
   <div className={`section-head ${center ? 'section-head--center' : ''}`}>
     <div className="section-head__rule">
-      <span className="text-[#E5FF00]">{'</>'}</span>
-      <span className="tabular-nums text-[#F5F5F5]">{index}</span>
+      <span className="text-[#B76549]">{'</>'}</span>
+      <span className="tabular-nums text-[#514239]">{index}</span>
       <span>{label}</span>
     </div>
-    <h2 className="section-title text-[#F5F5F5]">{title}</h2>
+    <h2 className="section-title text-[#514239]">{title}</h2>
     {description && <p className="lead max-w-2xl">{description}</p>}
   </div>
 );

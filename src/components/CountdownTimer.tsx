@@ -12,7 +12,7 @@ interface TimeLeft {
 }
 
 const FlipValue: React.FC<{ value: string }> = ({ value }) => {
-  const cls = "block font-['Orbitron'] text-2xl sm:text-3xl font-medium text-[#E5FF00] tabular-nums";
+  const cls = "block font-['Orbitron'] text-2xl sm:text-3xl font-medium text-[#B76549] tabular-nums";
   return (
     <span className="flip-stage">
       <span className={`flip-base ${cls}`}>{value}</span>
@@ -53,11 +53,11 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) =>
   return (
     <div className="w-full max-w-xl">
       <div className="mono-label mb-3 flex items-center gap-3">
-        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E5FF00] ticker-blink" />
+        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#B76549] ticker-blink" />
         <span className="flex items-end gap-0.5 h-3" aria-hidden="true">
-          <i className="eq-bar w-0.5 h-3 bg-[#E5FF00]/70 block" />
-          <i className="eq-bar w-0.5 h-3 bg-[#E5FF00]/50 block" style={{ animationDelay: '120ms' }} />
-          <i className="eq-bar w-0.5 h-3 bg-[#E5FF00]/70 block" style={{ animationDelay: '240ms' }} />
+          <i className="eq-bar w-0.5 h-3 bg-[#B76549]/70 block" />
+          <i className="eq-bar w-0.5 h-3 bg-[#B76549]/50 block" style={{ animationDelay: '120ms' }} />
+          <i className="eq-bar w-0.5 h-3 bg-[#B76549]/70 block" style={{ animationDelay: '240ms' }} />
         </span>
         Hacking starts in
       </div>

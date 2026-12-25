@@ -23,8 +23,8 @@ export const SwarmOverlay: React.FC = () => {
       spread={90}
       swirl={0.6}
       clickEffect="burst"
-      color="#E5FF00"
-      accentColor="#FF8A00"
+      color="#B76549"
+      accentColor="#A96D58"
       hideCursor={false}
       targets="a, button, [data-swarm-target], .flip-card"
     />

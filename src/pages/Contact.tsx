@@ -43,15 +43,15 @@ export const Contact: React.FC = () => {
                 <div className="flex items-center gap-2 mono-label mono-label--hot mb-2">
                   <Terminal className="w-3.5 h-3.5" /> new_inquiry@mckvie-2k27
                 </div>
-                <h2 className="font-['Orbitron'] text-lg font-bold text-[#F5F5F5] mb-1">Participant inquiry & pre-registration</h2>
-                <p className="text-xs text-[#A0A0A0] mb-8">Our team responds within 24 hours.</p>
+                <h2 className="font-['Orbitron'] text-lg font-bold text-[#514239] mb-1">Participant inquiry & pre-registration</h2>
+                <p className="text-xs text-[#827367] mb-8">Our team responds within 24 hours.</p>
 
                 {submitted ? (
-                  <div className="cyber-panel cyber-panel--flat p-8 text-center !border-[#E5FF00]/40">
-                    <CheckCircle className="w-6 h-6 text-[#A0A0A0] mx-auto mb-4" />
-                    <h3 className="font-['Orbitron'] text-lg font-bold text-[#F5F5F5] mb-2">Inquiry received!</h3>
-                    <p className="text-sm text-[#A0A0A0] mb-6 max-w-md mx-auto">
-                      Thank you, <strong className="text-[#F5F5F5]">{formData.name}</strong>! Your message has been routed to <strong className="text-[#E5FF00]">{EMAIL}</strong> and our technical team will contact you shortly.
+                  <div className="cyber-panel cyber-panel--flat p-8 text-center !border-[#B76549]/40">
+                    <CheckCircle className="w-6 h-6 text-[#827367] mx-auto mb-4" />
+                    <h3 className="font-['Orbitron'] text-lg font-bold text-[#514239] mb-2">Inquiry received!</h3>
+                    <p className="text-sm text-[#827367] mb-6 max-w-md mx-auto">
+                      Thank you, <strong className="text-[#514239]">{formData.name}</strong>! Your message has been routed to <strong className="text-[#B76549]">{EMAIL}</strong> and our technical team will contact you shortly.
                     </p>
                     <button type="button" onClick={() => setSubmitted(false)} className="btn btn--hot" data-magnetic>Send another inquiry</button>
                   </div>
@@ -124,7 +124,7 @@ export const Contact: React.FC = () => {
             <Reveal delay={1}>
               <div className="holo-screen aspect-[1333/1600] max-h-80 mx-auto p-3">
                 <img src={ASSETS.mascotMinionSelfie} alt="Hacker mascot taking a selfie with a coffee" loading="lazy" />
-                <span className="absolute top-3 left-3 mono-label !text-xs !text-[#080909] bg-white px-2 py-1">Say hello</span>
+                <span className="absolute top-3 left-3 mono-label !text-xs !text-[#EDE2D1] bg-white px-2 py-1">Say hello</span>
               </div>
             </Reveal>
 
@@ -133,26 +133,26 @@ export const Contact: React.FC = () => {
                 <h3 className="mono-label mono-label--hot mb-5">// campus contact node</h3>
                 <div className="space-y-5">
                   <div className="flex gap-3">
-                    <div className="w-9 h-9 rounded-lg border border-[#E5FF00]/30 bg-[#E5FF00]/5 flex items-center justify-center text-[#E5FF00] shrink-0"><MapPin className="w-4 h-4" /></div>
+                    <div className="w-9 h-9 rounded-lg border border-[#B76549]/30 bg-[#B76549]/5 flex items-center justify-center text-[#B76549] shrink-0"><MapPin className="w-4 h-4" /></div>
                     <div>
                       <span className="mono-label block mb-1">Campus address</span>
-                      <p className="text-sm text-[#F5F5F5]">MCKV Institute of Engineering</p>
-                      <p className="text-xs text-[#A0A0A0] mt-0.5">243 G.T. Road (North), Liluah, Howrah, West Bengal 711204</p>
+                      <p className="text-sm text-[#514239]">MCKV Institute of Engineering</p>
+                      <p className="text-xs text-[#827367] mt-0.5">243 G.T. Road (North), Liluah, Howrah, West Bengal 711204</p>
                     </div>
                   </div>
                   <div className="flex gap-3">
-                    <div className="w-9 h-9 rounded-lg border border-[#E5FF00]/30 bg-[#E5FF00]/5 flex items-center justify-center text-[#E5FF00] shrink-0"><Mail className="w-4 h-4" /></div>
+                    <div className="w-9 h-9 rounded-lg border border-[#B76549]/30 bg-[#B76549]/5 flex items-center justify-center text-[#B76549] shrink-0"><Mail className="w-4 h-4" /></div>
                     <div>
                       <span className="mono-label block mb-1">Official inquiries</span>
-                      <a href={`mailto:${EMAIL}`} className="text-[#E5FF00] text-xs hover:underline break-all">{EMAIL}</a>
+                      <a href={`mailto:${EMAIL}`} className="text-[#B76549] text-xs hover:underline break-all">{EMAIL}</a>
                     </div>
                   </div>
                   <div className="flex gap-3">
-                    <div className="w-9 h-9 rounded-lg border border-[#E5FF00]/30 bg-[#E5FF00]/5 flex items-center justify-center text-[#E5FF00] shrink-0"><Phone className="w-4 h-4" /></div>
+                    <div className="w-9 h-9 rounded-lg border border-[#B76549]/30 bg-[#B76549]/5 flex items-center justify-center text-[#B76549] shrink-0"><Phone className="w-4 h-4" /></div>
                     <div>
                       <span className="mono-label block mb-1">Helpline</span>
-                      <p className="text-sm text-[#F5F5F5]">+91 33 2654 9315 / 17</p>
-                      <p className="text-[11px] text-[#A0A0A0]">Mon – Sat: 9:00 AM – 6:00 PM IST</p>
+                      <p className="text-sm text-[#514239]">+91 33 2654 9315 / 17</p>
+                      <p className="text-[11px] text-[#827367]">Mon – Sat: 9:00 AM – 6:00 PM IST</p>
                     </div>
                   </div>
                 </div>
@@ -164,16 +164,16 @@ export const Contact: React.FC = () => {
                 <h3 className="mono-label mono-label--hot mb-5">// how to reach the venue</h3>
                 <div className="space-y-4 text-xs">
                   <div className="flex gap-3">
-                    <Train className="w-4 h-4 text-[#E5FF00] shrink-0 mt-0.5" />
-                    <p className="text-[#A0A0A0]"><strong className="text-[#F5F5F5] block mb-0.5">By train:</strong> Liluah station is 5 minutes away; Howrah Junction is 6 km (~20 min by cab/auto).</p>
+                    <Train className="w-4 h-4 text-[#B76549] shrink-0 mt-0.5" />
+                    <p className="text-[#827367]"><strong className="text-[#514239] block mb-0.5">By train:</strong> Liluah station is 5 minutes away; Howrah Junction is 6 km (~20 min by cab/auto).</p>
                   </div>
                   <div className="flex gap-3">
-                    <Plane className="w-4 h-4 text-[#00E5FF] shrink-0 mt-0.5" />
-                    <p className="text-[#A0A0A0]"><strong className="text-[#F5F5F5] block mb-0.5">By air:</strong> Netaji Subhash Chandra Bose International Airport (CCU) is ~18 km via Belghoria Expressway.</p>
+                    <Plane className="w-4 h-4 text-[#E8D5B7] shrink-0 mt-0.5" />
+                    <p className="text-[#827367]"><strong className="text-[#514239] block mb-0.5">By air:</strong> Netaji Subhash Chandra Bose International Airport (CCU) is ~18 km via Belghoria Expressway.</p>
                   </div>
                   <div className="flex gap-3">
-                    <Navigation className="w-4 h-4 text-[#E5FF00] shrink-0 mt-0.5" />
-                    <p className="text-[#A0A0A0]"><strong className="text-[#F5F5F5] block mb-0.5">Landmark:</strong> Directly on Grand Trunk Road, opposite Liluah Railway colony.</p>
+                    <Navigation className="w-4 h-4 text-[#B76549] shrink-0 mt-0.5" />
+                    <p className="text-[#827367]"><strong className="text-[#514239] block mb-0.5">Landmark:</strong> Directly on Grand Trunk Road, opposite Liluah Railway colony.</p>
                   </div>
                 </div>
               </div>
