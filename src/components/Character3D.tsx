@@ -204,7 +204,7 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
 
     const loader = new GLTFLoader();
     loader
-      .loadAsync('/models/character.glb')
+      .loadAsync('/models/character1.glb')
       .then((gltf) => {
         if (disposed) {
           gltf.scene.traverse((object) => {
@@ -288,7 +288,7 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
         setReady(true);
       })
       .catch((error: unknown) => {
-        if (!disposed) console.error('Unable to load /models/character.glb:', error);
+        if (!disposed) console.error('Unable to load /models/character1.glb:', error);
       });
 
     syncLayout();
