@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { ASSETS } from '../assets';
 import { HeroBackground } from '../components/HeroBackground';
-import { HeroPedestal } from '../components/HeroPedestal';
 import { Character3D } from '../components/Character3D';
 
 const TARGET_DATE_MS = new Date('2027-03-13T10:00:00+05:30').getTime();
@@ -62,7 +61,6 @@ const STATS = [
 export const Home: React.FC = () => {
   const heroRef = useRef<HTMLElement>(null);
   const charAnchorRef = useRef<HTMLDivElement>(null);
-  const shadowRef = useRef<SVGGElement>(null);
 
   // Two-layer wrappers per card: outer = GSAP cursor parallax, inner = idle float + hover lift
   const countdownParallaxRef = useRef<HTMLDivElement>(null);
@@ -209,18 +207,8 @@ export const Home: React.FC = () => {
       {/* LAYER 0: Independent warm parchment background & subtle architectural lines */}
       <HeroBackground />
 
-      {/* LAYER 1 (Right pedestal + ambient glow behind character feet) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[10] hidden h-[40%] lg:block">
-        <div className="mx-auto grid h-full w-full max-w-[1440px] grid-cols-12 px-6 xl:px-10">
-          <div className="col-span-6 lg:col-span-7" />
-          <div className="relative col-span-6 h-full lg:col-span-5">
-            <HeroPedestal shadowRef={shadowRef} />
-          </div>
-        </div>
-      </div>
-
-      {/* LAYER 2: Solid 3D rotating character (no particle effect, genuine depth-relief mesh + drag/cursor 3D rotation) */}
-      <Character3D anchorRef={charAnchorRef} shadowRef={shadowRef} />
+      {/* LAYER 1: Interactive GLB character */}
+      <Character3D anchorRef={charAnchorRef} />
 
       {/* LAYER 3: Top Navigation Bar (exact match to reference) */}
       <header className="relative z-[30] w-full border-b border-[#dfd1c1]/85 bg-[#f7f0e6]/90 backdrop-blur-md">
@@ -515,12 +503,7 @@ export const Home: React.FC = () => {
 
           {/* RIGHT COLUMN: Screen-space anchor slot resting sneakers cleanly atop frosted pedestal */}
           <div className="relative flex min-h-[380px] flex-col items-center justify-end lg:col-span-5 lg:min-h-[560px]">
-            {/* Mobile pedestal visible only below lg */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[10] h-[34%] lg:hidden">
-              <HeroPedestal />
-            </div>
-
-            {/* Anchor box defining exact position, scale, and grab region for the solid 3D rotating character */}
+            {/* Anchor box defining the character position, scale, and grab region */}
             <div
               ref={charAnchorRef}
               className="relative mb-[48px] h-[340px] w-[260px] cursor-grab active:cursor-grabbing sm:h-[420px] sm:w-[320px] lg:mb-[52px] lg:h-[min(68vh,575px)] lg:w-[min(32vw,390px)]"
