@@ -298,11 +298,11 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
       if (disposed) return;
       rafId = requestAnimationFrame(tick);
       const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
 
       if (!state.dragging) {
         state.velocity *= Math.pow(0.9, delta * 60);
         state.yaw += state.velocity * delta;
+        if (!reducedMotion) state.yaw += 0.22 * delta;
       }
       state.smoothPointerX = THREE.MathUtils.lerp(
         state.smoothPointerX,
@@ -310,16 +310,14 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
         0.06
       );
 
-      const idleYaw = reducedMotion ? 0 : Math.sin(elapsed * 0.35) * 0.08;
-      const totalYaw = state.yaw + idleYaw;
-      pivot.rotation.y = totalYaw;
+      pivot.rotation.y = state.yaw;
       pivot.rotation.x = state.dragging ? 0 : -state.smoothPointerX * 0.035;
 
       if (mixer) mixer.update(delta);
       if (shadowRef?.current) {
         shadowRef.current.setAttribute(
           'transform',
-          `translate(${(Math.sin(totalYaw) * 7).toFixed(2)}, 0)`
+          `translate(${(Math.sin(state.yaw) * 7).toFixed(2)}, 0)`
         );
       }
 
