@@ -649,10 +649,12 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
 }
 
 /* ---------- Scrollbar ---------- */
-::-webkit-scrollbar { width: 9px; height: 9px; }
-::-webkit-scrollbar-track { background: var(--obsidian); }
-::-webkit-scrollbar-thumb { background: var(--graphite); border: 1px solid var(--line); border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: var(--amber); }
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar { display: none; }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

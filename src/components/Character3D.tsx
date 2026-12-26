@@ -4,13 +4,19 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 interface Character3DProps {
-  /** Ref to the DOM slot defining the character's exact screen-space placement */
+  /** Ref to the DOM slot defining the character's placement and interaction area */
   anchorRef: React.RefObject<HTMLDivElement>;
-  /** Optional ref to pedestal contact shadow group synced with the character turn */
+  /** Scroll-driven camera and interaction progress, updated without React renders */
+  scrollProgressRef: React.MutableRefObject<number>;
+  /** Optional SVG contact shadow synchronized with the character turn */
   shadowRef?: React.RefObject<SVGGElement>;
 }
 
-export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }) => {
+export const Character3D: React.FC<Character3DProps> = ({
+  anchorRef,
+  scrollProgressRef,
+  shadowRef,
+}) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -52,6 +58,9 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
     camera.position.set(0, 1.0, 6);
     camera.lookAt(0, 1.0, 0);
+    const cameraTargetPosition = new THREE.Vector3();
+    const cameraTargetLookAt = new THREE.Vector3(0, 1.0, 0);
+    const currentCameraLookAt = new THREE.Vector3(0, 1.0, 0);
 
     // Warm, balanced studio lighting matching the parchment theme
     scene.add(new THREE.AmbientLight(0xffffff, 1.4));
@@ -119,15 +128,17 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
     let modelHeight = 1;
     let modelWidth = 0.5;
     let modelDepth = 0.5;
+    let modelScreenX = 0;
+    let fullBodyCameraY = 1;
 
     const syncLayout = () => {
       const anchorRect = anchor.getBoundingClientRect();
       const hostRect = host.getBoundingClientRect();
-      const width = Math.max(1, anchorRect.width);
-      const height = Math.max(1, anchorRect.height);
+      const width = Math.max(1, hostRect.width);
+      const height = Math.max(1, hostRect.height);
 
-      renderer.domElement.style.left = `${anchorRect.left - hostRect.left}px`;
-      renderer.domElement.style.top = `${anchorRect.top - hostRect.top}px`;
+      renderer.domElement.style.left = '0px';
+      renderer.domElement.style.top = '0px';
       renderer.setSize(width, height);
 
       const aspect = width / height;
@@ -137,13 +148,18 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
       camera.bottom = -1;
       camera.updateProjectionMatrix();
 
+      const anchorCenterX = anchorRect.left + anchorRect.width / 2 - hostRect.left;
+      const anchorCenterY = anchorRect.top + anchorRect.height / 2 - hostRect.top;
+      modelScreenX = ((anchorCenterX / width) * 2 - 1) * aspect;
+
       if (modelRoot) {
-        const horizontalDiameter = Math.hypot(modelWidth, modelDepth);
-        const scale = Math.min(1.9 / modelHeight, (1.85 * aspect) / horizontalDiameter);
+        const scale = (1.9 * (anchorRect.height / height)) / modelHeight;
         pivot.scale.setScalar(scale);
-        pivot.position.y = (modelHeight * scale) / 2;
-        camera.position.set(0, 1.0, 6);
-        camera.lookAt(0, 1.0, 0);
+        pivot.position.set(modelScreenX, (modelHeight * scale) / 2, 0);
+        fullBodyCameraY = pivot.position.y - 1 + (2 * anchorCenterY) / height;
+        contactShadow.position.x = modelScreenX;
+        camera.position.set(0, fullBodyCameraY, 6);
+        camera.lookAt(0, fullBodyCameraY, 0);
         contactShadow.scale.set(
           Math.max(modelWidth * scale * 1.7, 0.34),
           Math.max(modelDepth * scale * 2.4, modelWidth * scale * 0.5, 0.2),
@@ -168,7 +184,11 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
       if (!state.dragging) return;
       const deltaX = event.clientX - state.lastX;
       state.lastX = event.clientX;
-      const deltaYaw = deltaX * 0.009;
+      const progress = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
+      const orbitDamping =
+        1 -
+        THREE.MathUtils.clamp((progress - 0.1) / 0.9, 0, 1) * 0.7;
+      const deltaYaw = deltaX * 0.009 * orbitDamping;
       state.yaw += deltaYaw;
       state.velocity = THREE.MathUtils.lerp(state.velocity, deltaYaw * 60, 0.4);
     };
@@ -299,14 +319,49 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
       rafId = requestAnimationFrame(tick);
       const delta = Math.min(clock.getDelta(), 0.05);
 
+      const progress = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
+      const zoomProgress = THREE.MathUtils.clamp(progress / 0.65, 0, 1);
+      const cameraBlend = 1 - Math.exp(-delta * 7);
+      const fittedHeight = modelHeight * pivot.scale.y;
+      const closeupTargetY = pivot.position.y + fittedHeight * 0.26;
+      const cameraCenterX = modelScreenX * zoomProgress * 0.7;
+      cameraTargetPosition.set(
+        cameraCenterX,
+        THREE.MathUtils.lerp(fullBodyCameraY, closeupTargetY, zoomProgress),
+        THREE.MathUtils.lerp(6, 4.5, zoomProgress)
+      );
+      cameraTargetLookAt.set(
+        cameraCenterX,
+        THREE.MathUtils.lerp(fullBodyCameraY, closeupTargetY, zoomProgress),
+        0
+      );
+      camera.position.lerp(cameraTargetPosition, cameraBlend);
+      currentCameraLookAt.lerp(cameraTargetLookAt, cameraBlend);
+      camera.lookAt(currentCameraLookAt);
+      camera.zoom = THREE.MathUtils.lerp(
+        camera.zoom,
+        THREE.MathUtils.lerp(1, 2.8, zoomProgress),
+        cameraBlend
+      );
+      camera.updateProjectionMatrix();
+
+      const orbitDamping =
+        1 -
+        THREE.MathUtils.clamp((progress - 0.1) / 0.9, 0, 1) * 0.7;
       if (!state.dragging) {
         state.velocity *= Math.pow(0.9, delta * 60);
         state.yaw += state.velocity * delta;
-        if (!reducedMotion) state.yaw += 0.22 * delta;
+        if (!reducedMotion) state.yaw += 0.08 * orbitDamping * delta;
+        if (zoomProgress > 0) {
+          const returnYaw =
+            THREE.MathUtils.euclideanModulo(state.yaw + Math.PI, Math.PI * 2) -
+            Math.PI;
+          state.yaw -= returnYaw * (1 - Math.exp(-delta * 4 * zoomProgress));
+        }
       }
       state.smoothPointerX = THREE.MathUtils.lerp(
         state.smoothPointerX,
-        state.inside && !reducedMotion ? state.pointerX : 0,
+        state.inside && !reducedMotion ? state.pointerX * orbitDamping : 0,
         0.06
       );
 
@@ -346,7 +401,7 @@ export const Character3D: React.FC<Character3DProps> = ({ anchorRef, shadowRef }
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [anchorRef, shadowRef]);
+  }, [anchorRef, scrollProgressRef, shadowRef]);
 
   return (
     <div

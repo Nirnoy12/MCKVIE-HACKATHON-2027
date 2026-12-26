@@ -10,30 +10,30 @@ export const HeroBackground: React.FC = () => {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Base warm parchment gradient */}
+      {/* Darker sandstone focus behind the light-colored character */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(65% 75% at 74% 52%, #f8f1e4 0%, #f1e6d5 46%, #e9d9c4 100%)',
+            'radial-gradient(64% 82% at 76% 48%, #C9AE96 0%, #D9C5AD 46%, #EDE2D1 100%)',
         }}
       />
 
-      {/* Left-side brighter airy daylight wash */}
+      {/* Ivory wash keeps the text area bright and readable */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(58% 72% at 22% 48%, rgba(251, 248, 241, 0.92) 0%, rgba(246, 241, 231, 0.55) 55%, rgba(246, 241, 231, 0) 100%)',
+            'radial-gradient(58% 72% at 22% 48%, rgba(247, 242, 233, 0.88) 0%, rgba(237, 226, 209, 0.42) 55%, rgba(237, 226, 209, 0) 100%)',
         }}
       />
 
-      {/* Warm sandstone edge vignette on far right */}
+      {/* Soft clay edge vignette on far right */}
       <div
         className="absolute inset-y-0 right-0 w-[38%]"
         style={{
           background:
-            'linear-gradient(90deg, rgba(232, 213, 191, 0) 0%, rgba(229, 208, 184, 0.42) 65%, rgba(224, 200, 173, 0.62) 100%)',
+            'linear-gradient(90deg, rgba(201, 174, 150, 0) 0%, rgba(201, 174, 150, 0.24) 65%, rgba(169, 109, 88, 0.12) 100%)',
         }}
       />
 
