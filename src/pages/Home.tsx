@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import {
-  Calendar,
   Users,
   Trophy,
   Globe,
@@ -200,12 +199,6 @@ export const Home: React.FC = () => {
         <div className="grid flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-4">
           {/* LEFT COLUMN: Typography, Countdown Parallax Card, CTAs, Stats Parallax Card */}
           <div className="flex flex-col items-start justify-center lg:col-span-7">
-            {/* Terracotta Date Pill */}
-            <div className="hero-reveal inline-flex items-center gap-2 rounded-full bg-[#b76648] px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#fff6f0] shadow-[0_8px_18px_-10px_rgba(183,102,72,0.7)]">
-              <Calendar className="h-[13.5px] w-[13.5px] stroke-[2]" />
-              <span>March 13, 2027 • 10:00 AM</span>
-            </div>
-
             {/* Main Hero Headline */}
             <h1 className="hero-reveal mt-5 text-[clamp(2.1rem,4.35vw,3.65rem)] font-bold leading-[1.06] tracking-[-0.025em] text-[#594638]">
               MCKVIE HACKATHON{' '}
