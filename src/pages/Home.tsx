@@ -4,17 +4,12 @@ import gsap from 'gsap';
 import {
   Calendar,
   Megaphone,
-  Shield,
-  Download,
   Users,
   Trophy,
   Globe,
   Code2,
   Clock,
-  Menu,
-  X,
 } from 'lucide-react';
-import { ASSETS } from '../assets';
 import { HeroBackground } from '../components/HeroBackground';
 import { Character3D } from '../components/Character3D';
 
@@ -41,15 +36,6 @@ function computeTimeLeft(): TimeLeft {
   };
 }
 
-const NAV_ITEMS = [
-  { label: 'Home', to: '/', active: true },
-  { label: 'Problems', to: '/events', active: false },
-  { label: 'Schedule', to: '/schedule', active: false },
-  { label: 'Team', to: '/teams', active: false },
-  { label: 'Gallery', to: '/gallery', active: false },
-  { label: 'Contact', to: '/contact', active: false },
-];
-
 const STATS = [
   { icon: Users, value: '300+', label: 'Participants' },
   { icon: Trophy, value: '₹24k+', label: 'Prize Pool' },
@@ -69,7 +55,6 @@ export const Home: React.FC = () => {
   const statsFloatRef = useRef<HTMLDivElement>(null);
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => computeTimeLeft());
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Live countdown ticker
   useEffect(() => {
@@ -210,136 +195,8 @@ export const Home: React.FC = () => {
       {/* LAYER 1: Interactive GLB character */}
       <Character3D anchorRef={charAnchorRef} />
 
-      {/* LAYER 3: Top Navigation Bar (exact match to reference) */}
-      <header className="relative z-[30] w-full border-b border-[#dfd1c1]/85 bg-[#f7f0e6]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[64px] w-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 xl:px-12">
-          {/* Left: dual brand logos + stacked title */}
-          <Link
-            to="/"
-            className="flex shrink-0 items-center gap-2.5 group"
-            aria-label="MCKVIE Hackathon 2K27 Home"
-          >
-            {/* First rounded white sticker logo tile */}
-            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-[#e3d7c8] bg-white shadow-[0_2px_8px_-4px_rgba(89,70,56,0.2)] transition-transform duration-300 group-hover:scale-105">
-              <svg viewBox="0 0 36 36" className="h-[26px] w-[26px]" fill="none" aria-hidden="true">
-                <rect x="6" y="13" width="14" height="15" rx="2.5" fill="#f7e34a" />
-                <rect x="17" y="11" width="13" height="17" rx="2.5" fill="#b4b9b5" stroke="#594638" strokeWidth="1" />
-                <circle cx="15" cy="9.5" r="3.4" fill="#d96754" />
-                <text x="10.5" y="23" fontSize="6.5" fontWeight="700" fill="#3a2f26" fontFamily="sans-serif">MC</text>
-              </svg>
-            </div>
-            {/* Second rounded dark logo tile using official MCKVIE Hackathon logo */}
-            <div className="h-[34px] w-[34px] overflow-hidden rounded-lg border border-[#3d2e24]/30 bg-[#0d0d10] shadow-[0_2px_8px_-4px_rgba(89,70,56,0.3)] transition-transform duration-300 group-hover:scale-105">
-              <img
-                src={ASSETS.mckvieHackathonLogo}
-                alt="MCKVIE Hackathon 2K27 official emblem"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="ml-1 flex flex-col items-center leading-[1.05]">
-              <span className="text-[14px] font-bold tracking-[0.02em] text-[#594638] sm:text-[15.5px]">
-                MCKVIE HACKATHON
-              </span>
-              <span className="text-[13.5px] font-bold tracking-[0.03em] text-[#b76648] sm:text-[14.5px]">
-                2K27
-              </span>
-            </div>
-          </Link>
-
-          {/* Center-Right: nav links */}
-          <nav
-            className="hidden items-center gap-7 lg:flex xl:gap-8"
-            aria-label="Primary navigation"
-          >
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.label}
-                to={item.to}
-                className={`relative py-1 text-[14.5px] font-medium transition-colors duration-200 ${
-                  item.active
-                    ? 'text-[#b76648]'
-                    : 'text-[#6c594b] hover:text-[#b76648]'
-                }`}
-              >
-                {item.label}
-                {item.active && (
-                  <span className="absolute inset-x-0 -bottom-[2px] h-[2px] rounded-full bg-[#b76648]" />
-                )}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Right: Admin & Rules pill buttons */}
-          <div className="hidden shrink-0 items-center gap-3 lg:flex">
-            <Link
-              to="/contact"
-              className="inline-flex h-[38px] items-center gap-2 rounded-xl border border-[#d6c2b0] bg-[#f8f2e9]/90 px-4 text-[13.5px] font-medium text-[#685446] shadow-[0_2px_10px_-6px_rgba(89,70,56,0.2)] transition-all duration-200 hover:-translate-y-[1px] hover:border-[#b76648]/60 hover:text-[#b76648]"
-            >
-              <Shield className="h-[15px] w-[15px] stroke-[1.75]" />
-              Admin
-            </Link>
-            <Link
-              to="/schedule"
-              className="inline-flex h-[38px] items-center gap-2 rounded-xl border border-[#d6c2b0] bg-[#f8f2e9]/90 px-4 text-[13.5px] font-medium text-[#685446] shadow-[0_2px_10px_-6px_rgba(89,70,56,0.2)] transition-all duration-200 hover:-translate-y-[1px] hover:border-[#b76648]/60 hover:text-[#b76648]"
-            >
-              <Download className="h-[15px] w-[15px] stroke-[1.75]" />
-              Rules
-            </Link>
-          </div>
-
-          {/* Mobile menu button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d6c2b0] bg-[#f8f2e9] text-[#594638] lg:hidden"
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-
-        {/* Mobile navigation drawer */}
-        {mobileMenuOpen && (
-          <div className="border-t border-[#dfd1c1] bg-[#f7f0e6]/98 px-5 py-4 lg:hidden">
-            <div className="flex flex-col gap-2">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                    item.active
-                      ? 'bg-[#b76648]/10 text-[#b76648]'
-                      : 'text-[#6c594b] hover:bg-[#ede2d2]'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="mt-2 flex gap-2">
-                <Link
-                  to="/contact"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d6c2b0] bg-[#f8f2e9] py-2 text-xs font-medium text-[#685446]"
-                >
-                  <Shield className="h-3.5 w-3.5" /> Admin
-                </Link>
-                <Link
-                  to="/schedule"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d6c2b0] bg-[#f8f2e9] py-2 text-xs font-medium text-[#685446]"
-                >
-                  <Download className="h-3.5 w-3.5" /> Rules
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* LAYER 4: Main Fullscreen Hero Content */}
-      <div className="relative z-[20] mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-5 sm:px-8 xl:px-12">
+      {/* Main Fullscreen Hero Content */}
+      <div className="relative z-[20] mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-28 sm:px-8 xl:px-12">
         {/* Centered Announcement Banner */}
         <div className="hero-reveal mx-auto mb-5 w-full max-w-[820px] rounded-2xl border border-[#ddbaa9] bg-[#f1e5db]/85 px-6 py-3 text-center shadow-[0_10px_28px_-18px_rgba(110,72,48,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md">
           <p className="flex flex-wrap items-center justify-center gap-1.5 text-[14px] font-semibold tracking-[-0.005em] text-[#b76648] sm:text-[15.5px]">

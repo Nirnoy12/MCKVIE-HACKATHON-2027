@@ -33,7 +33,7 @@ const AppShell: React.FC = () => {
       {!isHome && <AtmosphereLayers />}
       {!isHome && <SwarmOverlay />}
       {!isHome && <SectionSidebar />}
-      {!isHome && <Navbar />}
+      <Navbar />
       <main className="flex-grow relative z-10">
         <Routes location={displayLocation}>
           <Route path="/" element={<Home />} />
