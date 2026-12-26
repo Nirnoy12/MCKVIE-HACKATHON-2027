@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Nirnoy Chatterjee",
+    "role": "Lead Student Organizer & Head of Tech",
+    "affiliation": "MCKVIE Hackathon Board 2027",
+    "tag": "Core Team",
+    "about": "",
+    "image": "/team/nirnoy-chatterjee.webp",
+    "linkedin": "https://linkedin.com/in/nirnoychatterjee",
+    "github": "https://github.com/Nirnoy12"
+  },
+  {
+    "name": "Arpan Ganguly",
+    "role": "Technical Operations Lead",
+    "affiliation": "Cloud & DevSecOps Lead, MCKVIE",
+    "tag": "Tech Lead",
+    "about": "",
+    "image": "/team/arpan-ganguly.webp",
+    "linkedin": "",
+    "github": ""
+  },
+  {
+    "name": "Sneha Roy Chowdhury",
+    "role": "Head of Design & Branding",
+    "affiliation": "UI/UX & Creative Director",
+    "tag": "Core Team",
+    "about": "",
+    "image": "/team/sneha-roy-chowdhury.webp",
+    "linkedin": "",
+    "github": ""
+  },
+  {
+    "name": "Debashis Banerjee",
+    "role": "Sponsorship & Industry Relations",
+    "affiliation": "Corporate Outreach Chair",
+    "tag": "Core Team",
+    "about": "",
+    "image": "/team/debashis-banerjee.webp",
+    "linkedin": "",
+    "github": ""
+  }
+]
