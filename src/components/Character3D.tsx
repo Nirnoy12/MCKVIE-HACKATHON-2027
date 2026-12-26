@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 interface Character3DProps {
@@ -222,9 +223,13 @@ export const Character3D: React.FC<Character3DProps> = ({
     resizeObserver.observe(anchor);
     resizeObserver.observe(host);
 
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
     const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+    const modelUrl = `${import.meta.env.BASE_URL}models/character1.glb`;
     loader
-      .loadAsync('/models/character1.glb')
+      .loadAsync(modelUrl)
       .then((gltf) => {
         if (disposed) {
           gltf.scene.traverse((object) => {
@@ -308,7 +313,7 @@ export const Character3D: React.FC<Character3DProps> = ({
         setReady(true);
       })
       .catch((error: unknown) => {
-        if (!disposed) console.error('Unable to load /models/character1.glb:', error);
+        if (!disposed) console.error(`Unable to load ${modelUrl}:`, error);
       });
 
     syncLayout();
@@ -395,6 +400,7 @@ export const Character3D: React.FC<Character3DProps> = ({
 
       envRT.dispose();
       pmremGenerator.dispose();
+      dracoLoader.dispose();
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
       textures.forEach((texture) => texture.dispose());
