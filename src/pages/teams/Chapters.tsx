@@ -83,15 +83,15 @@ const Ghost: React.FC<{
     const fit = () => {
       el.style.fontSize = '100px';
       // Fit the width, but never so tall that a short window has no room for it.
-      const byWidth = (100 * el.parentElement!.clientWidth * 0.82) / el.offsetWidth;
-      el.style.fontSize = `${Math.min(byWidth, window.innerHeight * 0.2)}px`;
+      const byWidth = (100 * el.parentElement!.clientWidth * 0.65) / el.offsetWidth;
+      el.style.fontSize = `${Math.min(byWidth, window.innerHeight * 0.16)}px`;
     };
     fit();
     document.fonts.ready.then(fit);
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [title]);
-  const x = useTransform(() => direction * (0.5 - life.get()) * window.innerWidth * 0.14 + pointer.get());
+  const x = 0;
 
   return (
     <motion.div className="chapter__ghost" style={{ x }} aria-hidden="true">

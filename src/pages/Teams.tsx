@@ -17,6 +17,18 @@ import { CREW } from './teams/crew';
 const HeroScene = lazy(() => import('./teams/HeroScene'));
 const TeamIntro = lazy(() => import('./teams/TeamIntro'));
 
+const desktopQuery = '(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+const canAnimate = () => window.matchMedia(desktopQuery).matches && !connection?.saveData && webglAvailable();
+
+// A failed model or scene chunk should leave the directory usable.
+class SceneBoundary extends React.Component<React.PropsWithChildren<{ onFail: () => void }>, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 const CHAPTER_IDS = ['organisers'];
 
 /** The card's own box, ignoring the tilt or hover scale it may be wearing when measured. */
@@ -29,19 +41,29 @@ const boxOf = (el: HTMLElement) => {
 
 export const Teams: React.FC = () => {
   const reduce = useReducedMotion();
-  const cinema = useCinema();
+  const [failed, setFailed] = useState(false);
+  const [capable, setWebgl] = useState(canAnimate);
+  const webgl = capable && !failed;
+  const cinema = useCinema() && webgl;
+  const [intro, setIntro] = useState(webgl);
+  useEffect(() => {
+    const desktop = window.matchMedia(desktopQuery);
+    const update = () => {
+      const enabled = canAnimate();
+      setWebgl(enabled);
+      if (!enabled) setIntro(false);
+    };
+    desktop.addEventListener('change', update);
+    connection?.addEventListener('change', update);
+    return () => {
+      desktop.removeEventListener('change', update);
+      connection?.removeEventListener('change', update);
+    };
+  }, []);
   const home = useRef<HTMLDivElement>(null);
   const endSlot = useRef<HTMLDivElement>(null);
   const [finaleMarker] = useState(() => React.createRef<HTMLDivElement>());
   const mood = useRef<Mood>({ dock: 0, poke: 0 });
-  const [webgl] = useState(webglAvailable);
-  // Plays every time the page is opened or refreshed. Phones and small tablets just fade the mascot in.
-  const [intro, setIntro] = useState(
-    () =>
-      window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches &&
-      !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData &&
-      webglAvailable(),
-  );
   // Start at the top, so a refresh part-way down still opens on the mascot.
   useLayoutEffect(() => {
     if (window.location.hash) return;
@@ -55,15 +77,6 @@ export const Teams: React.FC = () => {
   const [heroReady, setHeroReady] = useState(false);
   const [introRunning, setIntroRunning] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  // The site has its own first-visit intro. Start ours once that has left the page.
-  const [siteIntroGone, setSiteIntroGone] = useState(false);
-  useEffect(() => {
-    const check = () => !document.querySelector('.intro-screen') && setSiteIntroGone(true);
-    const observer = new MutationObserver(check);
-    observer.observe(document.body, { childList: true, subtree: true });
-    check();
-    return () => observer.disconnect();
-  }, []);
   const [open, setOpen] = useState<{ id: string } | null>(null);
   // Stays set until the large view has landed, so the deck holds still and the small card stays hidden.
   const [liftedId, setLiftedId] = useState<string | null>(null);
@@ -90,7 +103,7 @@ export const Teams: React.FC = () => {
   }, []);
 
   // The page stays usable underneath: any press, key or scroll finishes the intro at once.
-  const introActive = intro && siteIntroGone;
+  const introActive = intro;
   useEffect(() => {
     if (!introActive) return;
     const events = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'resize'] as const;
@@ -113,11 +126,18 @@ export const Teams: React.FC = () => {
       cardEl.current?.focus({ preventScroll: true });
     });
 
+  const disableScene = () => {
+    setFailed(true);
+    endIntro();
+  };
+
   const mascot = (
     <div ref={stage} className={intro ? 'hero-stage hero-stage--waiting' : 'hero-stage'}>
-      <Suspense fallback={null}>
-        <HeroScene still={!!reduce} resting={intro} onReady={onHeroReady} mood={mood} />
-      </Suspense>
+      <SceneBoundary onFail={disableScene}>
+        <Suspense fallback={null}>
+          <HeroScene still={!!reduce} resting={intro} onReady={onHeroReady} mood={mood} />
+        </Suspense>
+      </SceneBoundary>
     </div>
   );
 
@@ -126,9 +146,11 @@ export const Teams: React.FC = () => {
       {introActive &&
         createPortal(
           <div className="team-intro">
-            <Suspense fallback={null}>
-              <TeamIntro stage={stage} ready={heroReady} onStart={startIntro} onDone={endIntro} />
-            </Suspense>
+            <SceneBoundary onFail={disableScene}>
+              <Suspense fallback={null}>
+                <TeamIntro stage={stage} ready={heroReady} onStart={startIntro} onDone={endIntro} />
+              </Suspense>
+            </SceneBoundary>
             <button type="button" className="team-intro__skip" onClick={endIntro}>Skip intro</button>
           </div>,
           document.body,
@@ -148,23 +170,19 @@ export const Teams: React.FC = () => {
           <div className="team-hero__copy">
             <HeroLayer depth={1} still={!cinema}>
               <div role="heading" aria-level={1} className="team-title">
-                {siteIntroGone && (
-                  <>
-                    <BlurText text="The crew behind" delay={90} />
-                    <BlurText text="2K27" animateBy="letters" delay={90} className="text-[#9a4f36]" />
-                  </>
-                )}
+                <BlurText text="The crew behind" delay={90} />
+                <BlurText text="2K27" animateBy="letters" delay={90} className="text-[#9a4f36]" />
               </div>
             </HeroLayer>
             <HeroLayer depth={0.5} still={!cinema}>
               <p className="team-lead max-w-md mt-5">The student organisers running the build floor.</p>
             </HeroLayer>
           </div>
-          {webgl && (
-            <div ref={home} className="team-hero__mascot">
-              {!cinema && mascot}
-            </div>
-          )}
+          <div ref={home} className="team-hero__mascot">
+            {webgl ? !cinema && mascot : (
+              <img className="team-poster" src="/team/codewave.webp" alt="Hooded coder mascot with headphones" />
+            )}
+          </div>
         </header>
       </div>
 
@@ -182,7 +200,7 @@ export const Teams: React.FC = () => {
             id: CHAPTER_IDS[0],
             title: 'Core team',
             note: 'The students building the event.',
-            content: <CrewDeck members={CREW} openId={liftedId} onOpen={openCard} />,
+            content: <CrewDeck animated={webgl} members={CREW} openId={liftedId} onOpen={openCard} />,
           },
         ]}
       />

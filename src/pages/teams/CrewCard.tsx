@@ -44,7 +44,6 @@ export const CrewCard: React.FC<Props> = ({ member, lifted, onOpen, fluid }) => 
     <div
       role="button"
       tabIndex={0}
-      data-swarm-target
       className="crew-card"
       style={{ height: fluid ? undefined : CARD_HEIGHT, visibility: lifted ? 'hidden' : undefined }}
       aria-haspopup="dialog"

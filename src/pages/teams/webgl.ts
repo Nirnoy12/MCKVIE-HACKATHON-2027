@@ -1,7 +1,13 @@
+let supported: boolean | undefined;
+
 export const webglAvailable = () => {
+  if (supported !== undefined) return supported;
   try {
-    return !!document.createElement('canvas').getContext('webgl2');
+    const gl = document.createElement('canvas').getContext('webgl2');
+    supported = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    supported = false;
   }
+  return supported;
 };

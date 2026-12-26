@@ -208,7 +208,7 @@ const HeroScene: React.FC<HeroProps> = ({ still, resting, onReady, mood }) => {
         onClick={() => (poke.current = true)}
       >
         <Canvas
-          dpr={[1, 1.75]}
+          dpr={[1, 1.5]}
           camera={HERO_CAMERA}
           // Layout size, not the on-screen box: the intro scales this canvas while it settles.
           resize={{ offsetSize: true }}

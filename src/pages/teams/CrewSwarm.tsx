@@ -37,6 +37,11 @@ const vertex = `#version 300 es
     vec2 p = mix(loose, word, g) + side(word - loose) * sin(g * 3.14159) * 0.22;
 
     int card = int(aDot.w);
+    // Later portraits gather locally instead of rebuilding the opening word.
+    if (card >= 4) {
+      vec4 rect = uRect[card];
+      p = rect.xy + rect.zw * 0.5 + vec2(sin(s1 * 62.83), cos(s2 * 62.83)) * rect.zw * (0.55 + s2 * 0.35);
+    }
     // The diagonal: top left of each portrait arrives first.
     float a = ease(clamp((k - (aDot.x + aDot.y) * 0.17 - s2 * 0.16) / 0.5, 0.0, 1.0));
     vec2 target = uRect[card].xy + aDot.xy * uRect[card].zw;
@@ -66,7 +71,7 @@ const vertex = `#version 300 es
     vec3 swarm = mix(vec3(0.718, 0.396, 0.286), vec3(0.663, 0.427, 0.345), s2);
     vColor = mix(swarm, vec3(0.635, 0.329, 0.239), landed);
     // Only some show in the word, so it stays grainy however many people there are; they fade up as they gather.
-    float waiting = fract(s2 * 91.7) < uShow ? uWordAlpha * clamp((uGather - s1 * 0.4) / 0.6, 0.0, 1.0) : 0.0;
+    float waiting = card < 4 && fract(s2 * 91.7) < uShow ? uWordAlpha * clamp((uGather - s1 * 0.4) / 0.6, 0.0, 1.0) : 0.0;
     // Once the real card is in, its own dots take over.
     vAlpha = mix(waiting, 1.0, left) * (1.0 - smoothstep(0.92, 1.0, k));
   }

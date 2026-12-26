@@ -38,5 +38,181 @@
     "image": "/team/debashis-banerjee.webp",
     "linkedin": "",
     "github": ""
+  },
+  {
+    "demo": true,
+    "name": "Isha Sen",
+    "role": "Frontend volunteer",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Builds accessible registration screens and tests them on campus phones.",
+    "image": "/team/demo/student-1.webp",
+    "linkedin": "https://example.com/linkedin/student-1",
+    "github": "https://example.com/github/student-1"
+  },
+  {
+    "demo": true,
+    "name": "Kabir Das",
+    "role": "Backend volunteer",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Connects check-in forms to the attendance dashboard.",
+    "image": "/team/demo/student-2.webp",
+    "linkedin": "https://example.com/linkedin/student-2",
+    "github": "https://example.com/github/student-2"
+  },
+  {
+    "demo": true,
+    "name": "Riya Bose",
+    "role": "Workshop coordinator",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Pairs first-time hackers with hands-on workshops and speakers.",
+    "image": "/team/demo/student-3.webp",
+    "linkedin": "https://example.com/linkedin/student-3",
+    "github": "https://example.com/github/student-3"
+  },
+  {
+    "demo": true,
+    "name": "Dev Shah",
+    "role": "Network volunteer",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Checks Wi-Fi coverage and helps teams get connected.",
+    "image": "/team/demo/student-4.webp",
+    "linkedin": "https://example.com/linkedin/student-4",
+    "github": "https://example.com/github/student-4"
+  },
+  {
+    "demo": true,
+    "name": "Mira Roy",
+    "role": "UX researcher",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Runs quick usability sessions with students before launch.",
+    "image": "/team/demo/student-5.webp",
+    "linkedin": "https://example.com/linkedin/student-5",
+    "github": "https://example.com/github/student-5"
+  },
+  {
+    "demo": true,
+    "name": "Ayan Paul",
+    "role": "Stage manager",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Rehearses the demo schedule and keeps presentations on time.",
+    "image": "/team/demo/student-6.webp",
+    "linkedin": "https://example.com/linkedin/student-6",
+    "github": "https://example.com/github/student-6"
+  },
+  {
+    "demo": true,
+    "name": "Sana Khan",
+    "role": "Community liaison",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Welcomes visiting college clubs and answers participant questions.",
+    "image": "/team/demo/student-7.webp",
+    "linkedin": "https://example.com/linkedin/student-7",
+    "github": "https://example.com/github/student-7"
+  },
+  {
+    "demo": true,
+    "name": "Neil Rao",
+    "role": "Photography volunteer",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Documents team milestones and prepares the event gallery.",
+    "image": "/team/demo/student-8.webp",
+    "linkedin": "https://example.com/linkedin/student-8",
+    "github": "https://example.com/github/student-8"
+  },
+  {
+    "demo": true,
+    "name": "Tara Dey",
+    "role": "Accessibility volunteer",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Checks venue routes and reviews presentation materials for readability.",
+    "image": "/team/demo/student-9.webp",
+    "linkedin": "https://example.com/linkedin/student-9",
+    "github": "https://example.com/github/student-9"
+  },
+  {
+    "demo": true,
+    "name": "Arjun Singh",
+    "role": "Hardware lab assistant",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Manages sensor kits and helps teams debug prototypes.",
+    "image": "/team/demo/student-10.webp",
+    "linkedin": "https://example.com/linkedin/student-10",
+    "github": "https://example.com/github/student-10"
+  },
+  {
+    "demo": true,
+    "name": "Kavya Nair",
+    "role": "Social media editor",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Interviews participants and writes updates from the build floor.",
+    "image": "/team/demo/student-11.webp",
+    "linkedin": "https://example.com/linkedin/student-11",
+    "github": "https://example.com/github/student-11"
+  },
+  {
+    "demo": true,
+    "name": "Rohan Saha",
+    "role": "Mentor coordinator",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Matches teams with mentors and tracks open questions.",
+    "image": "/team/demo/student-12.webp",
+    "linkedin": "https://example.com/linkedin/student-12",
+    "github": "https://example.com/github/student-12"
+  },
+  {
+    "demo": true,
+    "name": "Diya Pal",
+    "role": "Illustrator",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Draws stickers and wayfinding signs for the venue.",
+    "image": "/team/demo/student-13.webp",
+    "linkedin": "https://example.com/linkedin/student-13",
+    "github": "https://example.com/github/student-13"
+  },
+  {
+    "demo": true,
+    "name": "Aditya Jain",
+    "role": "Logistics volunteer",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Organises equipment handoffs and sets up workstations.",
+    "image": "/team/demo/student-14.webp",
+    "linkedin": "https://example.com/linkedin/student-14",
+    "github": "https://example.com/github/student-14"
+  },
+  {
+    "demo": true,
+    "name": "Anika Ghosh",
+    "role": "Registration volunteer",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Helps teams collect badges and find their assigned desks.",
+    "image": "/team/demo/student-15.webp",
+    "linkedin": "https://example.com/linkedin/student-15",
+    "github": "https://example.com/github/student-15"
+  },
+  {
+    "demo": true,
+    "name": "Samir Ali",
+    "role": "AV technician",
+    "affiliation": "Student volunteer",
+    "tag": "Demo profile",
+    "about": "Tests microphones, projectors and livestream audio before each session.",
+    "image": "/team/demo/student-16.webp",
+    "linkedin": "https://example.com/linkedin/student-16",
+    "github": "https://example.com/github/student-16"
   }
 ]

@@ -352,9 +352,45 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .swarm__grid .crew-card { transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease; }
   .swarm__grid .crew-portrait { transition: scale 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-  .swarm__grid:has(.crew-card:hover) .crew-card:not(:hover) { scale: 0.93; filter: saturate(0.55) opacity(0.75); }
-  .swarm__grid .crew-card:hover { scale: 1.12; z-index: 2; }
+
+  .swarm__grid .crew-card:hover { scale: 1.04; z-index: 2; }
   .swarm__grid .crew-card:hover .crew-portrait { scale: 1.12; }
 }
 
 .swarm__grid .crew-card { --pc-tile-height: auto; --pc-tile-ratio: 3 / 4.1; }
+
+.team-poster { display: block; width: 100%; height: 100%; object-fit: contain; }
+.team-hero > * { min-width: 0; }
+.demo-crew { margin-block: clamp(5rem, 8vw, 9rem) 6rem; }
+.demo-crew .chapter__title { font-size: clamp(1.6rem, 5vw, 4.5rem); }
+.demo-crew .crew-mosaic { row-gap: clamp(1.75rem, 4vw, 4rem); }
+.demo-crew .crew-card > .crew-pending { display: block; color: #743a28; z-index: 2; }
+@media (max-width: 374px) {
+  .team-title { font-size: 9vw; }
+  .crew-mosaic li { width: min(85%, 16rem); translate: none !important; }
+  .crew-mosaic { row-gap: 2rem; }
+}
+@media (min-width: 1600px) {
+  .team-page .container-x { max-width: min(90vw, 96rem); }
+  .team-title { font-size: clamp(4rem, 4.5vw, 5rem); }
+  .team-hero__mascot { height: min(48vw, 78svh, 52rem); }
+  .team-page .swarm__grid, .team-page .crew-mosaic { max-width: 78rem; }
+}
+
+.portrait-reveal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  mask-image: radial-gradient(circle 90px at var(--reveal-x, 50%) var(--reveal-y, 50%), #000 30%, transparent 100%);
+  transition: opacity 180ms ease;
+}
+@media (hover: hover) {
+  .crew-portrait:hover .portrait-reveal { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-reveal { transition: none; }
+}
