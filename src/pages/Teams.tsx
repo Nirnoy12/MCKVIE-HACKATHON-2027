@@ -1,207 +1,193 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Linkedin, Github, Twitter, ShieldCheck, Mail, X } from 'lucide-react';
-import { TEAM_MEMBERS } from '../data/mockData';
-import { TeamMember } from '../types';
-import { Reveal } from '../components/Reveal';
-import { SectionHeading } from '../components/SectionHeading';
-import { FlipTile } from '../components/FlipTile';
-import OrbitImages from '../components/OrbitImages';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
+import { AnimatePresence, useReducedMotion } from 'motion/react';
+import BlurText from '../components/reactbits/BlurText';
+import { Chapters } from './teams/Chapters';
+import { CrewDeck } from './teams/CrewDeck';
+import { MemberModal } from './teams/MemberModal';
+import { HeroLayer } from './teams/ScrollReveal';
+import { Finale } from './teams/Finale';
+import { MascotJourney, Mood } from './teams/MascotJourney';
+import { useCinema } from './teams/useCinema';
+import { webglAvailable } from './teams/webgl';
+import './Teams.css';
+import { CREW } from './teams/crew';
 
-const categories = ['all', 'Core Team', 'Faculty Advisor', 'Judge', 'Mentor', 'Tech Lead'];
-const EMAIL = 'nirnoychatterjee2004@gmail.com';
+// Three.js only downloads on this page.
+const HeroScene = lazy(() => import('./teams/HeroScene'));
+const TeamIntro = lazy(() => import('./teams/TeamIntro'));
 
-const initials = (name: string) =>
-  name.replace(/^(Prof\.|Dr\.)\s*/i, '').split(/\s+/).slice(0, 2).map((n) => n[0]).join('').toUpperCase();
+const CHAPTER_IDS = ['organisers'];
 
-/** Code-drawn colour avatar for each crew member — no external images. */
-const memberAvatar = (member: TeamMember) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B76549"/><stop offset="1" stop-color="#A96D58"/></linearGradient></defs>
-    <rect width="300" height="300" rx="40" fill="#F7F2E9"/>
-    <rect x="12" y="12" width="276" height="276" rx="32" fill="none" stroke="url(#g)" stroke-width="4"/>
-    <text x="150" y="178" text-anchor="middle" font-family="monospace" font-size="96" font-weight="700" fill="#B76549">${initials(member.name)}</text>
-  </svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+/** The card's own box, ignoring the tilt or hover scale it may be wearing when measured. */
+const boxOf = (el: HTMLElement) => {
+  const r = el.getBoundingClientRect();
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  return new DOMRect(r.x + (r.width - w) / 2, r.y + (r.height - h) / 2, w, h);
 };
 
 export const Teams: React.FC = () => {
-  const [filter, setFilter] = useState<string>('all');
-  const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
-  const orbitImages = useMemo(() => TEAM_MEMBERS.map(memberAvatar), []);
-  const filteredMembers = TEAM_MEMBERS.filter((m) => filter === 'all' || m.category === filter);
-
+  const reduce = useReducedMotion();
+  const cinema = useCinema();
+  const home = useRef<HTMLDivElement>(null);
+  const endSlot = useRef<HTMLDivElement>(null);
+  const [finaleMarker] = useState(() => React.createRef<HTMLDivElement>());
+  const mood = useRef<Mood>({ dock: 0, poke: 0 });
+  const [webgl] = useState(webglAvailable);
+  // Plays every time the page is opened or refreshed. Phones and small tablets just fade the mascot in.
+  const [intro, setIntro] = useState(
+    () =>
+      window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches &&
+      !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData &&
+      webglAvailable(),
+  );
+  // Start at the top, so a refresh part-way down still opens on the mascot.
+  useLayoutEffect(() => {
+    if (window.location.hash) return;
+    const before = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return () => {
+      window.history.scrollRestoration = before;
+    };
+  }, []);
+  const [heroReady, setHeroReady] = useState(false);
+  const [introRunning, setIntroRunning] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  // The site has its own first-visit intro. Start ours once that has left the page.
+  const [siteIntroGone, setSiteIntroGone] = useState(false);
   useEffect(() => {
-    if (!selectedMember) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedMember(null); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedMember]);
+    const check = () => !document.querySelector('.intro-screen') && setSiteIntroGone(true);
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true });
+    check();
+    return () => observer.disconnect();
+  }, []);
+  const [open, setOpen] = useState<{ id: string } | null>(null);
+  // Stays set until the large view has landed, so the deck holds still and the small card stays hidden.
+  const [liftedId, setLiftedId] = useState<string | null>(null);
+  const [cardRect, setCardRect] = useState<DOMRect>();
+  const cardEl = useRef<HTMLElement>();
+  const openMember = CREW.find((m) => m.id === open?.id);
+  const openCard = useCallback((id: string, el: HTMLElement) => {
+    cardEl.current = el;
+    setCardRect(boxOf(el));
+    setLiftedId(id);
+    setOpen({ id });
+  }, []);
+  const closeCard = useCallback(() => {
+    // Measured again: the card has settled from its hover position since it was clicked.
+    if (cardEl.current) setCardRect(boxOf(cardEl.current));
+    setOpen(null);
+  }, []);
+
+  const onHeroReady = useCallback(() => setHeroReady(true), []);
+  const startIntro = useCallback(() => setIntroRunning(true), []);
+  const endIntro = useCallback(() => {
+    stage.current?.removeAttribute('style');
+    setIntro(false);
+  }, []);
+
+  // The page stays usable underneath: any press, key or scroll finishes the intro at once.
+  const introActive = intro && siteIntroGone;
+  useEffect(() => {
+    if (!introActive) return;
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'resize'] as const;
+    events.forEach((name) => window.addEventListener(name, endIntro, { passive: true }));
+    return () => events.forEach((name) => window.removeEventListener(name, endIntro));
+  }, [introActive, endIntro]);
+
+  // Fallback: on a slow load or a stalled device the mascot simply fades in.
+  useEffect(() => {
+    if (!introActive) return;
+    const limit = setTimeout(endIntro, introRunning ? 6000 : 4500);
+    return () => clearTimeout(limit);
+  }, [introActive, introRunning, endIntro]);
+
+  // Show the small card and give it focus in one go, so the deck never starts restacking in between.
+  // A microtask, because React ignores flushSync while it is still committing. It still runs before paint.
+  const landCard = () =>
+    queueMicrotask(() => {
+      flushSync(() => setLiftedId(null));
+      cardEl.current?.focus({ preventScroll: true });
+    });
+
+  const mascot = (
+    <div ref={stage} className={intro ? 'hero-stage hero-stage--waiting' : 'hero-stage'}>
+      <Suspense fallback={null}>
+        <HeroScene still={!!reduce} resting={intro} onReady={onHeroReady} mood={mood} />
+      </Suspense>
+    </div>
+  );
 
   return (
-    <div className="relative min-h-screen overflow-hidden pt-28 pb-24">
-      <div className="container-x relative-z">
-        <SectionHeading
-          index="08"
-          label="Personnel roster"
-          title={<>The crew behind <span>2K27</span></>}
-          description="Student leads, faculty advisors, mentors and executive judges running the build floor."
-          center
-        />
-
-        {/* Crew orbit — grayscale until hover, tap for member bio */}
-        <Reveal variant="late" className="mt-8">
-          <div className="cyber-panel relative overflow-hidden p-2 sm:p-4">
-            <OrbitImages
-              images={orbitImages}
-              altPrefix="Crew member"
-              shape="ellipse"
-              radiusX={340}
-              radiusY={80}
-              rotation={-8}
-              duration={30}
-              itemSize={90}
-              depth={0.6}
-              showPath
-              pathColor="rgba(183,101,73,0.3)"
-              centerContent={
-                <div className="text-center max-w-[220px]">
-                  <span className="mono-label text-[#B76549]">// crew orbit</span>
-                  <h2 className="font-['Orbitron'] text-xl sm:text-2xl font-medium text-[#514239] mt-2">The Crew</h2>
-                  <p className="mono-label mt-2">Hover for colour · tap for bio</p>
-                </div>
-              }
-              radius={160}
-              itemRadius={14}
-              shadow={0.3}
-              hoverScale={1.08}
-              hoverSpeed={0.3}
-              pathDash={0}
-              direction="normal"
-              easing="linear"
-              fill
-              alignToPath={false}
-              draggable
-              clickToFront
-              paused={false}
-              intro
-              onItemClick={(index: number) => setSelectedMember(TEAM_MEMBERS[index])}
-            />
-          </div>
-        </Reveal>
-
-        <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setFilter(cat)}
-              className={`chip capitalize transition-colors ${filter === cat ? '!bg-[#B76549] !text-[#EDE2D1] !border-[#B76549]' : ''}`}
-              aria-pressed={filter === cat}
-            >
-              {cat === 'all' ? 'All personnel' : cat}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
-          {filteredMembers.map((member, i) => (
-            <Reveal key={member.id} delay={(i % 3 + 1) as 1 | 2 | 3}>
-              <FlipTile
-                height={300}
-                ariaLabel={`${member.name} — flip for social links`}
-                front={
-                  <div className="h-full flex flex-col items-center text-center">
-                    <div className="w-24 h-24 rounded-xl border border-[#B76549]/25 bg-gradient-to-br from-[#B76549]/12 to-[#E8D5B7]/5 flex items-center justify-center">
-                      <span className="font-['Orbitron'] text-2xl font-medium text-[#B76549]">{initials(member.name)}</span>
-                    </div>
-                    <h3 className="font-['Orbitron'] text-xs font-medium text-[#514239] mt-5 leading-snug">{member.name}</h3>
-                    <p className="text-[11px] font-medium text-[#B76549] mt-2">{member.role}</p>
-                    <p className="text-xs text-[#827367] mt-1">{member.affiliation}</p>
-                    <span className="mono-label mt-auto pt-4 border-t border-[#D9C5AD] w-full">
-                      {member.category.replace('Faculty Advisor', 'Advisor').replace('Tech Lead', 'Lead')} · flip
-                    </span>
-                  </div>
-                }
-                back={
-                  <div
-                    className="h-full flex flex-col items-center text-center"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <span className="mono-label text-[#B76549]">// {member.category}</span>
-                    <h3 className="text-sm font-medium text-[#514239] mt-4">{member.name}</h3>
-                    <p className="text-xs text-[#827367] mt-2">{member.role} · {member.affiliation}</p>
-                    <div className="flex items-center gap-2 mt-auto pt-4 border-t border-[#D9C5AD] w-full justify-center">
-                      {member.linkedin && (
-                        <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`${member.name} on LinkedIn`}><Linkedin className="w-4 h-4" /></a>
-                      )}
-                      {member.github && (
-                        <a href={member.github} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`${member.name} on GitHub`}><Github className="w-4 h-4" /></a>
-                      )}
-                      {member.twitter && (
-                        <a href={member.twitter} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label={`${member.name} on Twitter`}><Twitter className="w-4 h-4" /></a>
-                      )}
-                    </div>
-                  </div>
-                }
-              />
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal>
-          <div className="cyber-panel cyber-panel--flat mt-16 max-w-2xl mx-auto p-8 text-center">
-            <ShieldCheck className="w-8 h-8 text-[#B76549] mx-auto mb-3" />
-            <h3 className="font-['Orbitron'] text-sm font-bold text-[#514239] mb-2">Want to join as a mentor or judge?</h3>
-            <p className="text-xs text-[#827367] leading-relaxed mb-4">
-              Senior engineers, tech leads and founders — help guide the next wave of builders at MCKVIE.
-            </p>
-            <a href={`mailto:${EMAIL}?subject=Mentor%20or%20Judge%20Interest%20-%20MCKVIE%20Hackathon%202K27`} className="btn btn--ghost">
-              <Mail className="w-4 h-4 text-[#B76549]" /> Email the committee
-            </a>
-          </div>
-        </Reveal>
-
-        {/* Tap/click description panel */}
-        {selectedMember && (
-          <div
-            className="fixed inset-0 z-[70] bg-[#EDE2D1]/85 backdrop-blur-md flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${selectedMember.name} details`}
-            onClick={() => setSelectedMember(null)}
-          >
-            <div className="cyber-panel cyber-panel--flat w-full max-w-md p-8 text-center relative" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                onClick={() => setSelectedMember(null)}
-                className="absolute top-4 right-4 p-2 rounded-lg border border-[#D9C5AD] text-[#B76549]"
-                aria-label="Close details"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <div className="w-24 h-24 rounded-xl border border-[#B76549]/40 bg-gradient-to-br from-[#B76549]/15 to-[#A96D58]/10 flex items-center justify-center mx-auto">
-                <span className="font-['Orbitron'] text-2xl font-medium text-[#B76549]">{initials(selectedMember.name)}</span>
-              </div>
-              <span className="mono-label text-[#B76549] block mt-5">{selectedMember.category}</span>
-              <h3 className="font-['Orbitron'] text-lg font-medium text-[#514239] mt-2">{selectedMember.name}</h3>
-              <p className="text-sm text-[#B76549] mt-2">{selectedMember.role}</p>
-              <p className="text-sm text-[#827367] mt-3 leading-relaxed">{selectedMember.affiliation}</p>
-              <div className="flex items-center justify-center gap-2 mt-6 pt-5 border-t border-[#D9C5AD]">
-                {selectedMember.linkedin && (
-                  <a href={selectedMember.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn"><Linkedin className="w-4 h-4" /></a>
-                )}
-                {selectedMember.github && (
-                  <a href={selectedMember.github} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="GitHub"><Github className="w-4 h-4" /></a>
-                )}
-                {selectedMember.twitter && (
-                  <a href={selectedMember.twitter} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Twitter"><Twitter className="w-4 h-4" /></a>
-                )}
-              </div>
-            </div>
-          </div>
+    <div className="team-page">
+      {introActive &&
+        createPortal(
+          <div className="team-intro">
+            <Suspense fallback={null}>
+              <TeamIntro stage={stage} ready={heroReady} onStart={startIntro} onDone={endIntro} />
+            </Suspense>
+            <button type="button" className="team-intro__skip" onClick={endIntro}>Skip intro</button>
+          </div>,
+          document.body,
         )}
+
+      {createPortal(
+        <AnimatePresence custom={cardRect} onExitComplete={landCard}>
+          {open && openMember && cardRect && (
+            <MemberModal key={open.id} member={openMember} card={cardRect} onClose={closeCard} />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+
+      <div className="container-x">
+        <header className="team-hero">
+          <div className="team-hero__copy">
+            <HeroLayer depth={1} still={!cinema}>
+              <div role="heading" aria-level={1} className="team-title">
+                {siteIntroGone && (
+                  <>
+                    <BlurText text="The crew behind" delay={90} />
+                    <BlurText text="2K27" animateBy="letters" delay={90} className="text-[#9a4f36]" />
+                  </>
+                )}
+              </div>
+            </HeroLayer>
+            <HeroLayer depth={0.5} still={!cinema}>
+              <p className="team-lead max-w-md mt-5">The student organisers running the build floor.</p>
+            </HeroLayer>
+          </div>
+          {webgl && (
+            <div ref={home} className="team-hero__mascot">
+              {!cinema && mascot}
+            </div>
+          )}
+        </header>
       </div>
+
+      {webgl && cinema && (
+        <MascotJourney home={home} end={endSlot} chapters={CHAPTER_IDS} mood={mood}>
+          {mascot}
+        </MascotJourney>
+      )}
+
+      <Chapters
+        cinema={cinema}
+        after={finaleMarker}
+        chapters={[
+          {
+            id: CHAPTER_IDS[0],
+            title: 'Core team',
+            note: 'The students building the event.',
+            content: <CrewDeck members={CREW} openId={liftedId} onOpen={openCard} />,
+          },
+        ]}
+      />
+
+      <Finale cinema={cinema} marker={finaleMarker} slot={endSlot} />
     </div>
   );
 };
