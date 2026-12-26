@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { CinematicIntro } from './components/CinematicIntro';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -21,17 +21,19 @@ import SponsorNextSteps from './pages/SponsorNextSteps';
 const AppShell: React.FC = () => {
   const { displayLocation, active } = usePageTransition();
   const [introDone, setIntroDone] = useState(false);
+  const location = useLocation();
+  const isHome = displayLocation.pathname === '/' || location.pathname === '/';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EDE2D1] text-[#514239]">
-      {!introDone && <CinematicIntro onDone={() => setIntroDone(true)} />}
-      <ScrollProgress />
-      <CustomCursor />
+    <div className={`min-h-screen flex flex-col ${isHome ? 'bg-[#f4eee2]' : 'bg-[#EDE2D1]'} text-[#514239]`}>
+      {!isHome && !introDone && <CinematicIntro onDone={() => setIntroDone(true)} />}
+      {!isHome && <ScrollProgress />}
+      {!isHome && <CustomCursor />}
       <PagePixelOverlay active={active} />
-      <AtmosphereLayers />
-      <SwarmOverlay />
-      <SectionSidebar />
-      <Navbar />
+      {!isHome && <AtmosphereLayers />}
+      {!isHome && <SwarmOverlay />}
+      {!isHome && <SectionSidebar />}
+      {!isHome && <Navbar />}
       <main className="flex-grow relative z-10">
         <Routes location={displayLocation}>
           <Route path="/" element={<Home />} />
@@ -45,7 +47,7 @@ const AppShell: React.FC = () => {
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-      <Footer />
+      {!isHome && <Footer />}
     </div>
   );
 };
