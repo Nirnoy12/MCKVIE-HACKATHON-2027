@@ -205,12 +205,6 @@ export const Home: React.FC = () => {
               <span className="text-[#b76648]">2K27</span>
             </h1>
 
-            {/* Subtitle */}
-            <p className="hero-reveal mt-3 text-[clamp(1.18rem,2vw,1.62rem)] font-semibold tracking-[-0.012em]">
-              <span className="text-[#b76648]">Where Code Meets </span>
-              <span className="text-[#9b8298]">Spookiness</span>
-            </p>
-
             {/* Description */}
             <p className="hero-reveal mt-3.5 max-w-[540px] text-[14.5px] leading-[1.6] text-[#6d5c4e] sm:text-[15.5px]">
               Where ideas spark, prototypes shine, and Vibe Coding turns vision into reality
