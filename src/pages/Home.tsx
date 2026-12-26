@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -232,13 +232,12 @@ export const Home: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const stage = heroRef.current;
     if (!stage) return;
 
     const media = gsap.matchMedia();
-    const ctx = gsap.context(() => {
-      media.add('(min-width: 768px)', () => {
+    media.add('(min-width: 768px)', () => {
         const heroCopy = heroCopyRef.current;
         const timeline = desktopTimelineRef.current;
         const heading = timelineHeadingRef.current;
@@ -332,12 +331,10 @@ export const Home: React.FC = () => {
         return () => {
           scrollProgressRef.current = 0;
         };
-      });
-    }, stage);
+    });
 
     return () => {
       media.revert();
-      ctx.revert();
       scrollProgressRef.current = 0;
     };
   }, []);
@@ -351,7 +348,7 @@ export const Home: React.FC = () => {
   };
 
   return (
-    <>
+    <div className="w-full">
     <section
       ref={heroRef}
       className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#EDE2D1] text-[#514239] md:h-screen md:min-h-0"
@@ -660,7 +657,7 @@ export const Home: React.FC = () => {
         </div>
       </div>
     </section>
-    </>
+    </div>
   );
 };
 
