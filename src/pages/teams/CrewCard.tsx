@@ -44,7 +44,7 @@ export const CrewCard: React.FC<Props> = ({ member, lifted, onOpen, fluid }) => 
     <div
       role="button"
       tabIndex={0}
-      className="crew-card"
+      className={`crew-card${member.demo ? ' crew-card--demo' : ''}`}
       style={{ height: fluid ? undefined : CARD_HEIGHT, visibility: lifted ? 'hidden' : undefined }}
       aria-haspopup="dialog"
       aria-label={`${[member.name, member.role].filter(Boolean).join(', ')}. View profile`}

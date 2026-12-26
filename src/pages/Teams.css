@@ -232,6 +232,23 @@
 
 /* a single diagonal sheen crosses the card under the cursor */
 .crew-card { position: relative; }
+.crew-card--demo::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: 3;
+  border: 1px solid #a2543d;
+  border-radius: 2px;
+  box-shadow: 0 0 0 5px rgba(162, 84, 61, 0.08), 0 14px 30px rgba(81, 66, 57, 0.12);
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 220ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .crew-card--demo:hover::after { opacity: 1; transform: scale(1); }
+}
+.crew-card--demo:focus-visible::after { opacity: 1; transform: scale(1); }
 .crew-card::after {
   content: '';
   position: absolute;

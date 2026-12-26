@@ -7,9 +7,9 @@ import { halftone, placeholder } from './portrait';
 
 /** Cards the swarm can address, and the most particles it will ever draw. */
 const SLOTS = 64;
-const BUDGET = 36000;
+const BUDGET = 24000;
 /** Sparse portraits get this many anyway, doubling up on dots, so the word is always dense. */
-const FLOCK = 1600;
+const FLOCK = 1100;
 /** Each card in a row hangs a little lower than the one before it: the page's diagonal. */
 const STEP = 26;
 
@@ -283,6 +283,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
       const wordAlpha = smooth((list.getBoundingClientRect().top - vh * 0.34) / (vh * 0.3));
 
       let flying = false;
+      let assembling = false;
       items.forEach((item, i) => {
         const box = item.querySelector('canvas')?.getBoundingClientRect();
         const card = item.getBoundingClientRect();
@@ -292,6 +293,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
         k += (to - k) * follow;
         if (Math.abs(to - k) < 0.002) k = to;
         else flying = true;
+        if (card.bottom > 0 && card.top < vh && k > 0.01 && k < 0.98) assembling = true;
         item.style.opacity = count ? String(smooth((k - 0.7) / 0.26)) : '1';
         if (i >= SLOTS) return;
         ks[i] = k;
@@ -301,7 +303,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
       gl.clear(gl.COLOR_BUFFER_BIT);
       // Nothing left in the word once everyone has landed.
       const word = top < vh && wordAlpha > 0.001 && ks.subarray(0, Math.min(SLOTS, items.length)).some((k) => k < 1);
-      if (near && count && (word || flying)) {
+      if (near && count && (word || flying || assembling)) {
         gl.uniform2f(uniforms.view, vw, vh);
         gl.uniform4f(uniforms.word, vw / 2, Math.max(vh * 0.52, top + vh * 0.45), Math.min(900, vw * 0.62), Math.min(900, vw * 0.62) * (260 / 900));
         gl.uniform4fv(uniforms.rect, rects);
@@ -313,8 +315,8 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
         gl.uniform1f(uniforms.dpr, dpr);
         gl.drawArrays(gl.POINTS, 0, count);
       }
-      // Rests once everything has landed and the page has been still for a moment.
-      if (near && (word || flying || Math.abs(gatherTo - gather) > 0.002 || now - scrolled.current < 1500)) raf = requestAnimationFrame(frame);
+      // Keep partially assembled portraits alive while the visitor pauses between rows.
+      if (near && (word || flying || assembling || Math.abs(gatherTo - gather) > 0.002 || now - scrolled.current < 1500)) raf = requestAnimationFrame(frame);
     };
     wake.current = () => {
       if (raf || !alive) return;

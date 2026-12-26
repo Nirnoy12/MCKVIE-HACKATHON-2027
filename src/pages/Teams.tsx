@@ -18,8 +18,18 @@ const HeroScene = lazy(() => import('./teams/HeroScene'));
 const TeamIntro = lazy(() => import('./teams/TeamIntro'));
 
 const desktopQuery = '(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
-const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
-const canAnimate = () => window.matchMedia(desktopQuery).matches && !connection?.saveData && webglAvailable();
+const device = navigator as Navigator & {
+  deviceMemory?: number;
+  connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
+};
+const connection = device.connection;
+const canAnimate = () =>
+  window.matchMedia(desktopQuery).matches &&
+  !connection?.saveData &&
+  !['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '') &&
+  (device.deviceMemory === undefined || device.deviceMemory >= 4) &&
+  (device.hardwareConcurrency === undefined || device.hardwareConcurrency >= 4) &&
+  webglAvailable();
 
 // A failed model or scene chunk should leave the directory usable.
 class SceneBoundary extends React.Component<React.PropsWithChildren<{ onFail: () => void }>, { failed: boolean }> {
