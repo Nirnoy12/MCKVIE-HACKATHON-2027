@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import {
   Calendar,
-  Megaphone,
   Users,
   Trophy,
   Globe,
@@ -197,17 +196,6 @@ export const Home: React.FC = () => {
 
       {/* Main Fullscreen Hero Content */}
       <div className="relative z-[20] mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-28 sm:px-8 xl:px-12">
-        {/* Centered Announcement Banner */}
-        <div className="hero-reveal mx-auto mb-5 w-full max-w-[820px] rounded-2xl border border-[#ddbaa9] bg-[#f1e5db]/85 px-6 py-3 text-center shadow-[0_10px_28px_-18px_rgba(110,72,48,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md">
-          <p className="flex flex-wrap items-center justify-center gap-1.5 text-[14px] font-semibold tracking-[-0.005em] text-[#b76648] sm:text-[15.5px]">
-            <Megaphone className="h-[16px] w-[16px] shrink-0 stroke-[1.9]" />
-            <span>MCKVIE Hackathon Scheduled in 2027 — New Website Link Deploying Soon!</span>
-          </p>
-          <p className="mt-0.5 text-[13px] font-normal text-[#6d5a4d] sm:text-[14px]">
-            Our next edition starts on March 13, 2027 at 10:00 AM.
-          </p>
-        </div>
-
         {/* Hero Split Layout */}
         <div className="grid flex-1 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-4">
           {/* LEFT COLUMN: Typography, Countdown Parallax Card, CTAs, Stats Parallax Card */}
