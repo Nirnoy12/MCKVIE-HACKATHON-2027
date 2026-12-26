@@ -143,6 +143,57 @@ const rectField = (x: number, y: number, hx: number, hy: number, r: number, out:
   return out;
 };
 
+/** Like rectField, for a closed outline given as points around its own centre. */
+const outlineField = (x: number, y: number, points: Float32Array, out: number[]) => {
+  let best = Infinity;
+  let bx = 0;
+  let by = 0;
+  let inside = false;
+  for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
+    const ax = points[j];
+    const ay = points[j + 1];
+    const ex = points[i] - ax;
+    const ey = points[i + 1] - ay;
+    const t = clamp(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1), 0, 1);
+    const dx = x - ax - ex * t;
+    const dy = y - ay - ey * t;
+    const d = dx * dx + dy * dy;
+    if (d < best) {
+      best = d;
+      bx = dx;
+      by = dy;
+    }
+    if (ay > y !== points[i + 1] > y && x < ax + (ex * (y - ay)) / ey) inside = !inside;
+  }
+  const d = Math.sqrt(best) || 1e-3;
+  const sign = inside ? -1 : 1;
+  out[0] = d * sign;
+  out[1] = (bx / d) * sign;
+  out[2] = (by / d) * sign;
+  return out;
+};
+
+/**
+ * An element can give the swarm its true shape in data-swarm-outline: "x y x y ..." as fractions of its box.
+ * Returns the points in pixels around the shape's centre, plus where that centre is.
+ */
+const readOutline = (element: Element, box: DOMRect) => {
+  const raw = element.getAttribute('data-swarm-outline');
+  if (!raw) return null;
+  const v = raw.split(' ').map(Number);
+  let left = 1, top = 1, right = 0, bottom = 0;
+  for (let i = 0; i < v.length; i += 2) {
+    left = Math.min(left, v[i]);
+    right = Math.max(right, v[i]);
+    top = Math.min(top, v[i + 1]);
+    bottom = Math.max(bottom, v[i + 1]);
+  }
+  const cx = (left + right) / 2;
+  const cy = (top + bottom) / 2;
+  const points = Float32Array.from(v, (n, i) => (i % 2 ? (n - cy) * box.height : (n - cx) * box.width));
+  return { points, x: cx * box.width, y: cy * box.height, hx: ((right - left) / 2) * box.width, hy: ((bottom - top) / 2) * box.height };
+};
+
 export interface SwarmCursorProps {
   count?: number;
   size?: number;
@@ -158,6 +209,8 @@ export interface SwarmCursorProps {
   depth?: number;
   targets?: string;
   idle?: 'roam' | 'gather' | 'hide';
+  /** Show the swarm only as an outline around a hovered target, never loose around the pointer. */
+  onlyOnTargets?: boolean;
   clickEffect?: 'burst' | 'pulse' | 'none';
   hideCursor?: boolean;
   intro?: boolean;
@@ -185,6 +238,7 @@ const SwarmCursor = ({
   depth = 0.7,
   targets = 'a, button, [data-swarm-target]',
   idle = 'roam',
+  onlyOnTargets = false,
   clickEffect = 'burst',
   hideCursor = false,
   intro = true,
@@ -215,6 +269,7 @@ const SwarmCursor = ({
     depth: clamp(depth, 0, 1),
     targets,
     idle,
+    onlyOnTargets,
     clickEffect,
     hideCursor,
     intro,
@@ -312,12 +367,14 @@ const SwarmCursor = ({
     let curl = new Float32Array(1);
     const pointer = { x: 0, y: 0, inside: false };
     const anchor = { x: 0, y: 0, lastX: 0, lastY: 0, moveX: 0, moveY: 0 };
-    const ring = { active: false, x: 0, y: 0, hx: 0, hy: 0, corner: 0, spin: 1 };
+    const ring = { active: false, x: 0, y: 0, hx: 0, hy: 0, corner: 0, spin: 1, outline: null as Float32Array | null };
+    const shapeField = (x: number, y: number) =>
+      ring.outline ? outlineField(x, y, ring.outline, field) : rectField(x, y, ring.hx, ring.hy, ring.corner, field);
     const burst = { age: 10 };
     const ping = { age: 10, x: 0, y: 0 };
     let hovered: Element | null = null;
     let time = 0;
-    let presence = 1;
+    let presence = settingsRef.current.onlyOnTargets ? 0 : 1;
     let introClock = settingsRef.current.intro && !reduce ? 0 : 1;
     let raf = 0;
     let last = 0;
@@ -437,7 +494,7 @@ const SwarmCursor = ({
       for (let j = c0; j <= c1; j++) {
         for (let i = r0; i <= r1; i++) {
           const k = i + j * cols;
-          rectField((i + 0.5) * cell - ring.x, (j + 0.5) * cell - ring.y, ring.hx, ring.hy, ring.corner, field);
+          shapeField((i + 0.5) * cell - ring.x, (j + 0.5) * cell - ring.y);
           const off = field[0] - (5 + band * 0.5);
           const w = Math.exp(-(off * off) / (margin * margin * 0.35));
           if (w < 0.01) continue;
@@ -583,7 +640,7 @@ const SwarmCursor = ({
           }
         }
         if (ring.active) {
-          rectField(x - ring.x, y - ring.y, ring.hx, ring.hy, ring.corner, field);
+          shapeField(x - ring.x, y - ring.y);
           const e = field[0] - (5 + band * home[i] * home[i]);
           const hold = e > 0 ? 70 : 140;
           ax -= field[1] * e * hold;
@@ -650,6 +707,12 @@ const SwarmCursor = ({
       if (!element) return null;
       let match: Element | null = null;
       try { match = element.closest(s.targets); } catch { match = null; }
+      // With a true outline, only engage near the shape, not anywhere in its box.
+      if (match) {
+        const box = match.getBoundingClientRect();
+        const shape = readOutline(match, box);
+        if (shape && outlineField(rect.left + pointer.x - box.left - shape.x, rect.top + pointer.y - box.top - shape.y, shape.points, field)[0] > 40) return null;
+      }
       return match;
     };
 
@@ -665,13 +728,22 @@ const SwarmCursor = ({
         ring.hx = box.width / 2;
         ring.hy = box.height / 2;
         ring.corner = Math.min(radius, ring.hx, ring.hy);
+        const shape = readOutline(hovered, box);
+        ring.outline = shape?.points ?? null;
+        if (shape) {
+          ring.x = box.left - frame.left + shape.x;
+          ring.y = box.top - frame.top + shape.y;
+          ring.hx = shape.hx;
+          ring.hy = shape.hy;
+        }
         if (!ring.active) {
           let turning = 0;
           for (let i = 0; i < s.count; i++) turning += (px[i] - ring.x) * vy[i] - (py[i] - ring.y) * vx[i];
           ring.spin = turning < 0 ? -1 : 1;
         }
         ring.active = true;
-      } else {
+      } else if (!s.onlyOnTargets || presence < 0.02) {
+        // With onlyOnTargets the last outline is held while it fades, so it never falls apart into a blob.
         ring.active = false;
       }
       let goal = 1;
@@ -696,6 +768,7 @@ const SwarmCursor = ({
       }
       anchor.lastX = anchor.x;
       anchor.lastY = anchor.y;
+      if (s.onlyOnTargets) goal = hovered?.isConnected ? 1 : 0;
       presence += (goal - presence) * (1 - Math.exp(-dt / 0.25));
     };
 

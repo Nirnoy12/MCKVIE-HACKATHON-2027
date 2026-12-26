@@ -26,7 +26,8 @@ export const SwarmOverlay: React.FC = () => {
       color="#B76549"
       accentColor="#A96D58"
       hideCursor={false}
-      targets="a, button, [data-swarm-target], .flip-card"
+      onlyOnTargets
+      targets="a, button:not(.dock__item), [data-swarm-target], .flip-card"
     />
   );
 };
