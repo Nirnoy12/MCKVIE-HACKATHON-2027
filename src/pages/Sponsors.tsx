@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Building2, Sparkles, Check, ArrowRight, Download,
-  Users, School, Globe2, Clock, Mail, Phone,
+  Users, School, Globe2, Clock, Mail, Phone, Crown,
 } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
-import { FlipTile } from '../components/FlipTile';
 import { SectionHeading } from '../components/SectionHeading';
+import { ASSETS } from '../assets';
 
 const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
 
@@ -29,24 +29,25 @@ interface PastEntry {
   id: string;
   name: string;
   tagline: string;
+  logo?: any;
 }
 
 const PAST_SPONSORS: PastEntry[] = [
-  { id: 'time', name: 'T.I.M.E.', tagline: 'Triumphant Institute of Management Education — management & test-prep education partner.' },
-  { id: 'imperial', name: 'Imperial Overseas Educational Consultants', tagline: 'Study-abroad and higher-education consultancy connecting students to global universities.' },
-  { id: 'iete', name: 'IETE', tagline: "The Institution of Electronics and Telecommunication Engineers — India's premier professional body for electronics & telecom engineers." },
-  { id: 'perplexity', name: 'Perplexity', tagline: 'AI-powered answer engine, supporting student innovation and technical outreach.' },
-  { id: 'kompath', name: 'Kompath Printing House', tagline: 'Print & branding partner handling banners, posters and merchandise for past editions.' },
-  { id: 'ktech', name: 'K-Tech', tagline: 'Learn & Prosper — technical training and skill-development partner for student developers.' },
+  { id: 'time', name: 'T.I.M.E.', tagline: 'Management & test-prep education partner.' },
+  { id: 'imperial', name: 'Imperial Overseas Educational Consultants', tagline: 'Study-abroad consultancy connecting students to global universities.' },
+  { id: 'iete', name: 'IETE', tagline: "India's premier professional body for electronics & telecom engineers." },
+  { id: 'perplexity', name: 'Perplexity', tagline: 'AI-powered answer engine, supporting student innovation.', logo: ASSETS.logoPerplexity },
+  { id: 'kompath', name: 'Kompath Printing House', tagline: 'Print & branding partner for banners, posters and merchandise.', logo: ASSETS.logoKompath },
+  { id: 'ktech', name: 'K-Tech', tagline: 'Technical training and skill-development partner.', logo: ASSETS.logoKtech },
 ];
 
 const PAST_PARTNERS: PastEntry[] = [
-  { id: 'gdg-tms', name: 'GDG on Campus · Techno Main Salt Lake', tagline: 'Google Developer Group on Campus — student-led developer community.' },
-  { id: 'gdg-rcc', name: 'GDG · RCC Institute of Information Technology', tagline: 'Google Developer Group — collaborating on technical sessions and hackathons.' },
-  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: 'Our own campus chapter — co-hosts of MCKVIE Hackathon.' },
-  { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Google Developer Group on Campus — student developer community partner.' },
-  { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Google Developer Group on Campus — collaborative tech community.' },
-  { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Google Developer Group on Campus, Kolkata — student developer community.' },
+  { id: 'gdg-tms', name: 'GDG on Campus · Techno Main Salt Lake', tagline: 'Student-led developer community.', logo: ASSETS.logoGdgTms },
+  { id: 'gdg-rcc', name: 'GDG · RCC Institute of Information Technology', tagline: 'Collaborating on technical sessions and hackathons.', logo: ASSETS.logoGdgRcc },
+  { id: 'gdg-mckvie', name: 'GDG on Campus · MCKV Institute of Engineering', tagline: 'Our own campus chapter — co-hosts of MCKVIE Hackathon.', logo: ASSETS.logoGdgMckvie },
+  { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Student developer community partner.', logo: ASSETS.logoGdgAot },
+  { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Collaborative campus tech community.', logo: ASSETS.logoGdgIem },
+  { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Student developer community, Kolkata.', logo: ASSETS.logoGdgStcet },
 ];
 
 interface TierData {
@@ -133,10 +134,27 @@ const CUSTOM_TIERS = [
   { price: '₹10,000', benefit: 'Social media shoutout + recognition during closing ceremony' },
 ];
 
-const PAST_GROUPS = [
-  { title: 'Past sponsors', items: PAST_SPONSORS, hot: true },
-  { title: 'Community & campus partners', items: PAST_PARTNERS, hot: false },
-];
+/** Clean, consistent logo tile — no flip gimmick. Awwwards-style logo wall. */
+const LogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
+  <div className="group relative bg-[#F7F2E9] border border-[#D9C5AD] rounded-xl p-6 h-full flex flex-col items-center text-center hover-lift transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(81,66,57,0.35)]">
+    <div className="h-16 w-full flex items-center justify-center mb-5">
+      {entry.logo ? (
+        <img
+          src={entry.logo}
+          alt={`${entry.name} logo`}
+          className="max-h-16 max-w-[85%] w-auto object-contain grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+          loading="lazy"
+        />
+      ) : (
+        <div className="w-14 h-14 rounded-full border border-[#D9C5AD] flex items-center justify-center">
+          <Building2 className="w-6 h-6 text-[#B76549]" />
+        </div>
+      )}
+    </div>
+    <h3 className="text-sm font-semibold text-[#514239] leading-snug">{entry.name}</h3>
+    <p className="text-xs text-[#827367] mt-2 leading-relaxed">{entry.tagline}</p>
+  </div>
+);
 
 export const Sponsors: React.FC = () => {
   const [downloaded, setDownloaded] = useState(false);
@@ -145,7 +163,7 @@ export const Sponsors: React.FC = () => {
     const lines = [
       'MCKVIE HACKATHON 2K27 - SPONSORSHIP PROSPECTUS & PARTNERSHIP PACKAGES',
       'MCKV Institute of Engineering, Liluah, Howrah - 711204',
-      'March 12-14, 2027',
+      '13 March 2027',
       '',
       'PARTNERSHIP PACKAGES',
       ...TIERS.flatMap((t) => [t.name + ': ' + t.price, ...t.benefits.map((b) => '  - ' + b), '']),
@@ -172,87 +190,122 @@ export const Sponsors: React.FC = () => {
   return (
     <div className="relative min-h-screen overflow-x-clip pt-28 pb-24 bg-[#EDE2D1]">
       <div className="container-x relative-z">
-        <SectionHeading
-          index="10"
-          label="Industry partners"
-          title={<>Sponsors & <span>partners</span></>}
-          description="Organizations and campus communities that supported past editions, plus the 2K27 partnership packages."
-          center
-        />
 
-        {/* ---------- Hero ---------- */}
-        <Reveal>
-          <SectionHeading
-            index="10"
-            label="MCKVIE Hackathon 2K27 · Sponsorship"
-            title={<>Put your brand <span>in the spotlight.</span></>}
-            description="A 12-hour offline, open-innovation hackathon jointly hosted by GDGoC MCKVIE and the Department of CSE (AI & ML) — bringing together aspiring developers to build real-world solutions."
-          />
-        </Reveal>
+        {/* ================= HERO — text + visual, like Home.tsx About section ================= */}
+        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
+          <Reveal>
+            <SectionHeading
+              index="10"
+              label="MCKVIE Hackathon 2K27 · Sponsorship"
+              title={<>Put your brand <span>in the spotlight.</span></>}
+              description="A 12-hour offline, open-innovation hackathon jointly hosted by GDGoC MCKVIE and the Department of CSE (AI & ML), bringing together aspiring developers from 50+ colleges to build real-world solutions."
+            />
+            <div className="flex flex-wrap gap-3 mt-7">
+              <a href="#tiers" className="btn btn--hot" data-magnetic>
+                <Sparkles className="w-4 h-4" /> Explore packages
+              </a>
+              <button type="button" onClick={downloadBrochure} className="btn btn--ghost">
+                <Download className="w-4 h-4" /> {downloaded ? 'Downloaded' : 'Download prospectus'}
+              </button>
+            </div>
+          </Reveal>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-14">
+          <Reveal delay={1}>
+            <div className="holo-screen aspect-[4/3]">
+              <img src={ASSETS.mascotMinionChampion} alt="MCKVIE Hackathon mascot" loading="eager" />
+            </div>
+          </Reveal>
+        </div>
+
+        {/* ================= STATS ================= */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-16">
           {METRICS.map((m, i) => (
-            <Reveal key={m.label} delay={(i % 3 + 1) as 1 | 2 | 3}>
+            <Reveal key={m.label} delay={i}>
               <div className="cyber-panel hover-lift spotlight h-full p-5">
-                <m.icon className="w-5 h-5 text-[#B76549] mb-4" />
+                <div className="flex items-center justify-between mb-4">
+                  <m.icon className="w-[18px] h-[18px] text-[#B76549]" />
+                  <span className="mono-label tabular-nums">0{i + 1}</span>
+                </div>
                 <p className="font-['Orbitron'] text-2xl font-black text-[#514239]">{m.stat}</p>
-                <p className="text-xs font-semibold text-[#B76549] mt-1 mb-2">{m.label}</p>
+                <p className="text-xs font-semibold text-[#B76549] mt-1 mb-1">{m.label}</p>
                 {m.note && <p className="mono-label">{m.note}</p>}
               </div>
             </Reveal>
           ))}
         </div>
 
-        {/* ---------- Past sponsors and community partners ---------- */}
-        {PAST_GROUPS.map((group) => (
-          <section key={group.title} className="mt-16">
-            <div className="flex items-center gap-3 mb-6">
-              <span className={`chip ${group.hot ? 'chip--hot' : ''}`}>{group.title}</span>
-              <div className="h-px flex-1 bg-[#D9C5AD]" />
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {group.items.map((entry, i) => (
-                <Reveal key={entry.id} variant="soft" delay={(i % 3 + 1) as 1 | 2 | 3}>
-                  <FlipTile
-                    height={200}
-                    ariaLabel={`${entry.name} - flip for details`}
-                    front={
-                      <>
-                        <div className="w-11 h-11 rounded-lg border border-[#D9C5AD] flex items-center justify-center">
-                          <Building2 className="w-5 h-5 text-[#B76549]" />
-                        </div>
-                        <h3 className="font-['Orbitron'] text-sm font-medium text-[#514239] mt-5 mb-2">{entry.name}</h3>
-                        <span className="mono-label mt-auto pt-4 border-t border-[#D9C5AD]">Flip for details</span>
-                      </>
-                    }
-                    back={
-                      <div className="h-full flex flex-col">
-                        <span className="mono-label text-[#B76549] mb-3">// Past edition</span>
-                        <h3 className="text-sm font-medium text-[#514239] mb-2">{entry.name}</h3>
-                        <p className="text-xs text-[#827367] leading-relaxed">{entry.tagline}</p>
-                      </div>
-                    }
-                  />
-                </Reveal>
-              ))}
-            </div>
-          </section>
-        ))}
+        {/* ================= PAST SPONSORS — clean logo wall ================= */}
+        <section className="mt-20">
+          <div className="flex items-center gap-3 mb-8">
+            <span className="chip chip--hot">Past sponsors</span>
+            <div className="h-px flex-1 bg-[#D9C5AD]" />
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PAST_SPONSORS.map((entry, i) => (
+              <Reveal key={entry.id} variant="soft" delay={i}>
+                <LogoCard entry={entry} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
-        {/* ---------- Sponsorship tiers ---------- */}
-        <section id="tiers" className="mt-20 scroll-mt-28">
+        {/* ================= PAST PARTNERS — clean logo wall ================= */}
+        <section className="mt-16">
+          <div className="flex items-center gap-3 mb-8">
+            <span className="chip">Community & campus partners</span>
+            <div className="h-px flex-1 bg-[#D9C5AD]" />
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {PAST_PARTNERS.map((entry, i) => (
+              <Reveal key={entry.id} variant="soft" delay={i}>
+                <LogoCard entry={entry} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* ================= SPONSORSHIP TIERS ================= */}
+        <section id="tiers" className="mt-24 scroll-mt-28">
           <SectionHeading index="11" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
-            {TIERS.map((tier, i) => (
-              <Reveal key={tier.slug} delay={(i % 3 + 1) as 1 | 2 | 3}>
+
+          {/* Featured Title tier — full-width spotlight banner, visually distinct */}
+          {TIERS.filter((t) => t.highlight).map((tier) => (
+            <Reveal key={tier.slug} delay={0}>
+              <article className="mt-10 relative overflow-hidden rounded-2xl border-2 border-[#B76549] bg-gradient-to-br from-[#F7F2E9] to-[#EDE2D1] p-8 sm:p-10 grid md:grid-cols-[auto_1fr_auto] gap-6 items-center">
+                <div className="w-14 h-14 rounded-xl bg-[#B76549] flex items-center justify-center shrink-0">
+                  <Crown className="w-7 h-7 text-[#F7F2E9]" />
+                </div>
+                <div>
+                  <span className="mono-label mono-label--hot">// Most visible package</span>
+                  <h3 className="font-['Orbitron'] text-xl font-bold text-[#514239] mt-1 mb-2">{tier.name}</h3>
+                  <p className="font-['Orbitron'] text-3xl font-black text-gradient-hot mb-4">{tier.price}</p>
+                  <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
+                    {tier.benefits.map((b) => (
+                      <li key={b} className="flex gap-2 text-[12px] text-[#827367] leading-relaxed">
+                        <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {b}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Link to={`/sponsors/payment/${tier.slug}`} className="btn btn--hot shrink-0 self-start md:self-center">
+                  Select Title <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </article>
+            </Reveal>
+          ))}
+
+          {/* Remaining tiers — standard grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
+            {TIERS.filter((t) => !t.highlight).map((tier, i) => (
+              <Reveal key={tier.slug} delay={i + 1}>
                 <article className="cyber-panel hover-lift spotlight h-full p-6 flex flex-col">
-                  <span className="mono-label mono-label--hot mb-2">{tier.highlight ? '// Featured package' : '// Partnership package'}</span>
+                  <span className="mono-label mb-2">// Partnership package</span>
                   <h3 className="font-['Orbitron'] text-base font-bold text-[#514239] mb-3">{tier.name}</h3>
                   <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot mb-5">{tier.price}</p>
                   <ul className="space-y-2.5 border-t border-[#D9C5AD] pt-5 flex-1">
                     {tier.benefits.map((b) => (
-                      <li key={b} className="flex gap-2 text-[12px] text-goggle-slate leading-relaxed">
-                        <Check className="w-3.5 h-3.5 text-electric-blue shrink-0 mt-0.5" /> {b}
+                      <li key={b} className="flex gap-2 text-[12px] text-[#827367] leading-relaxed">
+                        <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {b}
                       </li>
                     ))}
                   </ul>
@@ -264,10 +317,10 @@ export const Sponsors: React.FC = () => {
             ))}
           </div>
 
-          {/* Custom tier — small table, not a full card */}
-          <Reveal delay={2}>
-            <div className="rounded-xl border border-[#D9C5AD] bg-[#F7F2E9] p-6 mt-5 hover-lift sponsor-hover-zoom">
-              <h3 className="text-lg font-bold text-[#514239] mb-4">Custom Package</h3>
+          {/* Custom tier */}
+          <Reveal delay={4}>
+            <div className="cyber-panel hover-lift spotlight p-6 mt-5">
+              <h3 className="font-['Orbitron'] text-base font-bold text-[#514239] mb-4">Custom Package</h3>
               <div className="grid sm:grid-cols-3 gap-4">
                 {CUSTOM_TIERS.map((c) => (
                   <div key={c.price} className="border border-[#D9C5AD] rounded-lg p-4">
@@ -283,32 +336,33 @@ export const Sponsors: React.FC = () => {
           </Reveal>
         </section>
 
-        {/* ---------- Contact CTA ---------- */}
+        {/* ================= CONTACT CTA ================= */}
         <Reveal>
           <div className="cyber-panel hover-lift spotlight mt-20 p-8 sm:p-12 text-center">
             <Mail className="w-7 h-7 text-[#B76549] mx-auto mb-4" />
             <h2 className="font-['Orbitron'] text-xl sm:text-3xl font-bold text-[#514239] mb-3">Partner with MCKVIE Hackathon 2K27</h2>
             <p className="lead text-sm max-w-2xl mx-auto mb-6">
-              Bespoke sponsorship tiers, workshop hosting and recruitment booths tailored to your objectives.
+              Reach 400+ student developers from 50+ colleges. Bespoke sponsorship tiers, workshop hosting and recruitment booths tailored to your objectives.
             </p>
             <div className="flex flex-wrap justify-center gap-3 mb-8">
               <a
                 href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
                 className="btn btn--hot"
+                data-magnetic
               >
                 <Mail className="w-4 h-4" /> Email the committee
               </a>
-              <Link to="/contact" className="btn btn--ghost sponsor-hover-zoom">
+              <Link to="/contact" className="btn btn--ghost">
                 Contact committee <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
               {CONTACTS.map((c) => (
-                <div key={c.name} className="border border-[#D9C5AD] rounded-lg p-3 sponsor-hover-zoom">
+                <div key={c.name} className="border border-[#D9C5AD] rounded-lg p-3 hover-lift">
                   <p className="text-sm font-semibold text-[#514239]">{c.name}</p>
                   <a
                     href={`tel:${c.phone.replace(/\s/g, '')}`}
-                    className="flex items-center gap-1.5 text-[12px] text-[#827367] mt-1 hover:text-[#B76549]"
+                    className="flex items-center gap-1.5 text-[12px] text-[#827367] mt-1 hover:text-[#B76549] transition-colors"
                   >
                     <Phone className="w-3 h-3" /> {c.phone}
                   </a>
