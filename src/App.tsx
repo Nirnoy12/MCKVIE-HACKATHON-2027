@@ -28,10 +28,10 @@ const AppShell: React.FC = () => {
     <div className={`min-h-screen flex flex-col ${isHome ? 'bg-[#f4eee2]' : 'bg-[#EDE2D1]'} text-[#514239]`}>
       {!isHome && !introDone && <CinematicIntro onDone={() => setIntroDone(true)} />}
       {!isHome && <ScrollProgress />}
-      {!isHome && <CustomCursor />}
+      <CustomCursor />
       <PagePixelOverlay active={active} />
       {!isHome && <AtmosphereLayers />}
-      {!isHome && <SwarmOverlay />}
+      <SwarmOverlay />
       {!isHome && <SectionSidebar />}
       <Navbar />
       <main className="flex-grow relative z-10">
