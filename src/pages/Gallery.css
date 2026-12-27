@@ -1,0 +1,69 @@
+/* The site's custom cursor sits behind the native modal's top layer. */
+html.has-custom-cursor .gallery-preview {
+  cursor: auto !important;
+}
+
+html.has-custom-cursor .gallery-preview button,
+html.has-custom-cursor .gallery-preview button * {
+  cursor: pointer !important;
+}
+
+.gallery-wheel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.gallery-intro {
+  position: absolute;
+  inset: 6rem 0 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--text);
+}
+
+.gallery-intro-title {
+  text-align: center;
+  font-size: clamp(1.65rem, 4.8vw, 4.6rem);
+  line-height: 1.1;
+  animation: gallery-title .6s ease-out both;
+}
+
+.gallery-intro-title > .masked-heading {
+  display: block;
+  font: italic 1.25em/1.15 Georgia, serif;
+  color: #974d37;
+}
+
+.gallery-intro-title small {
+  display: block;
+  margin-top: 1.2rem;
+  font-size: clamp(.85rem, 1.3vw, 1.25rem);
+  letter-spacing: .12em;
+}
+
+.gallery-flow {
+  position: absolute;
+  inset: 0 0 4rem;
+}
+
+.gallery-skip {
+  position: absolute;
+  bottom: 1rem;
+  padding: .6rem 1.2rem;
+  border-radius: 2rem;
+  border: 1px solid var(--copper);
+  font-size: .875rem;
+}
+
+.gallery-skip:hover {
+  background: var(--surface);
+}
+
+@keyframes gallery-title {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}

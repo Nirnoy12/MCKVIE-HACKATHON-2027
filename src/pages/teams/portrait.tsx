@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import HalftoneReveal from '../../components/reactbits/HalftoneReveal';
+
+const HalftoneReveal = React.lazy(() => import('../../components/reactbits/HalftoneReveal'));
+
 
 const PAPER = '#f3ecdf';
 const INK = '#a2543d';
 const CELL = 5;
 // The live effect uncovers its source under the cursor, so that lettering stays in the theme rather than black.
-const REVEALED = '#6e3322';
+
 
 /** Placeholder art for members without a photo: their initials set large, printed in halftone. */
 export const placeholder = (initials: string, fill = '#000000') =>
@@ -69,7 +71,38 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
   const image = photo && photo !== broken ? photo : undefined;
   const src = image ?? placeholder(initials);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [live, setLive] = useState(false);
+  const portrait = useRef<HTMLDivElement>(null);
+  const pointerFrame = useRef(0);
+  const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [burst, setBurst] = useState(false);
+
+  const triggerBurst = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (burstTimer.current) clearTimeout(burstTimer.current);
+    setBurst(true);
+    burstTimer.current = setTimeout(() => setBurst(false), 1200);
+  };
+
+  const moveReveal = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    const x = event.clientX;
+    const y = event.clientY;
+    if (pointerFrame.current) cancelAnimationFrame(pointerFrame.current);
+    pointerFrame.current = requestAnimationFrame(() => {
+      const element = portrait.current;
+      if (!element) return;
+      const bounds = element.getBoundingClientRect();
+      element.style.setProperty('--reveal-x', `${x - bounds.left}px`);
+      element.style.setProperty('--reveal-y', `${y - bounds.top}px`);
+      pointerFrame.current = 0;
+    });
+  };
+
+  useEffect(() => () => {
+    cancelAnimationFrame(pointerFrame.current);
+    if (burstTimer.current) clearTimeout(burstTimer.current);
+  }, []);
+
 
   useEffect(() => {
     const el = canvas.current;
@@ -78,33 +111,49 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
     const paint = () => source.complete && source.naturalWidth && drawDots(el, source);
     source.onload = paint;
     source.onerror = () => setBroken(src);
-    source.src = src;
-    const observer = new ResizeObserver(paint);
+    const resize = new ResizeObserver(paint);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      source.src = src;
+      resize.observe(el);
+    }, { rootMargin: '350px' });
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      source.onload = source.onerror = null;
+      observer.disconnect();
+      resize.disconnect();
+    };
   }, [src]);
 
   return (
     <div
+      ref={portrait}
       className="crew-portrait relative w-full h-full"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setLive(true)}
-      onPointerLeave={() => setLive(false)}
+      onPointerMove={moveReveal}
+      onPointerDown={triggerBurst}
     >
       <canvas ref={canvas} className="absolute inset-0 w-full h-full" aria-hidden="true" />
-      {live && (
-        <HalftoneReveal
-          src={image ?? placeholder(initials, REVEALED)}
-          fit="cover"
-          mode="mono"
-          inkColor={INK}
-          paperColor={PAPER}
-          cellSize={CELL}
-          revealRadius={90}
-          linger={0.8}
-          intro={false}
-          wander={false}
-          className="!absolute inset-0 halftone-live"
-        />
+      {image && <img className="portrait-reveal" src={image} alt="" loading="lazy" decoding="async" />}
+      {burst && (
+        <React.Suspense fallback={null}>
+          <HalftoneReveal
+            src={src}
+            fit="cover"
+            mode="mono"
+            shape="dot"
+            cellSize={CELL}
+            angle={45}
+            inkColor={INK}
+            paperColor={PAPER}
+            revealRadius={90}
+            linger={0.45}
+            intro
+            wander={false}
+            clickBurst
+            className="!absolute inset-0 halftone-live"
+          />
+        </React.Suspense>
       )}
       {!image && <span className="crew-pending">Photo pending</span>}
     </div>

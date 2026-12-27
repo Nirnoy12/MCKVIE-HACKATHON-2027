@@ -4,6 +4,7 @@ import team from '../../data/team.json';
 export interface CrewMember {
   id: string;
   name: string;
+  demo?: boolean;
   role?: string;
   affiliation?: string;
   tag?: string;
@@ -14,3 +15,6 @@ export interface CrewMember {
 }
 
 export const CREW: CrewMember[] = (team as Omit<CrewMember, 'id'>[]).map((member, i) => ({ ...member, id: `${i}-${member.name}` }));
+
+export const CORE = CREW.filter(member => !member.demo);
+export const DEMO = CREW.filter(member => member.demo);

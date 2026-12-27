@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import SwarmCursor from './SwarmCursor';
 
 /** Desktop-only viewport overlay for the WebGL particle swarm. */
 export const SwarmOverlay: React.FC = () => {
+  const { pathname } = useLocation();
   const [fine, setFine] = useState(false);
 
   useEffect(() => {
@@ -13,7 +15,7 @@ export const SwarmOverlay: React.FC = () => {
     return () => query.removeEventListener('change', sync);
   }, []);
 
-  if (!fine) return null;
+  if (!fine || pathname !== '/teams') return null;
 
   return (
     <SwarmCursor
@@ -27,7 +29,7 @@ export const SwarmOverlay: React.FC = () => {
       accentColor="#A96D58"
       hideCursor={false}
       onlyOnTargets
-      targets="a, button:not(.dock__item), [data-swarm-target], .flip-card"
+      targets=".team-mascot"
     />
   );
 };
