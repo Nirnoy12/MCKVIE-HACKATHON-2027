@@ -41,6 +41,7 @@ const AppShell: React.FC = () => {
           <Route path="/sponsors" element={<Sponsors />} />
           <Route path="/sponsors/payment/:tier" element={<SponsorNextSteps />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/register" element={<Contact />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

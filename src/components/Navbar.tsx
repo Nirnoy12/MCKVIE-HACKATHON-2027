@@ -65,6 +65,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
+      data-site-navbar
       className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
         scrolled || isOpen
           ? 'bg-[#F7F2E9]/95 backdrop-blur-xl border-b border-[#D9C5AD] py-2.5 shadow-[0_12px_40px_-20px_rgba(183,101,73,0.18)]'
@@ -105,7 +106,7 @@ export const Navbar: React.FC = () => {
 
         {/* Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <Link to="/contact" className="btn btn--hot hidden sm:inline-flex !py-2.5 !px-4" data-magnetic>
+          <Link to="/register" className="btn btn--hot hidden sm:inline-flex !py-2.5 !px-4" data-magnetic>
             Register <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
           <button
@@ -141,7 +142,7 @@ export const Navbar: React.FC = () => {
                 {link.name}
               </NavLink>
             ))}
-            <Link to="/contact" className="btn btn--hot col-span-2 mt-1" data-magnetic>
+            <Link to="/register" className="btn btn--hot col-span-2 mt-1" data-magnetic>
               Register now <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>

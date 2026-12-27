@@ -19,6 +19,7 @@ import {
 import { HeroBackground } from '../components/HeroBackground';
 import { Character3D } from '../components/Character3D';
 import { WhyJoinSection } from '../components/WhyJoinSection';
+import { HomeFinalCta } from '../components/HomeFinalCta';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -659,6 +660,7 @@ export const Home: React.FC = () => {
       </div>
     </section>
     <WhyJoinSection />
+    <HomeFinalCta />
     </div>
   );
 };
