@@ -6,6 +6,7 @@
  *
  * Folders: branding/, backgrounds/, mascots/, sponsors/ under /images
  */
+// Sponsor & community partner logos
 import mckvieHackathonLogo from '../images/branding/mckvie-hackathon-logo.JPG';
 import mascotMinionDuo from '../images/mascots/mascot-minion-duo.JPG';
 import mascotMinionGuitarist from '../images/mascots/mascot-minion-guitarist.JPG';
@@ -15,8 +16,10 @@ import mascotMinionChampion from '../images/mascots/mascot-minion-champion.JPG';
 import cyberpunkMinionHero from '../images/backgrounds/cyberpunk-minion-hero.JPG';
 import cyberpunkMinionCityscape from '../images/backgrounds/cyberpunk-minion-cityscape.JPG';
 
-// Sponsor & community partner logos
-import logoKompath from '../images/sponsors/COMPATH .png';
+import logoTime from '../images/sponsors/timelogo.jpg';
+import logoImperial from '../images/sponsors/imperial logo web-01.jpg';
+import logoIete from '../images/sponsors/iete.png';
+import logoKompath from '../images/sponsors/KOMPAT HD.png';
 import logoKtech from '../images/sponsors/ktech1.png';
 import logoPerplexity from '../images/sponsors/perplexity.png';
 import logoGdgIem from '../images/sponsors/gdgiem.png';
@@ -35,7 +38,6 @@ export const ASSETS = {
   mascotMinionChampion,
   cyberpunkMinionHero,
   cyberpunkMinionCityscape,
-  // Short aliases
   logo: mckvieHackathonLogo,
   mascotDuo: mascotMinionDuo,
   mascotGuitar: mascotMinionGuitarist,
@@ -44,7 +46,9 @@ export const ASSETS = {
   mascotTrophy: mascotMinionChampion,
   cityHero: cyberpunkMinionHero,
   cityWide: cyberpunkMinionCityscape,
-  // Sponsor & partner logos
+  logoTime,
+  logoImperial,
+  logoIete,
   logoKompath,
   logoKtech,
   logoPerplexity,
