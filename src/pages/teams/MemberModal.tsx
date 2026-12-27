@@ -136,7 +136,7 @@ export const MemberModal: React.FC<Props> = ({ member, card, onClose }) => {
             <Portrait photo={member.image} initials={initials(member.name)} />
           </div>
           <div className="member-modal__about">
-            {member.tag && <motion.p className="member-modal__tag" {...rise(0)}>{member.tag}</motion.p>}
+            {member.tag && !member.demo && <motion.p className="member-modal__tag" {...rise(0)}>{member.tag}</motion.p>}
             <motion.h3 id="member-name" {...rise(1)}>{member.name}</motion.h3>
             {member.role && <motion.p className="member-modal__role" {...rise(2)}>{member.role}</motion.p>}
             {member.affiliation && <motion.p className="member-modal__muted" {...rise(3)}>{member.affiliation}</motion.p>}
