@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { HeroBackground } from '../components/HeroBackground';
 import { Character3D } from '../components/Character3D';
+import { WhyJoinSection } from '../components/WhyJoinSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -657,6 +658,7 @@ export const Home: React.FC = () => {
         </div>
       </div>
     </section>
+    <WhyJoinSection />
     </div>
   );
 };
