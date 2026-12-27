@@ -19,11 +19,11 @@ export interface Prize {
 export interface ScheduleItem {
   id: string;
   day: number;
-  time: string;
+  time?: string;
   title: string;
   description: string;
   category: 'Ceremony' | 'Hacking' | 'Mentorship' | 'Evaluation' | 'Workshop' | 'Fun';
-  location: string;
+  location?: string;
 }
 
 export interface HackathonEvent {

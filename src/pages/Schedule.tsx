@@ -31,7 +31,7 @@ export const Schedule: React.FC = () => {
 
   const downloadScheduleText = () => {
     const content = SCHEDULE_DATA.map(
-      (item) => `[Day ${item.day}] ${item.time} | ${item.title}\nCategory: ${item.category} | Venue: ${item.location}\n${item.description}\n`
+      (item) => `[Day ${item.day}] ${item.time ? `${item.time} | ` : ''}${item.title}\nCategory: ${item.category}${item.location ? ` | Venue: ${item.location}` : ''}\n${item.description}\n`
     ).join('\n---\n\n');
     const element = document.createElement('a');
     const file = new Blob([`MCKVIE HACKATHON 2K27 - OFFICIAL 36-HOUR SCHEDULE\nVenue: MCKV Institute of Engineering, Liluah\n\n${content}`], { type: 'text/plain' });
@@ -76,7 +76,7 @@ export const Schedule: React.FC = () => {
         <div className="flex flex-col gap-5 mt-10 mb-12">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="mono-label mr-1 flex items-center gap-1.5"><Calendar className="w-3 h-3 text-[#B76549]" /> Day:</span>
-            {(['all', 1, 2, 3] as const).map((day) => (
+            {(['all', 0, 1] as const).map((day) => (
               <button
                 key={day}
                 type="button"
@@ -84,7 +84,7 @@ export const Schedule: React.FC = () => {
                 className={`chip transition-colors ${selectedDay === day ? '!bg-[#B76549] !text-[#EDE2D1] !border-[#B76549]' : 'hover:!border-[#B76549]/50'}`}
                 aria-pressed={selectedDay === day}
               >
-                {day === 'all' ? 'All days' : `Day ${day} · Mar ${11 + Number(day)}`}
+                {day === 'all' ? 'All days' : day === 1 ? 'Day 1 · Mar 13' : 'Day 0 · Pre-Hackathon'}
               </button>
             ))}
           </div>
@@ -116,15 +116,17 @@ export const Schedule: React.FC = () => {
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="mono-label mono-label--hot">DAY {item.day}</span>
-                      <span className="chip !text-[9px]"><Clock className="w-3 h-3" /> {item.time}</span>
+                      {item.time && <span className="chip !text-[9px]"><Clock className="w-3 h-3" /> {item.time}</span>}
                     </div>
                     <span className={categoryClass(item.category)}>{item.category}</span>
                   </div>
                   <h3 className="font-['Orbitron'] text-sm sm:text-base font-bold text-[#514239] mb-2">{item.title}</h3>
                   <p className="text-xs sm:text-sm text-[#827367] leading-relaxed mb-4">{item.description}</p>
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#D9C5AD] mono-label">
-                    <MapPin className="w-3 h-3 text-[#B76549]" /> {item.location}
-                  </div>
+                  {item.location && (
+                    <div className="flex items-center gap-2 pt-3 border-t border-[#D9C5AD] mono-label">
+                      <MapPin className="w-3 h-3 text-[#B76549]" /> {item.location}
+                    </div>
+                  )}
                 </article>
               </Reveal>
             ))}
