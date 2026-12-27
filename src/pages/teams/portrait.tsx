@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+const HalftoneReveal = React.lazy(() => import('../../components/reactbits/HalftoneReveal'));
+
 
 const PAPER = '#f3ecdf';
 const INK = '#a2543d';
@@ -71,6 +73,15 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
   const canvas = useRef<HTMLCanvasElement>(null);
   const portrait = useRef<HTMLDivElement>(null);
   const pointerFrame = useRef(0);
+  const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [burst, setBurst] = useState(false);
+
+  const triggerBurst = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (burstTimer.current) clearTimeout(burstTimer.current);
+    setBurst(true);
+    burstTimer.current = setTimeout(() => setBurst(false), 1200);
+  };
 
   const moveReveal = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse') return;
@@ -87,7 +98,10 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
     });
   };
 
-  useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
+  useEffect(() => () => {
+    cancelAnimationFrame(pointerFrame.current);
+    if (burstTimer.current) clearTimeout(burstTimer.current);
+  }, []);
 
 
   useEffect(() => {
@@ -117,9 +131,30 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
       ref={portrait}
       className="crew-portrait relative w-full h-full"
       onPointerMove={moveReveal}
+      onPointerDown={triggerBurst}
     >
       <canvas ref={canvas} className="absolute inset-0 w-full h-full" aria-hidden="true" />
       {image && <img className="portrait-reveal" src={image} alt="" loading="lazy" decoding="async" />}
+      {burst && (
+        <React.Suspense fallback={null}>
+          <HalftoneReveal
+            src={src}
+            fit="cover"
+            mode="mono"
+            shape="dot"
+            cellSize={CELL}
+            angle={45}
+            inkColor={INK}
+            paperColor={PAPER}
+            revealRadius={90}
+            linger={0.45}
+            intro
+            wander={false}
+            clickBurst
+            className="!absolute inset-0 halftone-live"
+          />
+        </React.Suspense>
+      )}
       {!image && <span className="crew-pending">Photo pending</span>}
     </div>
   );

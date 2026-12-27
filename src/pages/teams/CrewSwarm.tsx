@@ -37,14 +37,14 @@ const vertex = `#version 300 es
     vec2 p = mix(loose, word, g) + side(word - loose) * sin(g * 3.14159) * 0.22;
 
     int card = int(aDot.w);
-    // Later portraits gather locally instead of rebuilding the opening word.
+    vec2 target = uRect[card].xy + aDot.xy * uRect[card].zw;
+    // A moving diagonal of loose ink settles onto the print, even when scroll pauses.
     if (card >= 4) {
       vec4 rect = uRect[card];
-      p = rect.xy + rect.zw * 0.5 + vec2(sin(s1 * 62.83), cos(s2 * 62.83)) * rect.zw * (0.55 + s2 * 0.35);
+      float phase = s1 * 6.283 + t * (0.65 + s2 * 0.45);
+      p = target + rect.zw * vec2(0.38 * sin(phase) + 0.22, 0.20 + 0.42 * s2 + 0.08 * cos(phase));
     }
-    // The diagonal: top left of each portrait arrives first.
-    float a = ease(clamp((k - (aDot.x + aDot.y) * 0.17 - s2 * 0.16) / 0.5, 0.0, 1.0));
-    vec2 target = uRect[card].xy + aDot.xy * uRect[card].zw;
+    float a = ease(clamp((k - dot(aDot.xy, vec2(0.14, 0.42)) - s2 * 0.08) / 0.32, 0.0, 1.0));
     return mix(p, target, a) + side(target - p) * sin(a * 3.14159) * (s1 - 0.5) * 0.55;
   }
 
@@ -55,7 +55,8 @@ const vertex = `#version 300 es
     vec2 pos = along(uGather, k, uTime);
     vec2 velocity = pos - along(uGather - 0.012, k - 0.012, uTime - 0.03);
     float speed = length(velocity);
-    float landed = smoothstep(0.0, 1.0, clamp((k - (aDot.x + aDot.y) * 0.17 - s2 * 0.16) / 0.5, 0.0, 1.0));
+    float diagonal = dot(aDot.xy, vec2(0.14, 0.42));
+    float landed = smoothstep(0.0, 0.32, k - diagonal - s2 * 0.08);
     float left = smoothstep(0.0, 0.12, k);
 
     float diameter = mix(2.2 + s1 * 2.2, aDot.z * 2.0, smoothstep(0.55, 1.0, landed));
@@ -73,7 +74,7 @@ const vertex = `#version 300 es
     // Only some show in the word, so it stays grainy however many people there are; they fade up as they gather.
     float waiting = card < 4 && fract(s2 * 91.7) < uShow ? uWordAlpha * clamp((uGather - s1 * 0.4) / 0.6, 0.0, 1.0) : 0.0;
     // Once the real card is in, its own dots take over.
-    vAlpha = mix(waiting, 1.0, left) * (1.0 - smoothstep(0.92, 1.0, k));
+    vAlpha = mix(waiting, 1.0, left) * (1.0 - smoothstep(0.32, 0.44, k - diagonal));
   }
 `;
 
@@ -169,7 +170,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
   const { scrollY } = useScroll();
   // Scroll speed, smoothed, as a backward or forward lean in degrees.
   const speed = useSpring(useVelocity(scrollY), { stiffness: 260, damping: 32, mass: 0.6 });
-  const lean = useTransform(speed, [-1800, 0, 1800], [-10, 0, 10]);
+  const lean = useTransform(speed, [-1800, 0, 1800], [-4, 0, 4]);
   const scrolled = useRef(0);
   const wake = useRef(() => {});
   useMotionValueEvent(scrollY, 'change', () => {
@@ -212,8 +213,11 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
     });
 
     const items = Array.from(list.querySelectorAll<HTMLLIElement>('.swarm__card'));
+    const prints = items.map(item => item.querySelector('canvas'));
+    const offsets = new Uint32Array(SLOTS + 1);
     const rects = new Float32Array(SLOTS * 4);
     const ks = new Float32Array(SLOTS);
+    const painted = new Float32Array(SLOTS).fill(-1);
     let count = 0;
     let gather = 0;
     let raf = 0;
@@ -247,6 +251,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
       const dotData: number[] = [];
       const seedData: number[] = [];
       portraits.forEach((portrait, i) => {
+        offsets[i + 1] = offsets[i];
         if (!portrait) return;
         const flock = Math.min(share, Math.max(FLOCK, portrait.dots.length));
         for (let j = 0; j < flock && portrait.dots.length; j++) {
@@ -256,6 +261,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
           dotData.push(x / portrait.w, y / portrait.h, r, i);
           seedData.push(wx, wy, Math.random(), Math.random());
         }
+        offsets[i + 1] = dotData.length / 4;
       });
       count = dotData.length / 4;
       el.dataset.particles = String(count);
@@ -272,7 +278,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
       if (!alive) return;
       const dt = Math.min(Math.max(now - last, 0) / 1000, 1 / 30);
       last = now;
-      const follow = 1 - Math.exp(-dt / 0.14);
+      const follow = 1 - Math.exp(-dt / 0.09);
       const vw = el.clientWidth;
       const vh = el.clientHeight;
 
@@ -284,26 +290,44 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
 
       let flying = false;
       let assembling = false;
+      const word = top < vh && wordAlpha > 0.001;
+      let first = count;
+      let end = 0;
       items.forEach((item, i) => {
-        const box = item.querySelector('canvas')?.getBoundingClientRect();
+        if (i >= SLOTS || !count || offsets[i] === offsets[i + 1]) return;
         const card = item.getBoundingClientRect();
-        // Complete once the card's foot is well inside the window, even if the section stops scrolling there.
-        const to = Math.min(1, Math.max(0, (vh * 0.98 - card.top) / (card.height + vh * 0.04)));
-        let k = i < SLOTS ? ks[i] : to;
+        // The last row can pin early. Finish before its bottom clears the viewport.
+        const start = vh - Math.min(0.06 * vh, 0.1 * card.height);
+        const travel = Math.min(card.height * 0.78, vh * 0.48);
+        const to = Math.min(1, Math.max(0, (start - card.top) / travel));
+        let k = ks[i];
         k += (to - k) * follow;
         if (Math.abs(to - k) < 0.002) k = to;
         else flying = true;
-        if (card.bottom > 0 && card.top < vh && k > 0.01 && k < 0.98) assembling = true;
-        item.style.opacity = count ? String(smooth((k - 0.7) / 0.26)) : '1';
-        if (i >= SLOTS) return;
         ks[i] = k;
+        if (k >= 1 || (k <= 0 && !(word && i < 4)) || card.bottom < 0) return;
+        assembling = true;
+        first = Math.min(first, offsets[i]);
+        end = Math.max(end, offsets[i + 1]);
+        const box = prints[i]?.getBoundingClientRect();
         if (box) rects.set([box.left, box.top, box.width, box.height], i * 4);
       });
 
+      // Batch writes after measuring. Match the shader's diagonal and release the
+      // clip as soon as the card lands so shadows, hover and focus can extend out.
+      items.forEach((item, i) => {
+        if (i >= SLOTS || offsets[i] === offsets[i + 1]) return;
+        const k = ks[i];
+        if (painted[i] === k) return;
+        painted[i] = k;
+        const edge = (k - 0.38) * 100 / 0.42;
+        const clip = k >= 0.94 ? '' : k <= 0.38 ? 'inset(100% 0 0)' :
+          `polygon(0 0, 100% 0, 100% ${Math.max(0, edge - 100 / 3)}%, 0 ${edge}%)`;
+        if (item.style.clipPath !== clip) item.style.clipPath = clip;
+      });
+
       gl.clear(gl.COLOR_BUFFER_BIT);
-      // Nothing left in the word once everyone has landed.
-      const word = top < vh && wordAlpha > 0.001 && ks.subarray(0, Math.min(SLOTS, items.length)).some((k) => k < 1);
-      if (near && count && (word || flying || assembling)) {
+      if (near && end > first) {
         gl.uniform2f(uniforms.view, vw, vh);
         gl.uniform4f(uniforms.word, vw / 2, Math.max(vh * 0.52, top + vh * 0.45), Math.min(900, vw * 0.62), Math.min(900, vw * 0.62) * (260 / 900));
         gl.uniform4fv(uniforms.rect, rects);
@@ -313,7 +337,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
         gl.uniform1f(uniforms.wordAlpha, wordAlpha);
         gl.uniform1f(uniforms.show, Math.min(1, 6500 / count));
         gl.uniform1f(uniforms.dpr, dpr);
-        gl.drawArrays(gl.POINTS, 0, count);
+        gl.drawArrays(gl.POINTS, first, end - first);
       }
       // Keep partially assembled portraits alive while the visitor pauses between rows.
       if (near && (word || flying || assembling || Math.abs(gatherTo - gather) > 0.002 || now - scrolled.current < 1500)) raf = requestAnimationFrame(frame);
@@ -344,7 +368,7 @@ const CrewSwarm: React.FC<{ members: CrewMember[]; card: (member: CrewMember) =>
       window.removeEventListener('resize', resized);
       view.disconnect();
       wake.current = () => {};
-      items.forEach((item) => (item.style.opacity = ''));
+      items.forEach((item) => (item.style.clipPath = ''));
       buffers.forEach((buffer) => gl.deleteBuffer(buffer));
       gl.deleteProgram(program);
     };

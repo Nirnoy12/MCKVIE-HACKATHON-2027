@@ -362,7 +362,7 @@
 }
 .swarm__card { width: calc((100% - (var(--columns) - 1) * 1.5rem) / var(--columns)); }
 .swarm__grid .swarm__break { width: 100%; height: 0; margin-top: -2.5rem; }
-.swarm__card:focus-within { opacity: 1 !important; }
+.swarm__card:focus-within { clip-path: none !important; }
 .swarm__card:has(.crew-card:hover) { position: relative; z-index: 2; }
 
 /* Pointing at a card brings it forward and lets the others fall back. */
