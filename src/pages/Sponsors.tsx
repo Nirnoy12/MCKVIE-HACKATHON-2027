@@ -52,9 +52,9 @@ interface PastEntry {
 }
 
 const PAST_SPONSORS: PastEntry[] = [
-  { id: 'time', name: 'T.I.M.E.', tagline: 'Management & test-prep education partner.' },
-  { id: 'imperial', name: 'Imperial Overseas Educational Consultants', tagline: 'Study-abroad consultancy connecting students to global universities.' },
-  { id: 'iete', name: 'IETE', tagline: "India's premier professional body for electronics & telecom engineers." },
+  { id: 'time', name: 'T.I.M.E.', tagline: 'Management & test-prep education partner.', logo: ASSETS.logoTime },
+  { id: 'imperial', name: 'Imperial Overseas Educational Consultants', tagline: 'Study-abroad consultancy connecting students to global universities.', logo: ASSETS.logoImperial },
+  { id: 'iete', name: 'IETE', tagline: "India's premier professional body for electronics & telecom engineers.", logo: ASSETS.logoIete },
   { id: 'perplexity', name: 'Perplexity', tagline: 'AI-powered answer engine, supporting student innovation.', logo: ASSETS.logoPerplexity },
   { id: 'kompath', name: 'Kompath Printing House', tagline: 'Print & branding partner for banners, posters and merchandise.', logo: ASSETS.logoKompath },
   { id: 'ktech', name: 'K-Tech', tagline: 'Technical training and skill-development partner.', logo: ASSETS.logoKtech },
@@ -153,15 +153,15 @@ const CUSTOM_TIERS = [
   { price: '₹10,000', benefit: 'Social media shoutout + recognition during closing ceremony' },
 ];
 
-/** Clean logo tile for the sponsor/partner wall. No gimmicks — just a confident, well-lit card. */
+/** Clean logo tile — logo always shown in full color, with a confident lift-on-hover only. */
 const LogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
-  <div className="group relative bg-[#F7F2E9] border border-[#D9C5AD] rounded-xl p-6 h-full flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#B76549]/50 hover:shadow-[0_20px_45px_-24px_rgba(81,66,57,0.4)]">
+  <div className="group relative bg-[#F7F2E9] border border-[#D9C5AD] rounded-xl p-6 h-full flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-[#B76549]/60 hover:shadow-[0_22px_48px_-24px_rgba(81,66,57,0.4)]">
     <div className="h-16 w-full flex items-center justify-center mb-5">
       {entry.logo ? (
         <img
           src={entry.logo}
           alt={`${entry.name} logo`}
-          className="max-h-16 max-w-[85%] w-auto object-contain grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+          className="max-h-16 max-w-[85%] w-auto object-contain"
           loading="lazy"
         />
       ) : (
@@ -172,6 +172,7 @@ const LogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
     </div>
     <h3 className="text-sm font-semibold text-[#514239] leading-snug">{entry.name}</h3>
     <p className="text-xs text-[#827367] mt-2 leading-relaxed">{entry.tagline}</p>
+    <span className="mt-4 h-[2px] w-8 bg-[#B76549]/0 group-hover:bg-[#B76549] group-hover:w-14 rounded-full transition-all duration-300" />
   </div>
 );
 
@@ -235,10 +236,9 @@ export const Sponsors: React.FC = () => {
 
           <Reveal delay={1}>
             <div className="relative">
-              <div className="holo-screen aspect-[4/3]">
+              <div className="holo-screen aspect-[4/3] animate-float">
                 <img src={ASSETS.mascotMinionChampion} alt="MCKVIE Hackathon mascot lifting the trophy" loading="eager" />
               </div>
-              {/* Floating stat badge — overlaps the image, a common premium-site technique */}
               <div className="absolute -bottom-6 -left-6 sm:-left-10 cyber-panel bg-[#F7F2E9] border-[#D9C5AD] p-4 sm:p-5 shadow-[0_24px_60px_-20px_rgba(81,66,57,0.35)] max-w-[220px]">
                 <p className="font-['Orbitron'] text-2xl font-black text-[#B76549]">13 March</p>
                 <p className="mono-label mt-1">Tentative date · 2027</p>
@@ -272,7 +272,7 @@ export const Sponsors: React.FC = () => {
             <div className="grid sm:grid-cols-1 gap-4">
               {REASONS.map((r, i) => (
                 <Reveal key={r.title} variant="soft" delay={i}>
-                  <div className="flex gap-4 cyber-panel hover-lift p-5">
+                  <div className="flex gap-4 cyber-panel hover-lift p-5 transition-transform duration-300 hover:-translate-y-1">
                     <div className="w-11 h-11 rounded-lg bg-[#B76549]/10 flex items-center justify-center shrink-0">
                       <r.icon className="w-5 h-5 text-[#B76549]" />
                     </div>
@@ -291,7 +291,7 @@ export const Sponsors: React.FC = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-20">
           {METRICS.map((m, i) => (
             <Reveal key={m.label} delay={i}>
-              <div className="cyber-panel hover-lift spotlight h-full p-5">
+              <div className="cyber-panel hover-lift spotlight h-full p-5 transition-transform duration-300 hover:-translate-y-1">
                 <div className="flex items-center justify-between mb-4">
                   <m.icon className="w-[18px] h-[18px] text-[#B76549]" />
                   <span className="mono-label tabular-nums">0{i + 1}</span>
@@ -340,7 +340,7 @@ export const Sponsors: React.FC = () => {
 
           {/* Title — flagship banner, full width, distinct from the grid below */}
           <Reveal delay={0}>
-            <article className="mt-10 relative overflow-hidden rounded-2xl border-2 border-[#B76549] bg-gradient-to-br from-[#F7F2E9] to-[#EDE2D1] p-8 sm:p-10">
+            <article className="mt-10 relative overflow-hidden rounded-2xl border-2 border-[#B76549] bg-gradient-to-br from-[#F7F2E9] to-[#EDE2D1] p-8 sm:p-10 transition-transform duration-300 hover:-translate-y-1">
               <span className="absolute top-0 right-0 bg-[#B76549] text-[#F7F2E9] text-[10px] font-['JetBrains_Mono'] tracking-widest uppercase px-4 py-1.5 rounded-bl-lg">
                 Flagship
               </span>
@@ -371,7 +371,7 @@ export const Sponsors: React.FC = () => {
           <div className="grid md:grid-cols-2 gap-5 mt-6">
             {midTiers.map((tier, i) => (
               <Reveal key={tier.slug} delay={i + 1}>
-                <article className="cyber-panel hover-lift spotlight h-full p-7 flex flex-col">
+                <article className="cyber-panel hover-lift spotlight h-full p-7 flex flex-col transition-transform duration-300 hover:-translate-y-1">
                   <span className="mono-label mono-label--hot mb-2">// Premium package</span>
                   <h3 className="font-['Orbitron'] text-lg font-bold text-[#514239] mb-2">{tier.name}</h3>
                   <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot mb-5">{tier.price}</p>
@@ -394,7 +394,7 @@ export const Sponsors: React.FC = () => {
           <div className="grid md:grid-cols-2 gap-5 mt-5">
             {lowTiers.map((tier, i) => (
               <Reveal key={tier.slug} delay={i + 3}>
-                <article className="border border-[#D9C5AD] rounded-xl hover-lift h-full p-6 flex flex-col bg-[#F7F2E9]/60">
+                <article className="border border-[#D9C5AD] rounded-xl hover-lift h-full p-6 flex flex-col bg-[#F7F2E9]/60 transition-transform duration-300 hover:-translate-y-1">
                   <span className="mono-label mb-2">// Partnership package</span>
                   <h3 className="text-base font-bold text-[#514239] mb-2">{tier.name}</h3>
                   <p className="text-xl font-black text-[#B76549] mb-4">{tier.price}</p>
@@ -460,16 +460,18 @@ export const Sponsors: React.FC = () => {
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
-                {CONTACTS.map((c) => (
-                  <div key={c.name} className="border border-[#D9C5AD] rounded-lg p-3 hover-lift">
-                    <p className="text-sm font-semibold text-[#514239]">{c.name}</p>
-                    <a
-                      href={`tel:${c.phone.replace(/\s/g, '')}`}
-                      className="flex items-center gap-1.5 text-[12px] text-[#827367] mt-1 hover:text-[#B76549] transition-colors"
-                    >
-                      <Phone className="w-3 h-3" /> {c.phone}
-                    </a>
-                  </div>
+                {CONTACTS.map((c, i) => (
+                  <Reveal key={c.name} variant="soft" delay={i}>
+                    <div className="border border-[#D9C5AD] rounded-lg p-3 hover-lift transition-transform duration-300 hover:-translate-y-1">
+                      <p className="text-sm font-semibold text-[#514239]">{c.name}</p>
+                      <a
+                        href={`tel:${c.phone.replace(/\s/g, '')}`}
+                        className="flex items-center gap-1.5 text-[12px] text-[#827367] mt-1 hover:text-[#B76549] transition-colors"
+                      >
+                        <Phone className="w-3 h-3" /> {c.phone}
+                      </a>
+                    </div>
+                  </Reveal>
                 ))}
               </div>
             </div>

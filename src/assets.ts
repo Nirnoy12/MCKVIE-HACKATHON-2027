@@ -19,6 +19,9 @@ import cyberpunkMinionCityscape from '../images/backgrounds/cyberpunk-minion-cit
 import logoKompath from '../images/sponsors/COMPATH .png';
 import logoKtech from '../images/sponsors/ktech1.png';
 import logoPerplexity from '../images/sponsors/perplexity.png';
+import logoTime from '../images/sponsors/timelogo.jpg';
+import logoImperial from '../images/sponsors/imperial logo web-01.jpg';
+import logoIete from '../images/sponsors/IETE_LOGO.jpg';
 import logoGdgIem from '../images/sponsors/gdgiem.png';
 import logoGdgAot from '../images/sponsors/gdgocaot.png';
 import logoGdgMckvie from '../images/sponsors/gdgocmckvie.jpeg';
@@ -48,6 +51,9 @@ export const ASSETS = {
   logoKompath,
   logoKtech,
   logoPerplexity,
+  logoTime,
+  logoImperial,
+  logoIete,
   logoGdgIem,
   logoGdgAot,
   logoGdgMckvie,
