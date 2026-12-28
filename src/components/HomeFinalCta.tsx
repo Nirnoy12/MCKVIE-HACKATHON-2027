@@ -146,6 +146,9 @@ export const HomeFinalCta: React.FC = () => {
           <Link to="/contact" className="home-final-cta__button home-final-cta__button--secondary">
             Contact
           </Link>
+          <Link to="/sponsors" className="home-final-cta__button home-final-cta__button--primary">
+            Sponsor <ArrowUpRight aria-hidden="true" />
+          </Link>
         </div>
       </div>
 
