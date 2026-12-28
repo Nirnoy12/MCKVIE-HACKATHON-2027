@@ -148,161 +148,49 @@ export const PRIZES: Prize[] = [
 ];
 
 export const SCHEDULE_DATA: ScheduleItem[] = [
+  // Day 0
+  {
+    id: "s0-1",
+    day: 0,
+    title: "Inauguration",
+    description: "Official inauguration of the event by distinguished guests.",
+    category: "Ceremony"
+  },
+  {
+    id: "s0-2",
+    day: 0,
+    title: "Problem Unveiled",
+    description: "Official reveal of the hackathon problem statements, setting the stage for innovation.",
+    category: "Ceremony"
+  },
+  {
+    id: "s0-3",
+    day: 0,
+    title: "Pick Your Challenge",
+    description: "Teams explore the problem statements and pick their preferred challenge to work on.",
+    category: "Workshop"
+  },
   // Day 1
   {
-    id: "s1",
+    id: "s1-1",
     day: 1,
-    time: "08:30 AM - 10:00 AM",
-    title: "Participant Check-in & Breakfast",
-    description: "Welcome to MCKVIE Campus! Registration confirmation, badge distribution, and breakfast welcome kit.",
-    category: "Ceremony",
-    location: "Main Auditorium Lobby"
+    title: "Hackathon Launch",
+    description: "Official start of the hackathon competition for shortlisted teams.",
+    category: "Hacking"
   },
   {
-    id: "s2",
+    id: "s1-2",
     day: 1,
-    time: "10:00 AM - 11:30 AM",
-    title: "Grand Opening Ceremony & Keynote",
-    description: "Inaugural address by College Leadership, introduction of judging panel, and reveal of surprise bonus prompts.",
-    category: "Ceremony",
-    location: "Dr. B. C. Roy Auditorium"
+    title: "Final Presentation",
+    description: "Final project presentations by shortlisted teams, showcasing their ideas, solutions, and innovations.",
+    category: "Evaluation"
   },
   {
-    id: "s3",
+    id: "s1-3",
     day: 1,
-    time: "12:00 PM Sharp",
-    title: "HACKING COMMENCES! (Timer Starts)",
-    description: "36-hour countdown begins! Teams set up in their allotted innovation pods and commence repository initialization.",
-    category: "Hacking",
-    location: "Central Computing Complex"
-  },
-  {
-    id: "s4",
-    day: 1,
-    time: "01:30 PM - 02:30 PM",
-    title: "Networking Lunch",
-    description: "Nutritious lunch buffet served in the campus dining hall.",
-    category: "Fun",
-    location: "Campus Dining Arena"
-  },
-  {
-    id: "s5",
-    day: 1,
-    time: "04:30 PM - 06:30 PM",
-    title: "Mentorship Round 1: Architecture Review",
-    description: "Industry veterans and tech architects visit teams for initial design, API validation, and technical roadmap guidance.",
-    category: "Mentorship",
-    location: "Innovation Pods"
-  },
-  {
-    id: "s6",
-    day: 1,
-    time: "08:30 PM - 09:30 PM",
-    title: "Dinner & Energy Refuel",
-    description: "High-protein dinner, mocktails, and caffeine refills to keep the engines humming.",
-    category: "Fun",
-    location: "Campus Dining Arena"
-  },
-  {
-    id: "s7",
-    day: 1,
-    time: "11:30 PM - 12:30 AM",
-    title: "Midnight Gaming Challenge & Pizza Jam",
-    description: "Quick arcade tournaments, FIFA 27 faceoff, and fresh midnight pizza slices.",
-    category: "Fun",
-    location: "Student Activity Center"
-  },
-  // Day 2
-  {
-    id: "s8",
-    day: 2,
-    time: "02:00 AM - 04:00 AM",
-    title: "Midnight Debug Jam & Red Bull Station",
-    description: "Bug-squashing sessions with student volunteers and mentors awake on floor.",
-    category: "Hacking",
-    location: "Innovation Pods"
-  },
-  {
-    id: "s9",
-    day: 2,
-    time: "08:00 AM - 09:00 AM",
-    title: "Morning Yoga & Continental Breakfast",
-    description: "Revitalizing stretch session followed by hot breakfast, coffee, and fruits.",
-    category: "Fun",
-    location: "College Lawn & Dining Arena"
-  },
-  {
-    id: "s10",
-    day: 2,
-    time: "11:00 AM - 01:00 PM",
-    title: "Mid-Evaluation: Milestone Review (Round 2)",
-    description: "Judges evaluate MVP status, core logic completeness, and test integrations. Elimination or feedback round.",
-    category: "Evaluation",
-    location: "Labs A & B"
-  },
-  {
-    id: "s11",
-    day: 2,
-    time: "01:30 PM - 02:30 PM",
-    title: "Power Lunch & Lightning Tech Talks",
-    description: "Short 10-minute sponsor tech showcases on cloud credits, AI toolkits, and API integration.",
-    category: "Workshop",
-    location: "Auditorium Annex"
-  },
-  {
-    id: "s12",
-    day: 2,
-    time: "05:00 PM - 06:30 PM",
-    title: "Pitching & Presentation Masterclass",
-    description: "Learn how to hook judges in 3 minutes flat, demo live, and handle tough Q&A.",
-    category: "Workshop",
-    location: "Seminar Hall 1"
-  },
-  {
-    id: "s13",
-    day: 2,
-    time: "08:30 PM - 09:30 PM",
-    title: "Dinner & Musical Jam Session",
-    description: "Live acoustic performances by MCKVIE college band to recharge the participants.",
-    category: "Fun",
-    location: "Open Amphitheatre"
-  },
-  // Day 3
-  {
-    id: "s14",
-    day: 3,
-    time: "08:00 AM",
-    title: "CODE FREEZE & Final Git Push",
-    description: "All commits must be pushed to GitHub and Devfolio/Unstop forms finalized. No more commits permitted.",
-    category: "Hacking",
-    location: "Online Portal & Pods"
-  },
-  {
-    id: "s15",
-    day: 3,
-    time: "09:30 AM - 12:30 PM",
-    title: "Grand Project Expo & Final Jury Pitching",
-    description: "Top qualifying teams present live product demonstrations to executive judges and industry CXOs.",
-    category: "Evaluation",
-    location: "Central Exhibition Hall"
-  },
-  {
-    id: "s16",
-    day: 3,
-    time: "01:00 PM - 02:00 PM",
-    title: "Valedictory Luncheon",
-    description: "Celebratory feast with all participants, judges, sponsors, and faculty members.",
-    category: "Fun",
-    location: "Campus Banquet"
-  },
-  {
-    id: "s17",
-    day: 3,
-    time: "02:30 PM - 04:30 PM",
-    title: "Award Ceremony & Closing Gala",
-    description: "Prize distribution, felicitation of winning teams, sponsor awards, and concluding remarks.",
-    category: "Ceremony",
-    location: "Dr. B. C. Roy Auditorium"
+    title: "Result Announcement",
+    description: "Announcement of winners and recognition of outstanding participants across all competition tracks.",
+    category: "Ceremony"
   }
 ];
 
