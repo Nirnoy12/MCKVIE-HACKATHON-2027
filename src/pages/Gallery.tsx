@@ -145,7 +145,7 @@ export function Gallery() {
             onSeek={seek}
             photoDistance={photoDistance}
           />
-          <p className="px-4 pb-5 text-center text-sm text-[#685b50]">
+          <p className="px-4 pb-5 text-center text-sm text-[#475569] font-['DM_Sans']">
             Scroll or drag to browse. Select a photo to bring it forward, then select it again to enlarge.
           </p>
         </motion.div>
@@ -158,7 +158,7 @@ export function Gallery() {
             <figcaption className="flex items-center justify-between gap-4 pb-2">
               <span>{preview.title}</span>
               <button type="button" aria-label="Close preview"
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-[#514239] text-white hover:bg-[#974d37]"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-[#0F172A] text-white hover:bg-[#2563EB] transition-colors"
                 onClick={() => dialog.current?.close()}>
                 <X size={24} aria-hidden="true" />
               </button>

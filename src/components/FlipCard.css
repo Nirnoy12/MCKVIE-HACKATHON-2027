@@ -2,10 +2,10 @@
   --fc-w: 300px;
   --fc-h: 400px;
   --fc-radius: 22px;
-  --fc-bg: #F7F2E9;
-  --fc-ink: #514239;
-  --fc-shadow: #000000;
-  --fc-shadow-o: 0.45;
+  --fc-bg: #FFFFFF;
+  --fc-ink: #0F172A;
+  --fc-shadow: #0F172A;
+  --fc-shadow-o: 0.14;
   --fc-glare: 0.22;
 
   position: relative;
@@ -24,7 +24,7 @@
 }
 
 .flip-card:focus-visible {
-  outline: 2px solid #e5ff00;
+  outline: 2px solid #2563EB;
   outline-offset: 4px;
 }
 
@@ -68,8 +68,8 @@
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    inset 0 0 0 1px rgba(245, 245, 245, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    inset 0 0 0 1px rgba(148, 163, 184, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   pointer-events: none;
 }
 

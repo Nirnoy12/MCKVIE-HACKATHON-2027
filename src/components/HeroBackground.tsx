@@ -1,8 +1,8 @@
 import React from 'react';
 
 /**
- * Independent atmospheric background layer with 60-30-10 warm alabaster/sandstone
- * lighting, subtle Next-Gen AI teal-slate & copper circuit linework, and tactile grain.
+ * Light futuristic Aero-HUD atmospheric backdrop: cryo-pearl alabaster base,
+ * cyan/azure refraction blooms, and precision architectural circuit linework.
  */
 export const HeroBackground: React.FC = () => {
   return (
@@ -10,43 +10,45 @@ export const HeroBackground: React.FC = () => {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Warm sandstone stage behind the character */}
+      {/* Luminous pearl-platinum to whisper-ice gradient behind the character */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(64% 82% at 76% 48%, #CCB199 0%, #DFCCB6 46%, #EFE4D3 100%)',
+            'radial-gradient(64% 82% at 76% 48%, #E6ECF5 0%, #F0F3F8 46%, #F6F7F9 100%)',
         }}
       />
 
-      {/* Crisp alabaster wash keeping Hero typography high-contrast */}
+      {/* Crisp ceramic white wash keeping Hero typography razor-sharp */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(58% 72% at 22% 48%, rgba(250, 246, 238, 0.94) 0%, rgba(239, 228, 211, 0.45) 56%, rgba(239, 228, 211, 0) 100%)',
+            'radial-gradient(58% 72% at 22% 48%, rgba(255, 255, 255, 0.96) 0%, rgba(246, 247, 249, 0.55) 56%, rgba(246, 247, 249, 0) 100%)',
         }}
       />
 
-      {/* Complementary Next-Gen AI teal-mist accent glow behind character goggles */}
+      {/* Subtle dual-temperature cobalt & warm solar-gold halo behind character */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(34% 46% at 76% 36%, rgba(31, 122, 140, 0.08) 0%, rgba(31, 122, 140, 0) 70%)',
+            'radial-gradient(36% 48% at 74% 38%, rgba(37, 99, 235, 0.1) 0%, transparent 68%), radial-gradient(30% 42% at 80% 62%, rgba(245, 158, 11, 0.08) 0%, transparent 70%)',
         }}
       />
 
-      {/* Soft clay edge vignette on far right */}
+      {/* Precision aero micro-grid */}
       <div
-        className="absolute inset-y-0 right-0 w-[38%]"
+        className="absolute inset-0 opacity-55"
         style={{
-          background:
-            'linear-gradient(90deg, rgba(201, 174, 150, 0) 0%, rgba(183, 101, 73, 0.08) 65%, rgba(169, 109, 88, 0.14) 100%)',
+          backgroundImage:
+            'linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px)',
+          backgroundSize: '52px 52px',
+          maskImage: 'radial-gradient(ellipse at center, #000 35%, transparent 90%)',
         }}
       />
 
-      {/* Subtle architectural / neural circuit framing linework — left edge */}
+      {/* Futuristic circuit framing linework — left edge */}
       <svg
         className="absolute left-0 bottom-0 h-[56%] w-[14%] opacity-55"
         viewBox="0 0 220 500"
@@ -55,26 +57,26 @@ export const HeroBackground: React.FC = () => {
       >
         <path
           d="M0 160 L58 218 L58 410 L132 484 L132 500"
-          stroke="#C2A58C"
-          strokeWidth="1.25"
+          stroke="#CBD5E1"
+          strokeWidth="1.4"
         />
         <path
           d="M0 185 L44 229 L44 430 L110 496"
-          stroke="#1F7A8C"
-          strokeOpacity="0.28"
-          strokeWidth="1"
+          stroke="#2563EB"
+          strokeOpacity="0.35"
+          strokeWidth="1.2"
         />
         <path
           d="M0 320 L84 404 L84 500"
-          stroke="#C8B097"
-          strokeWidth="2.2"
-          opacity="0.45"
+          stroke="#D97706"
+          strokeOpacity="0.28"
+          strokeWidth="2.0"
         />
-        <circle cx="58" cy="218" r="2.5" fill="#B76549" fillOpacity="0.6" />
-        <circle cx="44" cy="229" r="2" fill="#1F7A8C" fillOpacity="0.55" />
+        <circle cx="58" cy="218" r="2.8" fill="#D97706" fillOpacity="0.7" />
+        <circle cx="44" cy="229" r="2.4" fill="#2563EB" fillOpacity="0.85" />
       </svg>
 
-      {/* Subtle architectural / neural circuit framing linework — right edge */}
+      {/* Futuristic circuit framing linework — right edge */}
       <svg
         className="absolute right-0 top-[6%] h-[78%] w-[12%] opacity-55"
         viewBox="0 0 200 720"
@@ -83,33 +85,24 @@ export const HeroBackground: React.FC = () => {
       >
         <path
           d="M196 40 L166 70 L166 250 L144 272 L144 470 L168 494 L168 720"
-          stroke="#C2A58C"
-          strokeWidth="1.2"
+          stroke="#CBD5E1"
+          strokeWidth="1.4"
         />
         <path
           d="M180 86 L180 280 L158 302 L158 462 L188 492 L188 680"
-          stroke="#1F7A8C"
-          strokeOpacity="0.26"
-          strokeWidth="1"
+          stroke="#D97706"
+          strokeOpacity="0.3"
+          strokeWidth="1.2"
         />
         <path
           d="M200 180 L176 204 L176 340"
-          stroke="#B76549"
-          strokeOpacity="0.35"
-          strokeWidth="1.5"
+          stroke="#2563EB"
+          strokeOpacity="0.32"
+          strokeWidth="1.6"
         />
-        <circle cx="144" cy="272" r="2.4" fill="#1F7A8C" fillOpacity="0.55" />
-        <circle cx="168" cy="494" r="2.4" fill="#B76549" fillOpacity="0.55" />
+        <circle cx="144" cy="272" r="2.8" fill="#2563EB" fillOpacity="0.85" />
+        <circle cx="168" cy="494" r="2.8" fill="#D97706" fillOpacity="0.7" />
       </svg>
-
-      {/* Very fine tactile parchment grain overlay */}
-      <div
-        className="absolute inset-0 opacity-[0.035]"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E\")",
-        }}
-      />
     </div>
   );
 };

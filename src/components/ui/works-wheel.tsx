@@ -151,7 +151,7 @@ export function WorksWheel({ items, label = "Works '26", onPreview, turn, readTu
                 ref={(node: HTMLElement | null) => { cardRefs.current[i] = node; }}
                 className="absolute [backface-visibility:hidden]"
                 style={{ width: cardW, height: cardH, marginLeft: -cardW / 2, marginTop: -cardH / 2 }}>
-                <span className="relative block size-full overflow-hidden rounded-lg bg-[var(--surface-alt)] shadow-[0_18px_40px_-18px_#51423955]">
+                <span className="relative block size-full overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white shadow-[0_20px_48px_-20px_rgba(15,23,42,0.22)]">
                   <img src={photo.image} alt={photo.title} draggable={false} className="size-full object-cover" />
                 </span>
               </div>
@@ -159,21 +159,21 @@ export function WorksWheel({ items, label = "Works '26", onPreview, turn, readTu
           })}
         </div>
       </div>
-      <h1 ref={labelRef} className="pointer-events-none absolute inset-0 grid place-content-center text-center tracking-tight"
+      <h1 ref={labelRef} className="pointer-events-none absolute inset-0 grid place-content-center text-center tracking-tight font-['Bricolage_Grotesque'] font-extrabold text-[#0B0F19]"
         style={{ fontSize: clamp(cardH * 0.124, 13, 42) }}>
-        {label.split(" / ").map(line => <span key={line} className="last:font-serif last:italic last:text-[#974d37]">{line}</span>)}
+        {label.split(" / ").map(line => <span key={line} className="last:bg-gradient-to-r last:from-[#0F172A] last:via-[#2563EB] last:to-[#0284C7] last:bg-clip-text last:text-transparent">{line}</span>)}
       </h1>
       <div ref={titleRef} className={cn("pointer-events-none absolute opacity-0", compact
-        ? "inset-x-4 bottom-4 bg-[#EDE2D1]/95 py-2 text-center" : "left-[5%] top-1/2 w-[23%] -translate-y-1/2")}>
-        <p className="mb-2 text-xs font-medium text-[#974d37]">{active + 1} / {count}</p>
-        <p className="text-balance leading-tight tracking-tight" style={{ fontSize: clamp(cardH * 0.105, 19, 44) }}>{item.title}</p>
+        ? "inset-x-4 bottom-4 rounded-xl bg-white/95 backdrop-blur-md border border-[#E2E6EE] py-2 text-center shadow-sm" : "left-[5%] top-1/2 w-[23%] -translate-y-1/2")}>
+        <p className="mb-2 font-['JetBrains_Mono'] text-xs font-bold text-[#2563EB]">{active + 1} / {count}</p>
+        <p className="text-balance font-['Bricolage_Grotesque'] font-bold text-[#0B0F19] leading-tight tracking-tight" style={{ fontSize: clamp(cardH * 0.105, 19, 44) }}>{item.title}</p>
       </div>
-      {!compact && stage.h >= 440 && <ol className="absolute right-[2.5%] top-1/2 w-[22%] -translate-y-1/2 text-right text-[#685b50]"
+      {!compact && stage.h >= 440 && <ol className="absolute right-[2.5%] top-1/2 w-[22%] -translate-y-1/2 text-right text-[#525C6D]"
         style={{ fontSize: clamp(cardH * 0.04, 12, 17), lineHeight: Math.min(1.75, stage.h / 340) }}>
         {items.map((photo, i) => (
           <li key={photo.image}>
             <button type="button" onClick={() => onSeek(i + 1)}
-              className={cn("hover:text-[#974d37] focus-visible:outline-[var(--text)]", i === active && "font-semibold text-[var(--text)]")}>
+              className={cn("transition-colors hover:text-[#2563EB] focus-visible:outline-[var(--text)]", i === active && "font-bold text-[#0B0F19]")}>
               {photo.title}
             </button>
           </li>

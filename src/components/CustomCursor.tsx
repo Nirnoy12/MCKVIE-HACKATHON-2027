@@ -177,7 +177,7 @@ export const CustomCursor: React.FC = () => {
       >
         {isPill ? (
           <span
-            className="rounded-full border-2 border-[#EDE2D1] bg-[#B76549] px-3 py-1 font-['JetBrains_Mono'] text-[10px] font-bold tracking-[0.16em] text-[#EDE2D1]"
+            className="rounded-full border border-white/40 bg-[#0F172A] px-3 py-1 font-['JetBrains_Mono'] text-[10px] font-bold tracking-[0.16em] text-white shadow-[0_8px_20px_rgba(15,23,42,0.35)]"
           >
             {state === 'view' ? 'VIEW' : 'DRAG'}
           </span>
@@ -187,11 +187,11 @@ export const CustomCursor: React.FC = () => {
             style={{
               width: isLarge ? 32 : 20,
               height: isLarge ? 32 : 20,
-              borderColor: isLarge ? '#B76549' : '#514239',
-              background: isLarge ? 'rgba(183,101,73,0.2)' : 'rgba(81,66,57,0.25)',
+              borderColor: isLarge ? '#2563EB' : '#0F172A',
+              background: isLarge ? 'rgba(37,99,235,0.12)' : 'rgba(255,255,255,0.55)',
               boxShadow: isLarge
-                ? '0 0 0 1.5px rgba(81,66,57,0.9), 0 4px 12px rgba(0,0,0,0.3)'
-                : '0 0 0 1.5px rgba(81,66,57,0.9), 0 3px 10px rgba(0,0,0,0.28)',
+                ? '0 0 0 1.5px rgba(37,99,235,0.35), 0 6px 16px rgba(15,23,42,0.2)'
+                : '0 0 0 1.5px rgba(255,255,255,0.9), 0 3px 10px rgba(15,23,42,0.16)',
             }}
           >
             <span
@@ -199,7 +199,7 @@ export const CustomCursor: React.FC = () => {
               style={{
                 width: 6,
                 height: 6,
-                background: isLarge ? '#B76549' : '#A96D58',
+                background: isLarge ? '#2563EB' : '#0F172A',
               }}
             />
           </span>

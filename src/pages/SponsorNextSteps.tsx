@@ -110,11 +110,11 @@ const handleCardSpot = (e: React.MouseEvent<HTMLDivElement>) => {
 const spotlightGlow =
   'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100';
 const spotlightStyle = {
-  background: 'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,250,240,0.65), rgba(183,102,72,0.07) 46%, transparent 72%)',
+  background: 'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.85), rgba(37,99,235,0.05) 46%, transparent 72%)',
 };
 
 const GLASS =
-  'relative overflow-hidden rounded-2xl border border-[#A96D58]/20 bg-[#F7F2E9]/82 backdrop-blur-xl shadow-[0_18px_48px_-30px_rgba(81,66,57,0.38),inset_0_1px_0_rgba(255,255,255,0.78)] transition-[border-color,box-shadow,background-color,transform] duration-300 hover:border-[#A96D58]/35 hover:bg-[#F7F2E9]/92 hover:shadow-[0_24px_52px_-28px_rgba(81,66,57,0.4),inset_0_1px_0_rgba(255,255,255,0.9)]';
+  'relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/96 backdrop-blur-xl shadow-[0_2px_5px_-1px_rgba(15,23,42,0.05),0_14px_32px_-10px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF,inset_0_-1px_0_rgba(15,23,42,0.04)] transition-[border-color,box-shadow,background-color,transform] duration-300 hover:border-[#2563EB]/38 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_26px_54px_-14px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF]';
 
 export const SponsorNextSteps: React.FC = () => {
   const { tier } = useParams<{ tier: string }>();
@@ -146,11 +146,11 @@ export const SponsorNextSteps: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip pt-28 pb-24 bg-[#EDE2D1]">
+    <div className="relative min-h-screen overflow-x-clip pt-28 pb-24 bg-gradient-to-b from-[#F6F7F9] via-[#F1F3F7] to-[#F6F7F9]">
       <div className="container-x relative-z px-4 sm:px-6">
 
         <Reveal variant="left">
-          <Link to="/sponsors#tiers" className="inline-flex items-center gap-2 text-sm text-[#827367] hover:text-[#B76549] transition-colors mb-6">
+          <Link to="/sponsors#tiers" className="inline-flex items-center gap-2 text-sm text-[#525C6D] hover:text-[#2563EB] transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" /> Change sponsorship tier
           </Link>
         </Reveal>
@@ -159,8 +159,8 @@ export const SponsorNextSteps: React.FC = () => {
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 items-center mb-12">
           <Reveal variant="left">
             <p className="mono-label mono-label--hot mb-2">MCKVIE HACKATHON 2K27 · SPONSORSHIP NEXT STEPS</p>
-            <h1 className="font-['Orbitron'] text-3xl sm:text-5xl font-black text-[#514239] mb-3">{info.name}</h1>
-            <p className="text-sm text-[#827367] max-w-xl">
+            <h1 className="font-['Bricolage_Grotesque'] text-3xl sm:text-5xl font-extrabold tracking-[-0.04em] text-[#0B0F19] mb-3">{info.name}</h1>
+            <p className="text-sm text-[#525C6D] max-w-xl">
               Three quick steps stand between your brand and the build floor. Here's exactly what happens next —
               no upfront payment, no commitment until your package is confirmed.
             </p>
@@ -172,17 +172,17 @@ export const SponsorNextSteps: React.FC = () => {
               <div className="relative flex items-start justify-between mb-4">
                 <div>
                   <p className="mono-label mb-1">Selected package</p>
-                  <p className="font-['Orbitron'] text-lg font-bold text-[#514239]">{info.name}</p>
+                  <p className="font-['Bricolage_Grotesque'] text-lg font-extrabold text-[#0B0F19]">{info.name}</p>
                 </div>
                 {info.price && (
-                  <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot">{info.price}</p>
+                  <p className="font-['Bricolage_Grotesque'] text-2xl font-extrabold text-gradient-hot">{info.price}</p>
                 )}
               </div>
               {info.highlight && (
-                <ul className="relative space-y-2 border-t border-[#D9C5AD] pt-4">
+                <ul className="relative space-y-2 border-t border-[#E2E6EE] pt-4">
                   {info.highlight.map((h) => (
-                    <li key={h} className="flex gap-2 text-xs text-[#827367]">
-                      <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {h}
+                    <li key={h} className="flex gap-2 text-xs text-[#525C6D]">
+                      <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" /> {h}
                     </li>
                   ))}
                 </ul>
@@ -198,16 +198,16 @@ export const SponsorNextSteps: React.FC = () => {
               <span className="mono-label">Progress</span>
               <span className="mono-label mono-label--hot">Step 2 of 3</span>
             </div>
-            <div className="h-1.5 rounded-full bg-[#D9C5AD] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-[#E2E6EE] overflow-hidden">
               <div
-                className="h-full bg-[#B76549] rounded-full transition-[width] duration-[900ms] ease-out"
+                className="h-full bg-gradient-to-r from-[#0F172A] to-[#2563EB] rounded-full transition-[width] duration-[900ms] ease-out"
                 style={{ width: progressVisible ? '66%' : '0%' }}
               />
             </div>
           </div>
 
           <div className="relative flex items-center justify-between mb-12 max-w-2xl">
-            <div className="absolute top-4 left-4 right-4 h-px bg-[#D9C5AD]" />
+            <div className="absolute top-4 left-4 right-4 h-px bg-[#DCE1EA]" />
             {[
               { n: '01', label: 'Select a tier', href: '/sponsors#tiers', state: 'done' },
               { n: '02', label: 'Contact the team', href: '#contact-step', state: 'active' },
@@ -217,15 +217,15 @@ export const SponsorNextSteps: React.FC = () => {
                 <span
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold font-['JetBrains_Mono'] border-2 transition-all duration-200 group-hover:scale-110 ${
                     step.state === 'active'
-                      ? 'bg-[#B76549] border-[#B76549] text-[#F7F2E9]'
+                      ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-md ring-2 ring-[#2563EB]/25'
                       : step.state === 'done'
-                      ? 'bg-[#F7F2E9] border-[#B76549] text-[#B76549]'
-                      : 'bg-[#F7F2E9] border-[#D9C5AD] text-[#827367]'
+                      ? 'bg-white border-[#2563EB] text-[#2563EB]'
+                      : 'bg-white border-[#DCE1EA] text-[#94A3B8]'
                   }`}
                 >
                   {step.state === 'done' ? <Check className="w-4 h-4" /> : step.n}
                 </span>
-                <span className={`text-[11px] font-medium whitespace-nowrap ${step.state === 'active' ? 'text-[#514239]' : 'text-[#827367]'} group-hover:text-[#B76549] transition-colors`}>
+                <span className={`text-[11px] font-medium whitespace-nowrap ${step.state === 'active' ? 'text-[#0B0F19] font-semibold' : 'text-[#525C6D]'} group-hover:text-[#2563EB] transition-colors`}>
                   {step.label}
                 </span>
               </a>
@@ -243,12 +243,12 @@ export const SponsorNextSteps: React.FC = () => {
             >
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
               <div className="relative flex items-center justify-between mb-3">
-                <HandHeart className="w-5 h-5 text-[#B76549]" />
+                <HandHeart className="w-5 h-5 text-[#2563EB]" />
                 <span className="mono-label">01 / 02</span>
               </div>
               <p className="relative mono-label mono-label--hot mb-2">CONFIRM YOUR PACKAGE</p>
-              <h2 className="relative text-xl font-bold text-[#514239] mb-2">Talk to the sponsorship team</h2>
-              <p className="relative text-sm text-[#827367] mb-6 flex-1">
+              <h2 className="relative font-['Bricolage_Grotesque'] text-xl font-extrabold text-[#0F172A] mb-2">Talk to the sponsorship team</h2>
+              <p className="relative text-sm text-[#475569] mb-6 flex-1">
                 Get in touch to discuss the {info.name} and confirm the details. The committee typically responds
                 within one business day.
               </p>
@@ -266,12 +266,12 @@ export const SponsorNextSteps: React.FC = () => {
             >
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
               <div className="relative flex items-center justify-between mb-3">
-                <FileText className="w-5 h-5 text-[#B76549]" />
+                <FileText className="w-5 h-5 text-[#06B6D4]" />
                 <span className="mono-label">02 / 02</span>
               </div>
               <p className="relative mono-label mono-label--hot mb-2">AFTER CONFIRMATION</p>
-              <h2 className="relative text-xl font-bold text-[#514239] mb-2">Submit your sponsorship details</h2>
-              <p className="relative text-sm text-[#827367] mb-6 flex-1">
+              <h2 className="relative font-['Bricolage_Grotesque'] text-xl font-extrabold text-[#0F172A] mb-2">Submit your sponsorship details</h2>
+              <p className="relative text-sm text-[#475569] mb-6 flex-1">
                 Once the team confirms your package, use the Google Form to send your sponsorship details.
               </p>
               <a
@@ -301,10 +301,10 @@ export const SponsorNextSteps: React.FC = () => {
             <Reveal key={t.label} variant="up" delay={i}>
               <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-3 p-4 h-full hover:-translate-y-1.5`}>
                 <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                <t.icon className="relative w-5 h-5 text-[#B76549] shrink-0 mt-0.5" />
+                <t.icon className="relative w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
                 <div className="relative">
-                  <p className="text-sm font-semibold text-[#514239]">{t.label}</p>
-                  <p className="text-xs text-[#827367] mt-0.5 leading-relaxed">{t.copy}</p>
+                  <p className="text-sm font-semibold text-[#0F172A]">{t.label}</p>
+                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">{t.copy}</p>
                 </div>
               </div>
             </Reveal>
@@ -313,13 +313,13 @@ export const SponsorNextSteps: React.FC = () => {
 
         {/* ================= PREP CHECKLIST ================= */}
         <Reveal variant="up" delay={4}>
-          <div onMouseMove={handleCardSpot} className="group relative overflow-hidden mt-6 rounded-xl border border-dashed border-[#D9C5AD] bg-[#F7F2E9]/60 backdrop-blur-xl p-6 transition-transform duration-300 hover:-translate-y-1.5">
+          <div onMouseMove={handleCardSpot} className="group relative overflow-hidden mt-6 rounded-2xl border border-dashed border-[#CBD5E1] bg-white/75 backdrop-blur-xl p-6 transition-transform duration-300 hover:-translate-y-1.5">
             <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
             <h3 className="relative mono-label mono-label--hot mb-4">// What to keep ready before you reach out</h3>
             <ul className="relative grid sm:grid-cols-2 gap-x-8 gap-y-3">
               {PREP_CHECKLIST.map((item) => (
-                <li key={item} className="flex gap-2 text-sm text-[#514239] leading-relaxed">
-                  <Check className="w-4 h-4 text-[#B76549] shrink-0 mt-0.5" /> {item}
+                <li key={item} className="flex gap-2 text-sm text-[#0F172A] leading-relaxed">
+                  <Check className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" /> {item}
                 </li>
               ))}
             </ul>

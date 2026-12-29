@@ -186,13 +186,13 @@ export const HomeFinalCta: React.FC<HomeFinalCtaProps> = ({
         >
           <defs>
             <pattern id="cta-dots-copper" width="8" height="8" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.25" fill="#A96D58" />
+              <circle cx="2" cy="2" r="1.25" fill="#2563EB" fillOpacity="0.38" />
             </pattern>
             <pattern id="cta-dots-coral" width="9" height="9" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.15" fill="#D99576" />
+              <circle cx="2" cy="2" r="1.15" fill="#D97706" fillOpacity="0.42" />
             </pattern>
             <pattern id="cta-dots-champagne" width="8" height="8" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.15" fill="#E8D5B7" />
+              <circle cx="2" cy="2" r="1.15" fill="#CBD5E1" />
             </pattern>
           </defs>
           <g ref={leftFigureRef} className="home-final-cta__figure home-final-cta__figure--left">

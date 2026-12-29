@@ -75,16 +75,16 @@ function lerpV3(a: V3, b: V3, t: number): V3 {
 export function createSaberRig(): SaberRig {
   const group = new THREE.Group();
 
-  const hiltMat = new THREE.MeshStandardMaterial({ color: 0x3b3532, roughness: 0.35, metalness: 0.72 });
-  const copperMat = new THREE.MeshStandardMaterial({ color: 0xb76549, roughness: 0.3, metalness: 0.6 });
-  const switchMat = new THREE.MeshBasicMaterial({ color: 0xf7a81b });
+  const hiltMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.78 });
+  const copperMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.28, metalness: 0.65 });
+  const switchMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
 
-  const coreMat = new THREE.MeshBasicMaterial({ color: 0xfffaf2 });
-  const sheathMat = new THREE.MeshBasicMaterial({ color: 0xff5a26, transparent: true, opacity: 0.72 });
+  const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const sheathMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.78 });
   const auraMat = new THREE.MeshBasicMaterial({
-    color: 0xf7a81b,
+    color: 0x2563eb,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.26,
     depthWrite: false,
   });
 
@@ -245,15 +245,15 @@ export function createWristDeviceRig(): WristDeviceRig {
 export function createRopeRig(): RopeRig {
   const group = new THREE.Group();
 
-  const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc99e72, roughness: 0.72 });
-  const cableMat = new THREE.MeshStandardMaterial({ color: 0xa96d58, roughness: 0.5, metalness: 0.35 });
-  const metalMat = new THREE.MeshStandardMaterial({ color: 0x514239, roughness: 0.35, metalness: 0.65 });
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45, metalness: 0.45 });
+  const cableMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.55 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.75 });
   const brassMat = new THREE.MeshStandardMaterial({
-    color: 0xb76549,
-    roughness: 0.32,
-    metalness: 0.55,
-    emissive: 0x4a2010,
-    emissiveIntensity: 0.25,
+    color: 0x06b6d4,
+    roughness: 0.25,
+    metalness: 0.6,
+    emissive: 0x0284c7,
+    emissiveIntensity: 0.3,
   });
 
   // Overhead horizontal rail bar

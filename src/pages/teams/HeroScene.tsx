@@ -216,8 +216,8 @@ const HeroScene: React.FC<HeroProps> = ({ still, resting, onReady, mood }) => {
           gl={{ alpha: true, antialias: true }}
         >
           <Studio />
-          <directionalLight position={[3, 4, 5]} intensity={1.6} color="#fff1df" />
-          <directionalLight position={[-4, 1, -2]} intensity={1.2} color="#ffb99a" />
+          <directionalLight position={[3, 4, 5]} intensity={1.6} color="#f8fbff" />
+          <directionalLight position={[-4, 1, -2]} intensity={1.2} color="#bae6fd" />
           <Suspense fallback={null}>
             <Mascot still={still} resting={resting} onReady={onReady} poke={poke} mood={mood} />
           </Suspense>

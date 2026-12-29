@@ -3,8 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 const HalftoneReveal = React.lazy(() => import('../../components/reactbits/HalftoneReveal'));
 
 
-const PAPER = '#f3ecdf';
-const INK = '#a2543d';
+const PAPER = '#EEF1F6';
+const INK = '#0F172A';
 const CELL = 5;
 // The live effect uncovers its source under the cursor, so that lettering stays in the theme rather than black.
 

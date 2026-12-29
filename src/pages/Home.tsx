@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -144,6 +144,17 @@ export const Home: React.FC = () => {
   const statsFloatRef = useRef<HTMLDivElement>(null);
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => computeTimeLeft());
+  const location = useLocation();
+
+  // Smoothly scroll to #why-join when navigating to "About"
+  useEffect(() => {
+    if (location.hash === '#why-join' && whyJoinStageRef.current) {
+      const id = window.setTimeout(() => {
+        whyJoinStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      return () => window.clearTimeout(id);
+    }
+  }, [location.hash]);
 
   // Live countdown ticker
   useEffect(() => {
@@ -409,11 +420,11 @@ export const Home: React.FC = () => {
 
     <section
       ref={heroRef}
-      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#EFE4D3] text-[#2B211B] md:h-screen md:min-h-0"
+      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#F6F7F9] text-[#0B0F19] md:h-screen md:min-h-0"
       style={{ fontFamily: "'DM Sans', 'Space Grotesk', sans-serif" }}
       aria-label="MCKVIE Hackathon 2K27 Hero"
     >
-      {/* LAYER 0: Independent warm parchment background & subtle architectural lines */}
+      {/* LAYER 0: Light futuristic atmospheric background & precision HUD circuit lines */}
       <HeroBackground />
 
       {/* Main Fullscreen Hero Content */}
@@ -425,39 +436,39 @@ export const Home: React.FC = () => {
             ref={heroCopyRef}
             className="flex flex-col items-start justify-center md:col-span-7"
           >
-            {/* Next-Gen AI Eyebrow Pill */}
-            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#1F7A8C]/30 bg-[#FAF6EE]/85 px-3.5 py-1.5 shadow-[0_6px_18px_-10px_rgba(31,122,140,0.35)] backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#1F7A8C] animate-pulse" aria-hidden="true" />
-              <span className="font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1F7A8C]">
+            {/* Futuristic Eyebrow Pill */}
+            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_24px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+              <span className="font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0F19]">
                 Next-Gen AI Edition
               </span>
-              <span className="text-[#C9AE96]" aria-hidden="true">•</span>
-              <span className="font-['JetBrains_Mono'] text-[11px] font-medium uppercase tracking-[0.08em] text-[#6B5A4E]">
+              <span className="text-[#CBD5E1]" aria-hidden="true">•</span>
+              <span className="font-['JetBrains_Mono'] text-[11px] font-medium uppercase tracking-[0.08em] text-[#525C6D]">
                 Mar 12–14, 2027
               </span>
             </div>
 
             {/* Main Hero Headline */}
             <h1
-              className="hero-reveal mt-4 text-[clamp(2.85rem,5.3vw,4.85rem)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#2B211B]"
+              className="hero-reveal mt-4 text-[clamp(2.85rem,5.3vw,4.85rem)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#0B0F19]"
               style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
             >
               <span className="block">MCKVIE</span>
               <span className="mt-1 block">
                 HACKATHON{' '}
-                <span className="bg-gradient-to-r from-[#B76549] via-[#D47A4E] to-[#E08A2E] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706] bg-clip-text text-transparent">
                   2K27
                 </span>
               </span>
             </h1>
 
             {/* Description */}
-            <p className="hero-reveal mt-4 max-w-[540px] text-[15px] leading-[1.68] text-[#5C4C42] sm:text-[16.5px]">
-              Where bold ideas ignite, autonomous prototypes ship, and{' '}
-              <span className="font-semibold text-[#2B211B]">Next-Gen AI</span> turns student vision into reality — welcome to MCKVIE Hackathon 2K27.
+            <p className="hero-reveal mt-4 max-w-[540px] text-[15px] leading-[1.68] text-[#525C6D] sm:text-[16.5px]">
+              Where bold ideas ignite, autonomous systems ship, and{' '}
+              <span className="font-semibold text-[#0B0F19]">Next-Gen AI</span> turns vision into reality — welcome to MCKVIE Hackathon 2K27.
             </p>
 
-            {/* INTERACTIVE CARD 1: STARTS + Countdown (Independent GSAP Parallax + Float) */}
+            {/* INTERACTIVE CARD 1: STARTS + Countdown */}
             <div
               className="hero-reveal mt-6 w-full max-w-[468px]"
               style={{ perspective: '950px' }}
@@ -470,20 +481,19 @@ export const Home: React.FC = () => {
                 <div
                   ref={countdownFloatRef}
                   onMouseMove={handleCardSpot}
-                  className="group relative overflow-hidden rounded-2xl border border-[#C9AE96]/55 bg-[#FAF6EE]/88 px-6 py-5 shadow-[0_20px_50px_-24px_rgba(43,33,27,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#B76549]/50 hover:bg-[#FAF6EE]/96 hover:shadow-[0_24px_54px_-22px_rgba(43,33,27,0.32),inset_0_1px_0_rgba(255,255,255,0.95)]"
+                  className="group relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/96 px-6 py-5 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.06),0_14px_32px_-10px_rgba(15,23,42,0.13),0_28px_52px_-24px_rgba(37,99,235,0.12),inset_0_1px_0_#FFFFFF] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#2563EB]/45 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.09),0_26px_54px_-16px_rgba(15,23,42,0.18),0_18px_40px_-18px_rgba(37,99,235,0.2),inset_0_1px_0_#FFFFFF]"
                 >
-                  {/* Subtle restrained cursor specular glow */}
                   <div
                     className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     style={{
                       background:
-                        'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,252,245,0.75), rgba(31,122,140,0.06) 45%, transparent 72%)',
+                        'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.85), rgba(37,99,235,0.06) 45%, transparent 72%)',
                     }}
                     aria-hidden="true"
                   />
 
-                  <p className="relative flex items-center gap-2 font-['JetBrains_Mono'] text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#6B5A4E]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#B76549]" aria-hidden="true" />
+                  <p className="relative flex items-center gap-2 font-['JetBrains_Mono'] text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#525C6D]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
                     Starts March 13, 2027 · 10:00 AM IST
                   </p>
 
@@ -497,7 +507,7 @@ export const Home: React.FC = () => {
                       <React.Fragment key={unit.label}>
                         {idx > 0 && (
                           <span
-                            className="pt-1 text-[22px] font-light leading-none text-[#B76549]/65 sm:text-[26px]"
+                            className="pt-1 text-[22px] font-light leading-none text-[#2563EB]/45 sm:text-[26px]"
                             aria-hidden="true"
                           >
                             :
@@ -505,12 +515,12 @@ export const Home: React.FC = () => {
                         )}
                         <div className="flex flex-col items-start">
                           <span
-                            className="text-[30px] font-bold leading-none tabular-nums tracking-[-0.04em] text-[#2B211B] sm:text-[36px]"
+                            className="text-[30px] font-bold leading-none tabular-nums tracking-[-0.04em] text-[#0F172A] sm:text-[36px]"
                             style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
                           >
                             {unit.val}
                           </span>
-                          <span className="mt-2 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#1F7A8C]">
+                          <span className="mt-2 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#525C6D]">
                             {unit.label}
                           </span>
                         </div>
@@ -525,16 +535,16 @@ export const Home: React.FC = () => {
             <div className="hero-reveal mt-5 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/register"
-                className="inline-flex h-[50px] min-w-[192px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B76549] via-[#C9714E] to-[#D9822B] px-7 text-[14px] font-semibold text-[#FAF6EE] shadow-[0_14px_30px_-14px_rgba(183,101,73,0.72),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-14px_rgba(183,101,73,0.82)]"
+                className="inline-flex h-[50px] min-w-[192px] items-center justify-center gap-2 rounded-full bg-[#0F172A] px-7 text-[14px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(15,23,42,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-[0_18px_36px_-12px_rgba(37,99,235,0.5)]"
               >
                 Register Now
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
               </Link>
               <Link
-                to="/events"
-                className="inline-flex h-[50px] min-w-[194px] items-center justify-center rounded-full border border-[#C9AE96] bg-[#FAF6EE]/80 px-7 text-[14px] font-semibold text-[#2B211B] shadow-[0_10px_24px_-16px_rgba(43,33,27,0.28),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1F7A8C]/60 hover:bg-[#FAF6EE] hover:text-[#1F7A8C]"
+                to="/problems"
+                className="inline-flex h-[50px] min-w-[194px] items-center justify-center rounded-full border border-[#DCE1EA] bg-white/95 px-7 text-[14px] font-semibold text-[#0B0F19] shadow-[0_10px_24px_-16px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/45 hover:bg-white hover:text-[#2563EB]"
               >
-                View Challenges
+                View Problems
               </Link>
             </div>
 
@@ -551,36 +561,35 @@ export const Home: React.FC = () => {
                 <div
                   ref={statsFloatRef}
                   onMouseMove={handleCardSpot}
-                  className="group relative overflow-hidden rounded-2xl border border-[#C9AE96]/55 bg-[#FAF6EE]/84 px-4 py-4 shadow-[0_18px_46px_-26px_rgba(43,33,27,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#1F7A8C]/45 hover:bg-[#FAF6EE]/95 sm:px-5 sm:py-4"
+                  className="group relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/95 px-4 py-4 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.06),0_14px_30px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#D97706]/45 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_24px_48px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] sm:px-5 sm:py-4"
                 >
-                  {/* Subtle restrained cursor specular glow */}
                   <div
                     className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     style={{
                       background:
-                        'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,252,245,0.7), rgba(183,101,73,0.06) 48%, transparent 74%)',
+                        'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.85), rgba(217,119,6,0.06) 48%, transparent 74%)',
                     }}
                     aria-hidden="true"
                   />
 
-                  <div className="relative grid grid-cols-5 divide-x divide-[#D9C5AD]/80">
+                  <div className="relative grid grid-cols-5 divide-x divide-[#E2E8F0]">
                     {STATS.map((stat, idx) => (
                       <div
                         key={stat.label}
                         className="flex min-w-0 flex-col items-center justify-start px-1.5 text-center transition-transform duration-300 hover:-translate-y-0.5 sm:px-2"
                       >
                         <stat.icon
-                          className={`h-4 w-4 stroke-[1.75] ${
-                            idx % 2 === 0 ? 'text-[#B76549]' : 'text-[#1F7A8C]'
+                          className={`h-4 w-4 stroke-[1.9] ${
+                            idx % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
                           }`}
                         />
                         <span
-                          className="mt-2 text-[17px] font-bold leading-tight tabular-nums tracking-[-0.03em] text-[#2B211B] sm:text-[21px]"
+                          className="mt-2 text-[17px] font-bold leading-tight tabular-nums tracking-[-0.03em] text-[#0F172A] sm:text-[21px]"
                           style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
                         >
                           {stat.value}
                         </span>
-                        <span className="mt-1 min-h-7 font-['JetBrains_Mono'] text-[9px] font-medium uppercase leading-[1.35] tracking-[0.05em] text-[#6B5A4E] sm:text-[9.5px]">
+                        <span className="mt-1 min-h-7 font-['JetBrains_Mono'] text-[9px] font-medium uppercase leading-[1.35] tracking-[0.05em] text-[#475569] sm:text-[9.5px]">
                           {stat.label}
                         </span>
                       </div>
@@ -608,17 +617,17 @@ export const Home: React.FC = () => {
         className="pointer-events-none absolute bottom-5 left-5 top-[88px] z-[25] hidden w-[56%] max-w-[800px] md:block"
         style={{ opacity: 0, visibility: 'hidden' }}
       >
-        {/* Top rope eyelet & unbroken central rope connecting all cards to the overhead hoist */}
+        {/* Top rope eyelet & unbroken central cyber-cable connecting all cards to the overhead hoist */}
         <div
           className="pointer-events-none absolute -top-3 bottom-0 left-1/2 z-[0] flex -translate-x-1/2 flex-col items-center"
           aria-hidden="true"
         >
-          <span className="h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[#B76549] bg-[#F7F2E9] shadow-[0_2px_6px_rgba(81,66,57,0.3)]" />
+          <span className="h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[#2563EB] bg-white shadow-[0_2px_8px_rgba(37,99,235,0.4)]" />
           <span
             className="h-full w-[4px] rounded-full opacity-85"
             style={{
               backgroundImage:
-                'repeating-linear-gradient(135deg, #D9B082 0px, #D9B082 4px, #A96D58 4px, #A96D58 8px)',
+                'repeating-linear-gradient(135deg, #38BDF8 0px, #38BDF8 4px, #2563EB 4px, #2563EB 8px)',
             }}
           />
         </div>
@@ -629,27 +638,30 @@ export const Home: React.FC = () => {
           style={{ marginBottom: 'clamp(42px, calc(15vh - 64px), 68px)' }}
         >
           <h2
-            className="inline-block rounded-lg bg-[#EFE4D3]/90 pr-3 text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-none tracking-[-0.035em] text-[#2B211B] backdrop-blur-xs"
+            className="inline-block rounded-lg bg-[#F6F7F9]/90 pr-3 text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-none tracking-[-0.035em] text-[#0B0F19] backdrop-blur-xs"
             style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
           >
-            EVENT <span className="text-[#B76549]">TIMELINE</span>
+            EVENT{' '}
+            <span className="bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706] bg-clip-text text-transparent">
+              TIMELINE
+            </span>
           </h2>
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#C9AE96]/80 bg-[#FAF6EE]/95 px-3.5 py-1 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1F7A8C] shadow-[0_6px_16px_-10px_rgba(43,33,27,0.22)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#B76549]" aria-hidden="true" />
+          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#525C6D] shadow-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />
             CODE &amp; CREATE HACKATHON • SCHEDULE
           </p>
         </div>
 
         <div className="relative z-[1]">
-          {/* Braided central rope spine that all timeline cards hang from */}
+          {/* Braided central cable spine that all timeline cards hang from */}
           <div
             ref={timelineLineRef}
-            className="absolute -top-6 bottom-0 w-[5px] rounded-full shadow-[0_2px_8px_rgba(43,33,27,0.22)]"
+            className="absolute -top-6 bottom-0 w-[5px] rounded-full shadow-[0_2px_10px_rgba(15,23,42,0.2)]"
             style={{
               left: 'calc(50% - 2.5px)',
               transformOrigin: 'top center',
               backgroundImage:
-                'repeating-linear-gradient(135deg, #D9B082 0px, #D9B082 4px, #A96D58 4px, #A96D58 8px)',
+                'repeating-linear-gradient(135deg, #2563EB 0px, #2563EB 4px, #D97706 4px, #D97706 8px)',
             }}
           />
           <div className="flex flex-col" style={{ gap: 'min(0.9vh, 8px)' }}>
@@ -663,29 +675,33 @@ export const Home: React.FC = () => {
                   style={{ height: 'min(8.5vh, 78px)' }}
                 >
                   <article
-                    className={`timeline-card relative z-[2] min-h-[88px] w-full max-w-[260px] rounded-xl border border-[#C9AE96]/65 bg-[#FAF6EE]/90 px-3.5 py-2.5 shadow-[0_14px_30px_-16px_rgba(43,33,27,0.24),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md ${
+                    className={`timeline-card relative z-[2] min-h-[88px] w-full max-w-[260px] rounded-xl border border-[#E2E6EE] bg-white/96 px-3.5 py-2.5 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.06),0_14px_30px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] backdrop-blur-xl ${
                       leftSide
                         ? 'col-start-1 ml-auto pr-7 text-right'
                         : 'col-start-3 mr-auto pl-7 text-left'
                     }`}
                   >
-                    <p className="font-['JetBrains_Mono'] text-[11px] font-bold leading-tight tracking-[0.06em] text-[#B76549] sm:text-[12px]">
+                    <p
+                      className={`font-['JetBrains_Mono'] text-[11px] font-bold leading-tight tracking-[0.06em] sm:text-[12px] ${
+                        index % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
+                      }`}
+                    >
                       {event.time}
                     </p>
                     <h3
-                      className="mt-0.5 text-[15px] font-bold leading-tight text-[#2B211B] sm:text-[16.5px]"
+                      className="mt-0.5 text-[15px] font-bold leading-tight text-[#0B0F19] sm:text-[16.5px]"
                       style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
                     >
                       {event.title}
                     </h3>
-                    <p className="mt-1 text-[11.5px] leading-[1.3] text-[#6B5A4E] sm:text-[12.5px]">
+                    <p className="mt-1 text-[11.5px] leading-[1.3] text-[#475569] sm:text-[12.5px]">
                       {event.description}
                     </p>
                   </article>
                   <div className="relative col-start-2 row-start-1 flex h-full items-center">
                     <span
-                      className={`absolute z-[2] h-3.5 w-3.5 rounded-full border-2 border-[#FAF6EE] shadow-[0_0_10px_rgba(31,122,140,0.45)] ${
-                        index % 2 === 0 ? 'bg-[#B76549]' : 'bg-[#1F7A8C]'
+                      className={`absolute z-[2] h-3.5 w-3.5 rounded-full border-2 border-white shadow-[0_2px_8px_rgba(15,23,42,0.28)] ${
+                        index % 2 === 0 ? 'bg-[#2563EB]' : 'bg-[#D97706]'
                       }`}
                       style={{ left: 'calc(50% - 7px)' }}
                     />
@@ -703,8 +719,8 @@ export const Home: React.FC = () => {
                             ? 'M90 24H0 M62 24V9H30'
                             : 'M0 24H90 M28 24V9H60'
                         }
-                        stroke={index % 2 === 0 ? '#B76549' : '#1F7A8C'}
-                        strokeOpacity="0.8"
+                        stroke={index % 2 === 0 ? '#2563EB' : '#D97706'}
+                        strokeOpacity="0.82"
                         strokeWidth="1.6"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -713,11 +729,11 @@ export const Home: React.FC = () => {
                         cx={leftSide ? '30' : '60'}
                         cy="9"
                         r="2.5"
-                        fill={index % 2 === 0 ? '#D9822B' : '#1F7A8C'}
+                        fill={index % 2 === 0 ? '#2563EB' : '#D97706'}
                       />
                     </svg>
                     <div
-                      className={`timeline-icon absolute top-1/2 z-[3] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9AE96]/70 text-[#2B211B] shadow-[0_10px_20px_-10px_rgba(43,33,27,0.3),inset_0_1px_0_rgba(255,255,255,0.85)] ${
+                      className={`timeline-icon absolute top-1/2 z-[3] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2E6EE] text-[#0B0F19] shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),0_12px_24px_-8px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] ${
                         leftSide
                           ? 'left-0 -translate-x-1/2'
                           : 'right-0 translate-x-1/2'
@@ -725,13 +741,13 @@ export const Home: React.FC = () => {
                       style={{
                         background:
                           index % 2 === 0
-                            ? 'linear-gradient(135deg, #FAF6EE 0%, #F0D2BF 60%, #E5B99E 100%)'
-                            : 'linear-gradient(135deg, #FAF6EE 0%, #D9ECEF 60%, #BEE0E6 100%)',
+                            ? 'linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 65%, #DBEAFE 100%)'
+                            : 'linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 65%, #FEF3C7 100%)',
                       }}
                     >
                       <EventIcon
                         className={`h-4.5 w-4.5 stroke-[1.9] ${
-                          index % 2 === 0 ? 'text-[#B76549]' : 'text-[#1F7A8C]'
+                          index % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
                         }`}
                         aria-hidden="true"
                       />
@@ -745,28 +761,36 @@ export const Home: React.FC = () => {
       </div>
     </section>
     <section
-      className="relative bg-[#EDE2D1] px-5 py-16 text-[#514239] md:hidden"
+      className="relative bg-[#F6F7F9] px-5 py-16 text-[#0B0F19] md:hidden"
       aria-label="Event timeline"
     >
       <div className="mx-auto max-w-xl">
-        <p className="font-['JetBrains_Mono'] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b76648]">
+        <p className="font-['JetBrains_Mono'] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2563EB]">
           CODE &amp; CREATE HACKATHON • SCHEDULE
         </p>
         <h2 className="mt-2 text-2xl font-bold tracking-[0.06em]">EVENT TIMELINE</h2>
 
         <div className="relative mt-7 space-y-3 pl-7">
-          <div className="absolute bottom-3 left-[9px] top-3 w-px bg-gradient-to-b from-[#E8D5B7]/70 via-[#A96D58] to-[#C77B5B]/70" />
-          {TIMELINE_EVENTS.map((event) => (
+          <div className="absolute bottom-3 left-[9px] top-3 w-px bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#D97706]" />
+          {TIMELINE_EVENTS.map((event, idx) => (
             <article
               key={event.time}
-              className="relative rounded-xl border border-[#D9C5AD] bg-[#F7F2E9]/85 p-3 shadow-[0_8px_24px_-16px_rgba(81,66,57,0.2)] backdrop-blur-md"
+              className="relative rounded-xl border border-[#E2E6EE] bg-white/95 p-3 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.06),0_12px_26px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md"
             >
-              <span className="absolute -left-[23px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border border-[#A96D58] bg-[#EDE2D1]" />
-              <p className="font-['JetBrains_Mono'] text-[10px] font-semibold tracking-[0.08em] text-[#b76648]">
+              <span
+                className={`absolute -left-[23px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 bg-white ${
+                  idx % 2 === 0 ? 'border-[#2563EB]' : 'border-[#D97706]'
+                }`}
+              />
+              <p
+                className={`font-['JetBrains_Mono'] text-[10px] font-semibold tracking-[0.08em] ${
+                  idx % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
+                }`}
+              >
                 {event.time}
               </p>
-              <h3 className="mt-1 text-sm font-semibold text-[#594638]">{event.title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#6d5c4e]">
+              <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">{event.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#475569]">
                 {event.description}
               </p>
             </article>

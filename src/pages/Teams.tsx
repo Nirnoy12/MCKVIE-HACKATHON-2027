@@ -181,7 +181,7 @@ export const Teams: React.FC = () => {
             <HeroLayer depth={1} still={!cinema}>
               <div role="heading" aria-level={1} className="team-title">
                 <BlurText text="The crew behind" delay={90} />
-                <BlurText text="2K27" animateBy="letters" delay={90} className="text-[#9a4f36]" />
+                <BlurText text="2K27" animateBy="letters" delay={90} className="text-[#2563EB]" />
               </div>
             </HeroLayer>
             <HeroLayer depth={0.5} still={!cinema}>
