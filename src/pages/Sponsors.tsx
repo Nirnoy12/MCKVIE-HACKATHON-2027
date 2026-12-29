@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  Building2, Sparkles, Check, ArrowRight, ArrowLeft, Download,
+  Building2, Sparkles, Check, ArrowRight, ArrowLeft,
   Users, School, Globe2, Clock, Mail, Phone, Crown,
-  Target, Rocket, Handshake, Quote, ChevronDown,
+  Target, Rocket, Handshake, Quote, ShieldCheck, Clock3, FileDown,
 } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
@@ -27,6 +27,12 @@ const METRICS = [
   { icon: School, stat: '50+', label: 'Colleges represented', note: 'previous edition' },
   { icon: Globe2, stat: '100+', label: 'Participants outside MCKVIE', note: 'previous edition' },
   { icon: Clock, stat: '12 hrs', label: 'Continuous hacking', note: 'previous edition' },
+];
+
+const TRUST_SIGNALS = [
+  { icon: ShieldCheck, label: 'Confirmed by the organizing committee' },
+  { icon: Clock3, label: 'Response within ~1 business day' },
+  { icon: Users, label: '50+ colleges reached last edition' },
 ];
 
 const REASONS = [
@@ -222,8 +228,12 @@ const CUSTOM_TIERS = [
    as the Home page. toggleActions "play reverse play reverse"
    means it plays forward on the way down AND reverses on the
    way back up, exactly like the Home page's pinned timeline.
+   Premium pass: longer travel distance, a touch of blur-in and
+   a slightly slower, heavier custom ease for more "weight".
    ============================================================ */
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
+
+const PREMIUM_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'; // expo-out — slow start blends into a soft settle
 
 const Reveal: React.FC<{
   children: React.ReactNode;
@@ -240,10 +250,10 @@ const Reveal: React.FC<{
     if (reduced) return;
 
     const from: gsap.TweenVars =
-      variant === 'left' ? { x: -46, opacity: 0 }
-      : variant === 'right' ? { x: 46, opacity: 0 }
-      : variant === 'scale' ? { scale: 0.93, opacity: 0 }
-      : { y: 38, opacity: 0 };
+      variant === 'left' ? { x: -64, opacity: 0, filter: 'blur(6px)' }
+      : variant === 'right' ? { x: 64, opacity: 0, filter: 'blur(6px)' }
+      : variant === 'scale' ? { scale: 0.9, opacity: 0, filter: 'blur(8px)' }
+      : { y: 56, opacity: 0, filter: 'blur(6px)' };
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -254,9 +264,10 @@ const Reveal: React.FC<{
           y: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.75,
-          delay: delay * 0.07,
-          ease: 'power3.out',
+          filter: 'blur(0px)',
+          duration: 0.9,
+          delay: delay * 0.08,
+          ease: PREMIUM_EASE,
           scrollTrigger: {
             trigger: el,
             start: 'top 88%',
@@ -381,104 +392,46 @@ const GridLogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
   </div>
 );
 
-/* ============================================================
-   FEATURED SPONSOR SPOTLIGHT — carousel, glass card, fade/slide
-   on every prev/next/dot interaction.
-   ============================================================ */
-const SpotlightCarousel: React.FC<{ items: SpotlightEntry[] }> = ({ items }) => {
-  const [index, setIndex] = useState(0);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const total = items.length;
+/** Scroll-triggered count-up for the metric numbers — fires once, counts from 0 to the real value. */
+const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
+  const ref = useRef<HTMLParagraphElement>(null);
 
-  const animateTo = (next: number) => {
-    const el = contentRef.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setIndex(next);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const match = value.match(/^([^\d]*)(\d+)(.*)$/);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!match || reduced) {
+      el.textContent = value;
       return;
     }
-    gsap.to(el, {
-      opacity: 0,
-      y: 8,
-      duration: 0.18,
-      ease: 'power2.in',
-      onComplete: () => {
-        setIndex(next);
-        gsap.fromTo(el, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
-      },
-    });
-  };
+    const [, prefix, numStr, suffix] = match;
+    const target = parseInt(numStr, 10);
+    const counter = { val: 0 };
+    el.textContent = `${prefix}0${suffix}`;
 
-  const go = (dir: number) => animateTo((index + dir + total) % total);
-  const current = items[index];
-  const hasRealLink = current.link && current.link !== '#';
+    const ctx = gsap.context(() => {
+      gsap.to(counter, {
+        val: target,
+        duration: 1.6,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 90%',
+          toggleActions: 'play none none none',
+        },
+        onUpdate: () => {
+          el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
+        },
+      });
+    });
+    return () => ctx.revert();
+  }, [value]);
 
   return (
-    <div className={`${GLASS} p-5 sm:p-8`}>
-      <div ref={contentRef} className="grid md:grid-cols-[260px_1fr] gap-6 sm:gap-8 items-center">
-        <div
-          onMouseMove={handleCardSpot}
-          className="group relative bg-white/90 border-2 border-[#F0C9A6] rounded-xl h-40 sm:h-48 flex items-center justify-center p-6 overflow-hidden"
-        >
-          <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-          {current.logo ? (
-            <img
-              src={current.logo}
-              alt={`${current.name} logo`}
-              className="relative max-h-20 sm:max-h-24 max-w-[85%] object-contain"
-              style={current.boost ? { transform: `scale(${current.boost})` } : undefined}
-              loading="lazy"
-            />
-          ) : (
-            <span className="relative text-base font-bold text-[#514239] text-center">{current.name}</span>
-          )}
-        </div>
-
-        <div>
-          <h3 className="font-['Orbitron'] text-base sm:text-lg font-bold text-[#514239] mb-2">{current.name}</h3>
-          <p className="text-sm text-[#827367] leading-relaxed">{current.description}</p>
-          {hasRealLink && (
-            <a
-              href={current.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B76549] underline underline-offset-4 hover:text-[#8f4e36] transition-colors mt-4"
-            >
-              Visit official page <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-center gap-4 mt-6 sm:mt-7">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          aria-label="Previous sponsor"
-          className="w-9 h-9 rounded-full border border-[#D9C5AD] flex items-center justify-center text-[#514239] transition-all duration-200 hover:bg-[#B76549] hover:text-[#F7F2E9] hover:border-[#B76549] hover:scale-110 active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </button>
-        <div className="flex items-center gap-2">
-          {items.map((it, i) => (
-            <button
-              key={it.id}
-              type="button"
-              onClick={() => animateTo(i)}
-              aria-label={`Go to ${it.name}`}
-              className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-[#B76549]' : 'w-2 bg-[#D9C5AD] hover:bg-[#C7A98B]'}`}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label="Next sponsor"
-          className="w-9 h-9 rounded-full border border-[#D9C5AD] flex items-center justify-center text-[#514239] transition-all duration-200 hover:bg-[#B76549] hover:text-[#F7F2E9] hover:border-[#B76549] hover:scale-110 active:scale-95"
-        >
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
-    </div>
+    <p ref={ref} className="relative font-['Orbitron'] text-xl sm:text-2xl font-black text-[#514239]">
+      {value}
+    </p>
   );
 };
 
@@ -541,47 +494,36 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
 };
 
 export const Sponsors: React.FC = () => {
-  const [downloaded, setDownloaded] = useState(false);
   const heroImgFloatRef = useRef<HTMLDivElement>(null);
 
-  // Idle float on the hero mascot, matching the Home page's card float loops.
+  // Mascot: a playful pop-in on page load (scale + rotate settle), then the idle float loop,
+  // matching the Home page's card float loops — slowed down a touch for a calmer, heavier feel.
   useEffect(() => {
     const el = heroImgFloatRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const tween = gsap.to(el, { y: -6, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+
+    let floatTween: gsap.core.Tween | undefined;
+    const entrance = gsap.fromTo(
+      el,
+      { scale: 0.55, rotate: -14, opacity: 0 },
+      {
+        scale: 1,
+        rotate: 0,
+        opacity: 1,
+        duration: 0.95,
+        delay: 0.2,
+        ease: 'back.out(1.6)',
+        onComplete: () => {
+          floatTween = gsap.to(el, { y: -6, duration: 4.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        },
+      }
+    );
     return () => {
-      tween.kill();
-      gsap.set(el, { clearProps: 'transform' });
+      entrance.kill();
+      floatTween?.kill();
+      gsap.set(el, { clearProps: 'transform,opacity' });
     };
   }, []);
-
-  const downloadBrochure = () => {
-    const lines = [
-      'MCKVIE HACKATHON 2K27 - SPONSORSHIP PROSPECTUS & PARTNERSHIP PACKAGES',
-      'MCKV Institute of Engineering, Liluah, Howrah - 711204',
-      '13 March 2027',
-      '',
-      'PARTNERSHIP PACKAGES',
-      ...TIERS.flatMap((t) => [t.name, ...t.benefits.map((b) => '  - ' + b), '']),
-      'CUSTOM PACKAGES',
-      ...CUSTOM_TIERS.map((c) => '  - ' + c.label + ': ' + c.benefit),
-      '',
-      'CONTACT',
-      'Email: ' + GENERAL_EMAIL,
-      ...CONTACTS.map((c) => c.name + ': ' + c.phone),
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const element = document.createElement('a');
-    element.href = url;
-    element.download = 'MCKVIE_Hackathon_2027_Sponsorship_Prospectus.txt';
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-    URL.revokeObjectURL(url);
-    setDownloaded(true);
-    window.setTimeout(() => setDownloaded(false), 3000);
-  };
 
   const titleTier = TIERS.find((t) => t.highlight)!;
   const midTiers = TIERS.filter((t) => t.slug === 'diamond' || t.slug === 'gold');
@@ -589,6 +531,13 @@ export const Sponsors: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-clip pt-24 sm:pt-28 pb-16 sm:pb-20 bg-[#EDE2D1]">
+      {/* Soft atmospheric color blobs behind the hero — depth, matching the Home page's layered background. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-24 -left-20 w-[320px] h-[320px] rounded-full bg-[#B76549]/18 blur-[90px]" />
+        <div className="absolute top-16 right-[-60px] w-[380px] h-[380px] rounded-full bg-[#A96D58]/14 blur-[110px]" />
+        <div className="absolute top-72 left-1/3 w-[260px] h-[260px] rounded-full bg-[#D9C5AD]/25 blur-[80px]" />
+      </div>
+
       <div className="container-x relative-z px-4 sm:px-6">
 
         {/* ================= HERO — compact ================= */}
@@ -614,19 +563,31 @@ export const Sponsors: React.FC = () => {
                   <a href="#tiers" className="btn btn--hot justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95" data-magnetic>
                     <Sparkles className="w-4 h-4" /> Explore packages
                   </a>
-                  <button
-                    type="button"
-                    onClick={downloadBrochure}
+                  <a
+                    href="https://drive.google.com/file/d/16Hk9du650o3gwZhAwRHccBPGCgsI9XEd/view?usp=drivesdk"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="btn btn--ghost justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95"
                   >
-                    <Download className="w-4 h-4" /> {downloaded ? 'Downloaded' : 'Download prospectus'}
-                  </button>
+                    <FileDown className="w-4 h-4" /> Download Brochure
+                  </a>
+                </div>
+                <div className="flex flex-col gap-1.5 mt-5">
+                  {TRUST_SIGNALS.map((t) => (
+                    <div key={t.label} className="flex items-center gap-2 text-xs text-[#827367]">
+                      <t.icon className="w-3.5 h-3.5 text-[#B76549] shrink-0" />
+                      <span>{t.label}</span>
+                    </div>
+                  ))}
                 </div>
               </Reveal>
 
               <Reveal variant="right" delay={2}>
-                <div className="flex items-center gap-3 sm:gap-4">
-                  <div ref={heroImgFloatRef} className="relative bg-white/90 border-2 border-[#F0C9A6] rounded-xl overflow-hidden h-28 w-28 sm:h-36 sm:w-36 shrink-0">
+                <div className="flex items-center gap-2.5 sm:gap-3.5">
+                  <div
+                    ref={heroImgFloatRef}
+                    className="relative bg-white/90 border-2 border-[#F0C9A6] rounded-xl overflow-hidden h-32 w-32 sm:h-44 sm:w-44 shrink-0 transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
+                  >
                     <img
                       src={ASSETS.mascotMinionChampion}
                       alt="MCKVIE Hackathon mascot lifting the trophy"
@@ -636,13 +597,13 @@ export const Sponsors: React.FC = () => {
                   </div>
                   <div
                     onMouseMove={handleCardSpot}
-                    className="group relative flex-1 bg-white/70 border border-[#F0C9A6] rounded-xl p-3.5 sm:p-4 overflow-hidden transition-transform duration-300 hover:-translate-y-1"
+                    className="group relative flex-1 min-w-0 bg-white/70 border border-[#F0C9A6] rounded-xl p-4 sm:p-5 overflow-hidden transition-transform duration-300 hover:-translate-y-1"
                   >
                     <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                    <p className="relative font-['Orbitron'] text-base sm:text-lg font-black text-[#B76549]">13 March</p>
+                    <p className="relative font-['Orbitron'] text-lg sm:text-xl font-black text-[#B76549]">13 March</p>
                     <p className="relative mono-label mt-0.5">Tentative date · 2027</p>
                     <div className="relative h-px bg-[#C7A98B] my-2" />
-                    <p className="relative text-xs text-[#827367] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
+                    <p className="relative text-xs sm:text-sm text-[#827367] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
                   </div>
                 </div>
               </Reveal>
@@ -699,7 +660,7 @@ export const Sponsors: React.FC = () => {
                   <m.icon className="w-[18px] h-[18px] text-[#B76549]" />
                   <span className="mono-label tabular-nums">0{i + 1}</span>
                 </div>
-                <p className="relative font-['Orbitron'] text-xl sm:text-2xl font-black text-[#514239]">{m.stat}</p>
+                <CountUpStat value={m.stat} />
                 <p className="relative text-xs font-semibold text-[#B76549] mt-1 mb-1">{m.label}</p>
                 {m.note && <p className="relative mono-label">{m.note}</p>}
               </div>
@@ -707,21 +668,8 @@ export const Sponsors: React.FC = () => {
           ))}
         </div>
 
-        {/* ================= FEATURED SPONSOR SPOTLIGHT ================= */}
-        <section className="mt-12 sm:mt-16">
-          <Reveal variant="left">
-            <div className="flex items-center gap-3 mb-5 sm:mb-6">
-              <span className="chip chip--hot">Sponsor spotlight</span>
-              <div className="h-px flex-1 bg-[#C7A98B]" />
-            </div>
-          </Reveal>
-          <Reveal variant="scale">
-            <SpotlightCarousel items={SPOTLIGHT} />
-          </Reveal>
-        </section>
-
         {/* ================= PAST SPONSORS — 3-per-row logo grid ================= */}
-        <section className="mt-10 sm:mt-12">
+        <section className="mt-12 sm:mt-16">
           <Reveal variant="left">
             <div className="flex items-center gap-3 mb-5 sm:mb-6">
               <span className="chip chip--hot">Past sponsors</span>
