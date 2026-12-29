@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  Building2, Sparkles, Check, ArrowRight, ArrowLeft, Download,
+  Building2, Sparkles, Check, ArrowRight,
   Users, School, Globe2, Clock, Mail, Phone, Crown,
-  Target, Rocket, Handshake, Quote, ChevronDown,
+  Target, Rocket, Handshake, Quote, ShieldCheck, Clock3, FileDown,
 } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
@@ -27,6 +27,12 @@ const METRICS = [
   { icon: School, stat: '50+', label: 'Colleges represented', note: 'previous edition' },
   { icon: Globe2, stat: '100+', label: 'Participants outside MCKVIE', note: 'previous edition' },
   { icon: Clock, stat: '12 hrs', label: 'Continuous hacking', note: 'previous edition' },
+];
+
+const TRUST_SIGNALS = [
+  { icon: ShieldCheck, label: 'Confirmed by the organizing committee' },
+  { icon: Clock3, label: 'Response within ~1 business day' },
+  { icon: Users, label: '50+ colleges reached last edition' },
 ];
 
 const REASONS = [
@@ -72,71 +78,6 @@ const PAST_PARTNERS: PastEntry[] = [
   { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Student developer community partner.', logo: ASSETS.logoGdgAot, boost: 1.18 },
   { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Collaborative campus tech community.', logo: ASSETS.logoGdgIem, boost: 1.18 },
   { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Student developer community, Kolkata.', logo: ASSETS.logoGdgStcet, boost: 1.18 },
-];
-
-interface SpotlightEntry extends PastEntry {
-  description: string;
-  link?: string;
-}
-
-const SPOTLIGHT: SpotlightEntry[] = [
-  {
-    id: 'time',
-    name: 'T.I.M.E.',
-    tagline: '',
-    logo: ASSETS.logoTime,
-    description:
-      "T.I.M.E. has spent decades helping students prepare for competitive exams and plan their academic futures with confidence. As a sponsor of MCKVIE Hackathon, they continue that mission by supporting young developers early in their careers — encouraging the same discipline and ambition that goes into cracking a tough entrance exam.",
-    link: 'https://www.time4education.com/',
-  },
-  {
-    id: 'imperial',
-    name: 'Imperial Overseas Educational Consultants',
-    tagline: '',
-    logo: ASSETS.logoImperial,
-    boost: 1.22,
-    description:
-      'Imperial Overseas works with students across the region who dream of studying abroad, guiding them through university selection, applications and visas. Their support for MCKVIE Hackathon reflects a shared belief: that talented students deserve a clear path to global opportunity, whether that path runs through a classroom or a 12-hour hackathon.',
-    link: '#', // TODO: add Imperial Overseas' official website link here
-  },
-  {
-    id: 'iete',
-    name: 'IETE',
-    tagline: '',
-    logo: ASSETS.logoIete,
-    boost: 1.2,
-    description:
-      "The Institution of Electronics and Telecommunication Engineers is one of India's most respected professional bodies, representing engineers across electronics, telecom and allied fields. Their partnership brings decades of technical credibility to MCKVIE Hackathon and connects student builders to a much larger professional community.",
-    link: 'https://www.iete.org/',
-  },
-  {
-    id: 'perplexity',
-    name: 'Perplexity',
-    tagline: '',
-    logo: ASSETS.logoPerplexity,
-    boost: 1.35,
-    description:
-      "Perplexity is reshaping how people search for and understand information, using AI to deliver direct, well-sourced answers instead of a list of links. By backing MCKVIE Hackathon, they're investing in the next generation of builders who are already growing up with AI as a everyday tool rather than a novelty.",
-    link: 'https://www.perplexity.ai/',
-  },
-  {
-    id: 'kompath',
-    name: 'Kompath Printing House',
-    tagline: '',
-    logo: ASSETS.logoKompath,
-    description:
-      'Every banner, poster and piece of merchandise that gives MCKVIE Hackathon its on-ground identity passes through Kompath Printing House. Their craftsmanship turns a digital design into something hackers can actually hold, wear and remember long after the weekend ends.',
-    link: '#', // TODO: add Kompath Printing House's official website / page link here
-  },
-  {
-    id: 'ktech',
-    name: 'K-Tech',
-    tagline: '',
-    logo: ASSETS.logoKtech,
-    description:
-      'K-Tech focuses on practical, hands-on technical training that bridges the gap between classroom theory and real-world skill. Their support for MCKVIE Hackathon lines up naturally with their mission — giving students a high-pressure, real environment to apply exactly the kind of skills they train people to build.',
-    link: '#', // TODO: add K-Tech's official website / page link here
-  },
 ];
 
 interface TierData {
@@ -218,10 +159,7 @@ const CUSTOM_TIERS = [
 ];
 
 /* ============================================================
-   BIDIRECTIONAL SCROLL REVEAL — GSAP ScrollTrigger, same engine
-   as the Home page. toggleActions "play reverse play reverse"
-   means it plays forward on the way down AND reverses on the
-   way back up, exactly like the Home page's pinned timeline.
+   BIDIRECTIONAL SCROLL REVEAL — GSAP ScrollTrigger
    ============================================================ */
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
 
@@ -276,7 +214,7 @@ const Reveal: React.FC<{
   );
 };
 
-/** Headline with a left-to-right "ink reveal" sweep, tied to the same bidirectional scroll trigger. */
+/** Headline with a left-to-right "ink reveal" sweep, tied to bidirectional scroll trigger. */
 const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef<HTMLSpanElement>(null);
@@ -313,14 +251,14 @@ const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> 
   return (
     <div ref={wrapRef} className={`relative inline-block ${className}`}>
       <span aria-hidden className="text-[#CBD5E1]">{children}</span>
-      <span ref={inkRef} className="absolute inset-0 overflow-hidden whitespace-nowrap text-[#0F172A]" style={{ width: 0 }}>
+      <span ref={inkRef} className="absolute inset-0 overflow-hidden whitespace-nowrap text-[#0B0F19]" style={{ width: 0 }}>
         {children}
       </span>
     </div>
   );
 };
 
-/** Cursor-spotlight tracker — same technique as the Home page's countdown/stats cards. */
+/** Cursor-spotlight tracker */
 const handleCardSpot = (e: React.MouseEvent<HTMLDivElement>) => {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
@@ -358,8 +296,7 @@ const SectionFrame: React.FC<{ children: React.ReactNode; className?: string }> 
 );
 
 /* ============================================================
-   REUSABLE: logo-only grid card — glass surface, bigger logos,
-   cursor spotlight + lift on hover.
+   REUSABLE: logo-only grid card
    ============================================================ */
 const GridLogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
   <div
@@ -376,113 +313,55 @@ const GridLogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
         loading="lazy"
       />
     ) : (
-      <span className="relative text-sm font-semibold text-[#0F172A] text-center px-2">{entry.name}</span>
+      <span className="relative text-sm font-semibold text-[#0B0F19] text-center px-2">{entry.name}</span>
     )}
   </div>
 );
 
-/* ============================================================
-   FEATURED SPONSOR SPOTLIGHT — carousel, glass card, fade/slide
-   on every prev/next/dot interaction.
-   ============================================================ */
-const SpotlightCarousel: React.FC<{ items: SpotlightEntry[] }> = ({ items }) => {
-  const [index, setIndex] = useState(0);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const total = items.length;
+/** Scroll-triggered count-up for the metric numbers */
+const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
+  const ref = useRef<HTMLParagraphElement>(null);
 
-  const animateTo = (next: number) => {
-    const el = contentRef.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setIndex(next);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const match = value.match(/^([^\d]*)(\d+)(.*)$/);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!match || reduced) {
+      el.textContent = value;
       return;
     }
-    gsap.to(el, {
-      opacity: 0,
-      y: 8,
-      duration: 0.18,
-      ease: 'power2.in',
-      onComplete: () => {
-        setIndex(next);
-        gsap.fromTo(el, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
-      },
-    });
-  };
+    const [, prefix, numStr, suffix] = match;
+    const target = parseInt(numStr, 10);
+    const counter = { val: 0 };
+    el.textContent = `${prefix}0${suffix}`;
 
-  const go = (dir: number) => animateTo((index + dir + total) % total);
-  const current = items[index];
-  const hasRealLink = current.link && current.link !== '#';
+    const ctx = gsap.context(() => {
+      gsap.to(counter, {
+        val: target,
+        duration: 1.6,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 90%',
+          toggleActions: 'play none none none',
+        },
+        onUpdate: () => {
+          el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
+        },
+      });
+    });
+    return () => ctx.revert();
+  }, [value]);
 
   return (
-    <div className={`${GLASS} p-5 sm:p-8`}>
-      <div ref={contentRef} className="grid md:grid-cols-[260px_1fr] gap-6 sm:gap-8 items-center">
-        <div
-          onMouseMove={handleCardSpot}
-          className="group relative bg-white border border-[#CBD5E1] rounded-2xl h-40 sm:h-48 flex items-center justify-center p-6 overflow-hidden shadow-sm"
-        >
-          <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-          {current.logo ? (
-            <img
-              src={current.logo}
-              alt={`${current.name} logo`}
-              className="relative max-h-20 sm:max-h-24 max-w-[85%] object-contain"
-              style={current.boost ? { transform: `scale(${current.boost})` } : undefined}
-              loading="lazy"
-            />
-          ) : (
-            <span className="relative text-base font-bold text-[#0F172A] text-center">{current.name}</span>
-          )}
-        </div>
-
-        <div>
-          <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-[#0F172A] mb-2">{current.name}</h3>
-          <p className="text-sm text-[#475569] leading-relaxed">{current.description}</p>
-          {hasRealLink && (
-            <a
-              href={current.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] underline underline-offset-4 hover:text-[#1D4ED8] transition-colors mt-4"
-            >
-              Visit official page <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-center gap-4 mt-6 sm:mt-7">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          aria-label="Previous sponsor"
-          className="w-9 h-9 rounded-full border border-[#DCE1EA] bg-white flex items-center justify-center text-[#0B0F19] transition-all duration-200 hover:bg-[#0F172A] hover:text-white hover:border-[#0F172A] hover:scale-110 active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </button>
-        <div className="flex items-center gap-2">
-          {items.map((it, i) => (
-            <button
-              key={it.id}
-              type="button"
-              onClick={() => animateTo(i)}
-              aria-label={`Go to ${it.name}`}
-              className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-[#0F172A]' : 'w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]'}`}
-            />
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label="Next sponsor"
-          className="w-9 h-9 rounded-full border border-[#DCE1EA] bg-white flex items-center justify-center text-[#0B0F19] transition-all duration-200 hover:bg-[#0F172A] hover:text-white hover:border-[#0F172A] hover:scale-110 active:scale-95"
-        >
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
-    </div>
+    <p ref={ref} className="relative font-['Bricolage_Grotesque'] text-2xl sm:text-3xl font-extrabold text-[#0B0F19]">
+      {value}
+    </p>
   );
 };
 
-/** Shared card for every tier — distinct metallic/gemstone accent bar & multi-layer elevation. */
+/** Tier accent mapping */
 const TIER_STYLES: Record<string, { bar: string; check: string; eyebrow: string; hover: string }> = {
   diamond: {
     bar: 'from-[#2563EB] to-[#0EA5E9]',
@@ -571,54 +450,47 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
 };
 
 export const Sponsors: React.FC = () => {
-  const [downloaded, setDownloaded] = useState(false);
   const heroImgFloatRef = useRef<HTMLDivElement>(null);
 
-  // Idle float on the hero mascot, matching the Home page's card float loops.
   useEffect(() => {
     const el = heroImgFloatRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const tween = gsap.to(el, { y: -6, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+
+    let floatTween: gsap.core.Tween | undefined;
+    const entrance = gsap.fromTo(
+      el,
+      { scale: 0.55, rotate: -14, opacity: 0 },
+      {
+        scale: 1,
+        rotate: 0,
+        opacity: 1,
+        duration: 0.95,
+        delay: 0.2,
+        ease: 'back.out(1.6)',
+        onComplete: () => {
+          floatTween = gsap.to(el, { y: -6, duration: 4.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        },
+      }
+    );
     return () => {
-      tween.kill();
-      gsap.set(el, { clearProps: 'transform' });
+      entrance.kill();
+      floatTween?.kill();
+      gsap.set(el, { clearProps: 'transform,opacity' });
     };
   }, []);
-
-  const downloadBrochure = () => {
-    const lines = [
-      'MCKVIE HACKATHON 2K27 - SPONSORSHIP PROSPECTUS & PARTNERSHIP PACKAGES',
-      'MCKV Institute of Engineering, Liluah, Howrah - 711204',
-      '13 March 2027',
-      '',
-      'PARTNERSHIP PACKAGES',
-      ...TIERS.flatMap((t) => [t.name, ...t.benefits.map((b) => '  - ' + b), '']),
-      'CUSTOM PACKAGES',
-      ...CUSTOM_TIERS.map((c) => '  - ' + c.label + ': ' + c.benefit),
-      '',
-      'CONTACT',
-      'Email: ' + GENERAL_EMAIL,
-      ...CONTACTS.map((c) => c.name + ': ' + c.phone),
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const element = document.createElement('a');
-    element.href = url;
-    element.download = 'MCKVIE_Hackathon_2027_Sponsorship_Prospectus.txt';
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-    URL.revokeObjectURL(url);
-    setDownloaded(true);
-    window.setTimeout(() => setDownloaded(false), 3000);
-  };
 
   const titleTier = TIERS.find((t) => t.highlight)!;
   const midTiers = TIERS.filter((t) => t.slug === 'diamond' || t.slug === 'gold');
   const lowTiers = TIERS.filter((t) => t.slug === 'silver' || t.slug === 'bronze');
 
   return (
-    <div className="relative min-h-screen overflow-x-clip pt-24 sm:pt-28 pb-16 sm:pb-20 bg-gradient-to-b from-[#F6F7F9] via-[#F1F3F7] to-[#F6F7F9]">
+    <div className="relative min-h-screen overflow-x-clip pt-24 sm:pt-28 pb-16 sm:pb-20 bg-gradient-to-b from-[#F8F9FB] via-[#F1F3F7] to-[#F8F9FB]">
+      {/* Dual-polarity atmospheric ambient glow behind hero */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-24 -left-20 w-[340px] h-[340px] rounded-full bg-[#2563EB]/8 blur-[95px]" />
+        <div className="absolute top-12 right-[-60px] w-[360px] h-[360px] rounded-full bg-[#F59E0B]/8 blur-[100px]" />
+      </div>
+
       <div className="container-x relative-z px-4 sm:px-6">
 
         {/* ================= HERO — compact ================= */}
@@ -636,27 +508,39 @@ export const Sponsors: React.FC = () => {
                   <SweepHeading>Put your brand</SweepHeading>{' '}
                   <span className="text-gradient-hot">in the spotlight.</span>
                 </h1>
-                <p className="text-sm text-[#525C6D] leading-relaxed max-w-lg">
+                <p className="text-sm text-[#475569] leading-relaxed max-w-lg">
                   A 12-hour offline, open-innovation hackathon jointly hosted by GDGoC MCKVIE and the Department of
                   CSE (AI &amp; ML), bringing together aspiring developers from 50+ colleges.
                 </p>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
                   <a href="#tiers" className="btn btn--hot justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95" data-magnetic>
-                    <Sparkles className="w-4 h-4 text-[#38BDF8]" /> Explore packages
+                    <Sparkles className="w-4 h-4 text-[#F59E0B]" /> Explore packages
                   </a>
-                  <button
-                    type="button"
-                    onClick={downloadBrochure}
+                  <a
+                    href="https://drive.google.com/file/d/16Hk9du650o3gwZhAwRHccBPGCgsI9XEd/view?usp=drivesdk"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="btn btn--ghost justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95"
                   >
-                    <Download className="w-4 h-4 text-[#2563EB]" /> {downloaded ? 'Downloaded' : 'Download prospectus'}
-                  </button>
+                    <FileDown className="w-4 h-4 text-[#2563EB]" /> Download Brochure
+                  </a>
+                </div>
+                <div className="flex flex-col gap-1.5 mt-5">
+                  {TRUST_SIGNALS.map((t, idx) => (
+                    <div key={t.label} className="flex items-center gap-2 text-xs text-[#475569]">
+                      <t.icon className={`w-3.5 h-3.5 shrink-0 ${idx === 0 ? 'text-[#2563EB]' : idx === 1 ? 'text-[#D97706]' : 'text-[#0D9488]'}`} />
+                      <span>{t.label}</span>
+                    </div>
+                  ))}
                 </div>
               </Reveal>
 
               <Reveal variant="right" delay={2}>
-                <div className="flex items-center gap-3 sm:gap-4">
-                  <div ref={heroImgFloatRef} className="relative bg-white border border-[#E2E6EE] rounded-2xl overflow-hidden h-28 w-28 sm:h-36 sm:w-36 shrink-0 shadow-sm">
+                <div className="flex items-center gap-2.5 sm:gap-3.5">
+                  <div
+                    ref={heroImgFloatRef}
+                    className="relative bg-white border border-[#E2E6EE] rounded-2xl overflow-hidden h-32 w-32 sm:h-44 sm:w-44 shrink-0 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
+                  >
                     <img
                       src={ASSETS.mascotMinionChampion}
                       alt="MCKVIE Hackathon mascot lifting the trophy"
@@ -666,13 +550,13 @@ export const Sponsors: React.FC = () => {
                   </div>
                   <div
                     onMouseMove={handleCardSpot}
-                    className="group relative flex-1 bg-white/90 border border-[#E2E6EE] rounded-2xl p-3.5 sm:p-4 overflow-hidden shadow-sm transition-transform duration-300 hover:-translate-y-1"
+                    className="group relative flex-1 min-w-0 bg-white border border-[#E2E6EE] rounded-2xl p-4 sm:p-5 overflow-hidden shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)] transition-transform duration-300 hover:-translate-y-1"
                   >
                     <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
                     <p className="relative font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-[#0B0F19]">13 March</p>
                     <p className="relative mono-label mt-0.5">Tentative date · 2027</p>
                     <div className="relative h-px bg-[#E2E6EE] my-2" />
-                    <p className="relative text-xs text-[#525C6D] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
+                    <p className="relative text-xs sm:text-sm text-[#475569] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
                   </div>
                 </div>
               </Reveal>
@@ -690,7 +574,7 @@ export const Sponsors: React.FC = () => {
               </h2>
               <div className="relative mt-5 pl-5 sm:pl-6 border-l-2 border-[#0F172A]/25">
                 <Quote className="w-5 h-5 text-[#2563EB]/70 absolute -left-[11px] -top-1 bg-[#F2F4F8]" />
-                <p className="text-sm text-[#525C6D] leading-relaxed italic">
+                <p className="text-sm text-[#475569] leading-relaxed italic">
                   "By sponsoring MCKVIE Hackathon 2K27, you are investing in the next generation of innovators,
                   developers, and technology leaders. Our 12-hour offline hackathon brings together talented
                   student developers, creative problem-solvers, and ambitious builders to tackle real-world
@@ -740,7 +624,7 @@ export const Sponsors: React.FC = () => {
                     <m.icon className={`w-[18px] h-[18px] ${mTone}`} />
                     <span className="mono-label tabular-nums">0{i + 1}</span>
                   </div>
-                  <p className="relative font-['Bricolage_Grotesque'] text-2xl sm:text-3xl font-extrabold text-[#0B0F19]">{m.stat}</p>
+                  <CountUpStat value={m.stat} />
                   <p className={`relative text-xs font-semibold mt-1 mb-1 ${mTone}`}>{m.label}</p>
                   {m.note && <p className="relative mono-label">{m.note}</p>}
                 </div>
@@ -749,21 +633,8 @@ export const Sponsors: React.FC = () => {
           })}
         </div>
 
-        {/* ================= FEATURED SPONSOR SPOTLIGHT ================= */}
-        <section className="mt-12 sm:mt-16">
-          <Reveal variant="left">
-            <div className="flex items-center gap-3 mb-5 sm:mb-6">
-              <span className="chip chip--hot">Sponsor spotlight</span>
-              <div className="h-px flex-1 bg-[#DCE1EA]" />
-            </div>
-          </Reveal>
-          <Reveal variant="scale">
-            <SpotlightCarousel items={SPOTLIGHT} />
-          </Reveal>
-        </section>
-
         {/* ================= PAST SPONSORS — 3-per-row logo grid ================= */}
-        <section className="mt-10 sm:mt-12">
+        <section className="mt-12 sm:mt-16">
           <Reveal variant="left">
             <div className="flex items-center gap-3 mb-5 sm:mb-6">
               <span className="chip chip--hot">Past sponsors</span>
@@ -787,7 +658,7 @@ export const Sponsors: React.FC = () => {
         <section className="mt-9 sm:mt-11">
           <Reveal variant="left">
             <div className="flex items-center gap-3 mb-5 sm:mb-6">
-              <span className="chip">Community & campus partners</span>
+              <span className="chip chip--amber">Community &amp; campus partners</span>
               <div className="h-px flex-1 bg-[#DCE1EA]" />
             </div>
           </Reveal>
@@ -831,7 +702,7 @@ export const Sponsors: React.FC = () => {
           </div>
 
           <Reveal variant="up" delay={5}>
-            <div onMouseMove={handleCardSpot} className={`group relative overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/85 backdrop-blur-xl mt-5 sm:mt-6 p-5 sm:p-7 transition-transform duration-300 hover:-translate-y-1.5`}>
+            <div onMouseMove={handleCardSpot} className={`group relative overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/90 backdrop-blur-xl mt-5 sm:mt-6 p-5 sm:p-7 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.1)] transition-transform duration-300 hover:-translate-y-1.5`}>
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
               <div className="relative flex items-center justify-between flex-wrap gap-2 mb-5">
                 <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-[#0B0F19]">Custom Package</h3>
@@ -869,7 +740,7 @@ export const Sponsors: React.FC = () => {
                     className="btn btn--hot justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95"
                     data-magnetic
                   >
-                    <Mail className="w-4 h-4" /> Email
+                    <Mail className="w-4 h-4 text-[#F59E0B]" /> Email
                   </a>
                   <Link to="/contact" className="btn btn--ghost justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95">
                     Contact <ArrowRight className="w-4 h-4" />
@@ -884,9 +755,9 @@ export const Sponsors: React.FC = () => {
                       <p className="relative text-sm font-semibold text-[#0B0F19]">{c.name}</p>
                       <a
                         href={`tel:${c.phone.replace(/\s/g, '')}`}
-                        className="relative flex items-center gap-1.5 text-[12px] text-[#525C6D] mt-1 hover:text-[#2563EB] transition-colors"
+                        className="relative flex items-center gap-1.5 text-[12px] text-[#475569] mt-1 hover:text-[#2563EB] transition-colors"
                       >
-                        <Phone className="w-3 h-3" /> {c.phone}
+                        <Phone className={`w-3 h-3 ${i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'}`} /> {c.phone}
                       </a>
                     </div>
                   </Reveal>
