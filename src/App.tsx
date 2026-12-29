@@ -45,7 +45,7 @@ const AppShell: React.FC = () => {
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-      {!isHome && <Footer />}
+      <Footer />
     </div>
   );
 };

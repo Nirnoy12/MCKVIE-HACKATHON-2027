@@ -1,21 +1,41 @@
 .home-final-cta {
   position: relative;
+  height: 420vh;
+  overflow: clip;
+  color: #2B211B;
+  font-family: 'DM Sans', 'Space Grotesk', sans-serif;
+}
+
+.home-final-cta__bg-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 58% at 50% 42%, rgba(250, 246, 238, 0.78) 0%, rgba(223, 204, 182, 0.25) 60%, transparent 100%),
+    radial-gradient(36% 42% at 50% 34%, rgba(31, 122, 140, 0.10) 0%, transparent 72%),
+    linear-gradient(135deg, #DFCCB6 0%, #CCB199 52%, #DFCCB6 100%);
+}
+
+.home-final-cta__fg-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: grid;
-  min-height: 100vh;
+  height: 100vh;
+  margin-top: -100vh;
   grid-template-rows: 1fr auto;
   place-items: center;
   overflow: hidden;
   padding: clamp(6rem, 12vh, 8rem) 1.5rem 5.5rem;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at center, rgba(247, 242, 233, 0.68), transparent 56%),
-    linear-gradient(130deg, #D9C5AD 0%, #C9AE96 52%, #D9C5AD 100%);
-  color: #514239;
+  pointer-events: none;
 }
 
 .home-final-cta__figures {
   position: absolute;
-  z-index: -1;
+  z-index: 1;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -31,14 +51,18 @@
 .home-final-cta__card {
   position: relative;
   z-index: 2;
-  width: min(100%, 660px);
+  width: min(100%, 640px);
   align-self: center;
-  padding: clamp(2.3rem, 5vw, 4.2rem);
-  border: 1px solid #D9C5AD;
-  border-radius: 16px;
-  background: #F7F2E9;
-  box-shadow: 0 12px 35px rgba(121, 79, 55, 0.08);
+  padding: clamp(2.1rem, 4.5vw, 3.6rem);
+  border: 1px solid rgba(201, 174, 150, 0.85);
+  border-radius: 18px;
+  background: #FAF6EE;
+  box-shadow:
+    0 28px 65px -20px rgba(43, 33, 27, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
   text-align: center;
+  pointer-events: auto;
+  will-change: transform;
 }
 
 .home-final-cta__crosshair {
@@ -76,26 +100,27 @@
 
 .home-final-cta__eyebrow {
   margin: 0;
-  color: #A96D58;
-  font: 600 0.68rem/1.4 'JetBrains Mono', monospace;
+  color: #1F7A8C;
+  font: 600 0.7rem/1.4 'JetBrains Mono', monospace;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .home-final-cta__card h2 {
-  margin: 1rem 0 0;
-  color: #514239;
-  font-size: clamp(2.2rem, 5vw, 4rem);
-  font-weight: 650;
+  margin: 0.9rem 0 0;
+  color: #2B211B;
+  font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  font-weight: 800;
   line-height: 1.03;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.045em;
 }
 
 .home-final-cta__description {
   max-width: 500px;
-  margin: 1.15rem auto 0;
-  color: #827367;
-  font-size: clamp(0.94rem, 1.5vw, 1.05rem);
+  margin: 1.1rem auto 0;
+  color: #5C4C42;
+  font-size: clamp(0.92rem, 1.45vw, 1.02rem);
   line-height: 1.65;
 }
 
@@ -103,7 +128,7 @@
   display: flex;
   justify-content: center;
   gap: 0.8rem;
-  margin-top: 1.8rem;
+  margin-top: 1.7rem;
 }
 
 .home-final-cta__button {
@@ -129,13 +154,14 @@
 
 .home-final-cta__button--primary {
   border-color: #B76549;
-  background: #B76549;
-  color: #F7F2E9;
+  background: linear-gradient(135deg, #B76549 0%, #D9822B 100%);
+  color: #FAF6EE;
+  box-shadow: 0 12px 26px -12px rgba(183, 101, 73, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .home-final-cta__button--primary:hover {
   border-color: #A2543D;
-  background: #A2543D;
+  background: linear-gradient(135deg, #A2543D 0%, #C67122 100%);
 }
 
 .home-final-cta__button--primary svg {
@@ -144,12 +170,15 @@
 }
 
 .home-final-cta__button--secondary {
-  background: rgba(247, 242, 233, 0.55);
+  border-color: #C9AE96;
+  background: rgba(250, 246, 238, 0.78);
+  color: #2B211B;
 }
 
 .home-final-cta__button--secondary:hover {
-  border-color: #C77B5B;
-  background: rgba(233, 187, 169, 0.32);
+  border-color: #1F7A8C;
+  background: #FAF6EE;
+  color: #1F7A8C;
 }
 
 .home-final-cta__footer {
@@ -165,6 +194,7 @@
   color: #827367;
   font: 500 0.66rem/1.5 'JetBrains Mono', monospace;
   letter-spacing: 0.04em;
+  pointer-events: auto;
 }
 
 .home-final-cta__footer-right {
@@ -185,7 +215,21 @@
 
 @media (max-width: 767px) {
   .home-final-cta {
+    height: auto;
     min-height: 100svh;
+  }
+
+  .home-final-cta__bg-sticky {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .home-final-cta__fg-sticky {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    margin-top: 0;
     padding: 6rem 1rem 6rem;
   }
 

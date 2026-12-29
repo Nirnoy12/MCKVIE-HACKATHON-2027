@@ -2,8 +2,9 @@
   position: relative;
   height: 300vh;
   overflow: clip;
-  background: #EDE2D1;
-  color: #514239;
+  background: radial-gradient(75% 65% at 50% 42%, #FAF6EE 0%, #EFE4D3 68%, #E3D2BC 100%);
+  color: #2B211B;
+  font-family: 'DM Sans', 'Space Grotesk', sans-serif;
 }
 
 .why-join__sticky {
@@ -44,8 +45,8 @@
   align-items: center;
   gap: 0.65rem;
   margin: 0;
-  color: #A96D58;
-  font: 600 0.68rem/1.4 'JetBrains Mono', monospace;
+  color: #1F7A8C;
+  font: 600 0.7rem/1.4 'JetBrains Mono', monospace;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -53,7 +54,8 @@
 .why-join__eyebrow-mark {
   width: 7px;
   height: 7px;
-  border: 1px solid #B76549;
+  border: 1.5px solid #1F7A8C;
+  background: rgba(31, 122, 140, 0.2);
   transform: rotate(45deg);
 }
 
@@ -62,11 +64,11 @@
   z-index: 2;
   width: min(100%, 1120px);
   margin: 1.1rem 0 0;
-  color: #514239;
+  color: #2B211B;
   font-size: clamp(2rem, 4.1vw, 4.15rem);
-  font-weight: 650;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.045em;
   white-space: normal;
 }
 
@@ -75,8 +77,8 @@
   z-index: 2;
   max-width: 700px;
   margin: 1.15rem auto 0;
-  color: #827367;
-  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  color: #5C4C42;
+  font-size: clamp(0.92rem, 1.2vw, 1.05rem);
   line-height: 1.65;
 }
 
@@ -119,12 +121,14 @@
 
 .why-join__card {
   position: relative;
-  min-height: 150px;
-  padding: clamp(1rem, 1.8vw, 1.4rem);
-  border: 1px solid #D9C5AD;
-  border-radius: 14px;
-  background: rgba(247, 242, 233, 0.96);
-  box-shadow: 0 12px 35px rgba(121, 79, 55, 0.08);
+  min-height: 156px;
+  padding: clamp(1.1rem, 1.9vw, 1.5rem);
+  border: 1px solid rgba(201, 174, 150, 0.75);
+  border-radius: 16px;
+  background: rgba(250, 246, 238, 0.94);
+  box-shadow:
+    0 18px 42px -20px rgba(43, 33, 27, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
   text-align: left;
   opacity: 0;
   transform: scale(0.9);
@@ -132,41 +136,44 @@
 }
 
 .why-join__card:hover {
-  border-color: #C77B5B;
-  background: linear-gradient(rgba(233, 187, 169, 0.18), rgba(233, 187, 169, 0.18)), #F7F2E9;
-  box-shadow: 0 14px 38px rgba(121, 79, 55, 0.12);
+  border-color: #1F7A8C;
+  background: #FAF6EE;
+  box-shadow:
+    0 22px 46px -18px rgba(31, 122, 140, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .why-join__card-index {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  color: #A96D58;
-  font: 500 0.65rem/1 'JetBrains Mono', monospace;
-  letter-spacing: 0.08em;
+  top: 1.1rem;
+  right: 1.1rem;
+  color: #1F7A8C;
+  font: 600 0.68rem/1 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
 }
 
 .why-join__card-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-bottom: 0.55rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-bottom: 0.65rem;
   color: #B76549;
-  stroke-width: 1.7;
+  stroke-width: 1.85;
 }
 
 .why-join__card h3 {
   margin: 0;
-  color: #514239;
-  font-size: clamp(0.96rem, 1.25vw, 1.1rem);
-  font-weight: 650;
+  color: #2B211B;
+  font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.16rem);
+  font-weight: 700;
   line-height: 1.25;
 }
 
 .why-join__card p {
-  margin: 0.45rem 0 0;
-  color: #827367;
-  font-size: clamp(0.78rem, 1vw, 0.88rem);
-  line-height: 1.45;
+  margin: 0.5rem 0 0;
+  color: #5C4C42;
+  font-size: clamp(0.8rem, 1.02vw, 0.9rem);
+  line-height: 1.5;
 }
 
 @media (max-width: 767px) {

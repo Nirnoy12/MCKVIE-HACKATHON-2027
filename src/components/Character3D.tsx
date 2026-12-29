@@ -5,17 +5,52 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
 import { createPet } from './characterPet';
 import { createActor } from './characterActivities';
+import {
+  createRopeRig,
+  createSaberRig,
+  createWristDeviceRig,
+  evaluateChoreography,
+} from './characterChoreography';
+import { evaluateLowerStages } from './characterLowerStages';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}character1.glb`;
 const DRACO_PATH = `${import.meta.env.BASE_URL}draco/`;
-const { damp, smoothstep } = THREE.MathUtils;
+const { damp, lerp, smoothstep } = THREE.MathUtils;
+
+export interface ScrollStageState {
+  heroP: number;
+  seamP: number;
+  whyJoinP: number;
+  ctaApproachP: number;
+  ctaP: number;
+  ctaExitP: number;
+}
 
 interface Props {
   anchorRef: React.RefObject<HTMLDivElement | null>;
-  scrollProgressRef: React.MutableRefObject<number>;
+  pushTargetRef?: React.RefObject<HTMLDivElement | null>;
+  textBoundsRef?: React.RefObject<HTMLDivElement | null>;
+  timelineRef?: React.RefObject<HTMLDivElement | null>;
+  whyJoinStageRef?: React.RefObject<HTMLElement | null>;
+  card0Ref?: React.RefObject<HTMLElement | null>;
+  card1Ref?: React.RefObject<HTMLElement | null>;
+  finalCardRef?: React.RefObject<HTMLDivElement | null>;
+  registerBtnRef?: React.RefObject<HTMLAnchorElement | null>;
+  scrollStateRef: React.MutableRefObject<ScrollStageState>;
 }
 
-export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) => {
+export const Character3D: React.FC<Props> = ({
+  anchorRef,
+  pushTargetRef,
+  textBoundsRef,
+  timelineRef,
+  whyJoinStageRef,
+  card0Ref,
+  card1Ref,
+  finalCardRef,
+  registerBtnRef,
+  scrollStateRef,
+}) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
@@ -29,23 +64,28 @@ export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) =
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 1.75));
     host.appendChild(renderer.domElement);
 
-    // 1 world unit = 1 CSS pixel, so the scene lines up with the anchor box
+    // 1 world unit = 1 CSS pixel, aligned with viewport coordinates
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000);
     camera.position.z = 2000;
-    scene.add(new THREE.HemisphereLight(0xfff6e8, 0x8a6a55, 2.2));
+    const hemi = new THREE.HemisphereLight(0xfff6e8, 0x8a6a55, 2.2);
     const key = new THREE.DirectionalLight(0xffffff, 2);
     key.position.set(-1, 2, 3);
     const rim = new THREE.DirectionalLight(0xffb08a, 1.4);
     rim.position.set(2, 1, -2);
-    scene.add(key, rim);
+    scene.add(hemi, key, rim);
 
-    const rig = new THREE.Group(); // screen position and size
-    const body = new THREE.Group(); // character
+    const rig = new THREE.Group();
+    const body = new THREE.Group();
     const desk = new THREE.Group();
     rig.add(body, desk);
     rig.rotation.x = 0.16;
     scene.add(rig);
+
+    const ropeRig = createRopeRig();
+    const saberRig = createSaberRig();
+    const wristRig = createWristDeviceRig();
+    scene.add(ropeRig.group, saberRig.group, wristRig.group);
 
     // Desk set (character height is 2 units, feet at y = 0)
     const add = (
@@ -63,20 +103,19 @@ export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) =
     add(box(1.7, 0.07, 0.62), 0x8a5a44, 0, 0.6, 0.62);
     [-0.78, 0.78].forEach((x) =>
       [0.37, 0.87].forEach((z) => add(box(0.06, 0.57, 0.06), 0x514239, x, 0.285, z)));
-    add(box(0.56, 0.025, 0.34), 0x3d3a38, 0, 0.648, 0.56); // laptop
+    add(box(0.56, 0.025, 0.34), 0x3d3a38, 0, 0.648, 0.56);
     add(box(0.56, 0.34, 0.025), 0x4a4644, 0, 0.82, 0.74);
     add(new THREE.SphereGeometry(0.03), 0xf7f2e9, 0, 0.83, 0.755, { emissive: 0xffd9b0 });
     [0xb76549, 0xd9c5ad, 0x5f7470].forEach((c, i) => {
       add(box(0.3 - i * 0.02, 0.05, 0.22), c, -0.55, 0.66 + i * 0.05, 0.62).rotation.y = i * 0.15 - 0.1;
     });
-    add(cyl(0.07, 0.06, 0.14), 0xf7f2e9, 0.44, 0.705, 0.7); // mug
+    add(cyl(0.07, 0.06, 0.14), 0xf7f2e9, 0.44, 0.705, 0.7);
     add(new THREE.TorusGeometry(0.04, 0.012, 8, 20), 0xf7f2e9, 0.51, 0.71, 0.7);
-    add(cyl(0.1, 0.12, 0.03), 0x514239, 0.68, 0.65, 0.5); // lamp
+    add(cyl(0.1, 0.12, 0.03), 0x514239, 0.68, 0.65, 0.5);
     add(cyl(0.012, 0.012, 0.42), 0x514239, 0.68, 0.86, 0.5);
     add(cyl(0.05, 0.12, 0.12), 0xb76549, 0.65, 1.09, 0.5).rotation.z = -0.35;
     add(new THREE.SphereGeometry(0.045), 0xfff1d6, 0.63, 1.04, 0.5, { emissive: 0xffc070 });
 
-    // Soft contact shadow
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const g = c.getContext('2d')!;
@@ -108,28 +147,44 @@ export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) =
       () => !disposed && setStatus('error'),
     );
 
-    add(box(0.5, 0.07, 0.36), 0x514239, 0, 0.3, -0.05); // stool
+    add(box(0.5, 0.07, 0.36), 0x514239, 0, 0.3, -0.05);
     add(cyl(0.05, 0.08, 0.27), 0x3d3a38, 0, 0.135, -0.05);
 
     const pet = createPet(host, anchor, camera, desk, () => actor);
 
-    let visible = true;
-    const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-    io.observe(host);
-
     const clock = new THREE.Clock();
+    const palmL = new THREE.Vector3();
+    const palmR = new THREE.Vector3();
+    const handMid = new THREE.Vector3();
+
     let raf = 0;
     let p = 0;
+    let seamP = 0;
+    let whyJoinP = 0;
+    let ctaApproachP = 0;
+    let ctaP = 0;
+    let ctaExitP = 0;
     let w = 0;
     let h = 0;
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(clock.getDelta(), 0.05);
-      if (!visible) return;
       const t = still ? 0 : clock.elapsedTime;
       const hr = host.getBoundingClientRect();
       const ar = anchor.getBoundingClientRect();
+
+      // Hide canvas when mobile hero anchor scrolls off screen
+      if (window.innerWidth < 768 && (ar.bottom < -120 || ar.top > hr.height + 120)) {
+        if (renderer.domElement.style.visibility !== 'hidden') {
+          renderer.domElement.style.visibility = 'hidden';
+        }
+        return;
+      }
+      if (renderer.domElement.style.visibility !== 'visible') {
+        renderer.domElement.style.visibility = 'visible';
+      }
+
       if (hr.width !== w || hr.height !== h) {
         w = hr.width;
         h = hr.height;
@@ -139,28 +194,125 @@ export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) =
         camera.updateProjectionMatrix();
       }
 
-      p = damp(p, scrollProgressRef.current, 8, dt);
-      const m = smoothstep(p, 0.05, 0.55); // 0 = hero, 1 = timeline
+      const target = scrollStateRef.current;
+      if (still) {
+        p = target.heroP;
+        seamP = target.seamP;
+        whyJoinP = target.whyJoinP;
+        ctaApproachP = target.ctaApproachP;
+        ctaP = target.ctaP;
+        ctaExitP = target.ctaExitP;
+      } else {
+        p = damp(p, target.heroP, 28, dt);
+        seamP = damp(seamP, target.seamP, 28, dt);
+        whyJoinP = damp(whyJoinP, target.whyJoinP, 28, dt);
+        ctaApproachP = damp(ctaApproachP, target.ctaApproachP, 28, dt);
+        ctaP = damp(ctaP, target.ctaP, 28, dt);
+        ctaExitP = damp(ctaExitP, target.ctaExitP, 28, dt);
+      }
 
-      rig.position.set(
-        ar.left - hr.left + ar.width * (0.5 + 0.08 * m),
-        hr.bottom - ar.bottom + ar.height * 0.04,
-        0,
-      );
-      rig.scale.setScalar((ar.height / 2.25) * (1 - 0.08 * m));
+      const pushEl = pushTargetRef?.current;
+      const pushRect = pushEl?.getBoundingClientRect();
+      const textRightX = pushRect ? pushRect.right - hr.left : hr.width * 0.54;
+      const gridLeft = pushEl?.parentElement?.closest('.grid')?.getBoundingClientRect().left ?? hr.left + 48;
+      const baseTextRightX = pushEl ? gridLeft + pushEl.offsetWidth - hr.left : hr.width * 0.54;
+      const baseScale = ar.height / 2.25;
 
-      desk.visible = m < 0.98;
-      desk.scale.setScalar(Math.max(1 - m, 0.001));
-      desk.position.set(0.5 * m, -0.3 * m, 0);
-      shadow.scale.setScalar(1 - 0.35 * m);
+      const lowerChoreo = !still
+        ? evaluateLowerStages({
+            heroP: p,
+            seamP,
+            whyJoinP,
+            ctaApproachP,
+            ctaP,
+            ctaExitP,
+            hr,
+            ar,
+            whyJoinRect: whyJoinStageRef?.current?.getBoundingClientRect() ?? null,
+            card0Rect: card0Ref?.current?.getBoundingClientRect() ?? null,
+            card1Rect: card1Ref?.current?.getBoundingClientRect() ?? null,
+            finalCardRect: finalCardRef?.current?.getBoundingClientRect() ?? null,
+            registerBtnRect: registerBtnRef?.current?.getBoundingClientRect() ?? null,
+            baseScale,
+          })
+        : null;
 
-      const now = pet.update(clock.elapsedTime, dt, p);
-      const sit = actor ? actor.update(now.name, t, dt, now.look) : 0;
-      desk.visible = sit > 0.02;
-      desk.scale.setScalar(Math.max(sit, 0.001));
-      shadow.scale.setScalar(0.65 + 0.35 * sit);
-      body.rotation.set(0, -0.15 - 0.4 * m * (1 - sit) + now.spin, 0);
-      body.position.y = now.jump;
+      const choreo =
+        lowerChoreo ??
+        evaluateChoreography({
+          p,
+          hr,
+          ar,
+          textRightX,
+          baseTextRightX,
+          rigScale: baseScale,
+        });
+
+      rig.position.set(choreo.rigX, choreo.rigY, 0);
+      rig.scale.setScalar(choreo.rigScale);
+
+      const inLowerStage = lowerChoreo !== null;
+      const now = pet.update(clock.elapsedTime, dt, inLowerStage ? 0.5 : p);
+      const sit = actor
+        ? actor.update(now.name, t, dt, now.look, still ? undefined : choreo.actorOverride)
+        : 0;
+
+      const deskVis = 1 - choreo.deskProgress;
+      desk.visible = deskVis > 0.02 && sit > 0.02;
+      desk.scale.setScalar(Math.max(deskVis, 0.001));
+      desk.position.set(0.65 * choreo.deskProgress, -0.35 * choreo.deskProgress, -0.3 * choreo.deskProgress);
+      shadow.scale.setScalar(0.68 + 0.32 * sit);
+
+      const spinWeight = inLowerStage ? 0 : 1 - smoothstep(p, 0.005, 0.08);
+      const bodyYaw = lerp(-0.15, choreo.bodyYaw, choreo.actorOverride.blend);
+      body.rotation.set(0, bodyYaw + now.spin * spinWeight, 0);
+      body.position.y = now.jump * spinWeight;
+
+      rig.updateMatrixWorld(true);
+      if (actor && !still) {
+        actor.palms[0].getWorldPosition(palmL);
+        actor.palms[1].getWorldPosition(palmR);
+        handMid.copy(palmL).lerp(palmR, 0.5);
+      } else {
+        palmL.set(choreo.rigX, choreo.rigY + choreo.rigScale * 1.1, 0);
+        handMid.set(choreo.ropeX, choreo.rigY + choreo.rigScale * 1.4, 0);
+      }
+
+      const tlRect = timelineRef?.current?.getBoundingClientRect();
+      const timelineAttachX = tlRect ? tlRect.left - hr.left + tlRect.width * 0.5 : hr.width * 0.3;
+      const timelineTopY = tlRect ? hr.bottom - tlRect.top : h * 0.85;
+
+      const copyRect = textBoundsRef?.current?.getBoundingClientRect();
+      const textTopY = copyRect ? hr.bottom - copyRect.top : h * 0.82;
+      const textBotY = copyRect ? hr.bottom - copyRect.bottom : h * 0.14;
+
+      const heroActiveP = inLowerStage ? 1 : p;
+      saberRig.update(heroActiveP, handMid, textTopY, textBotY, choreo.rigY);
+      ropeRig.update(heroActiveP, h, choreo.rigY, choreo.rigScale, choreo.ropeX, handMid, timelineAttachX, timelineTopY);
+      wristRig.update(p, seamP, whyJoinP, ctaApproachP, choreo.rigX, choreo.rigY, choreo.rigScale, palmL);
+
+      // Vague dark silhouette emergence during Giant Monster approach (ctaApproachP: 0.16 -> 1.0, ctaP: 0 -> 0.18)
+      const inGiantSilhouette = ctaApproachP > 0.16 || ctaP > 0.001;
+      const revealGiant = inGiantSilhouette
+        ? smoothstep(ctaApproachP, 0.22, 1.0) * 0.8 + smoothstep(ctaP, 0.0, 0.18) * 0.2
+        : 1;
+      const sil = inGiantSilhouette ? 1 - revealGiant : 0;
+
+      hemi.intensity = lerp(2.2, 0.18, sil);
+      key.intensity = lerp(2.0, 0.04, sil);
+      rim.intensity = lerp(1.4, 0.65, sil);
+
+      const canvasStyle = renderer.domElement.style;
+      if (ctaExitP > 0.01) {
+        canvasStyle.opacity = Math.max(0, 1 - smoothstep(ctaExitP, 0.0, 0.65)).toFixed(3);
+        canvasStyle.filter = '';
+      } else if (sil > 0.01) {
+        canvasStyle.opacity = lerp(1, 0.22, sil).toFixed(3);
+        canvasStyle.filter = `blur(${(sil * 11).toFixed(1)}px) brightness(${lerp(1, 0.48, sil).toFixed(2)})`;
+      } else if (canvasStyle.opacity !== '' || canvasStyle.filter !== '') {
+        canvasStyle.opacity = '';
+        canvasStyle.filter = '';
+      }
 
       renderer.render(scene, camera);
     };
@@ -169,7 +321,6 @@ export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) =
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
-      io.disconnect();
       pet.dispose();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
@@ -184,10 +335,21 @@ export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) =
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [anchorRef, scrollProgressRef]);
+  }, [
+    anchorRef,
+    pushTargetRef,
+    textBoundsRef,
+    timelineRef,
+    whyJoinStageRef,
+    card0Ref,
+    card1Ref,
+    finalCardRef,
+    registerBtnRef,
+    scrollStateRef,
+  ]);
 
   return (
-    <div ref={hostRef} className="pointer-events-none absolute inset-0 z-[10]" aria-hidden="true">
+    <div ref={hostRef} className="pointer-events-none fixed inset-0 z-[26]" aria-hidden="true">
       {status !== 'ready' && (
         <p className="absolute bottom-4 right-6 text-sm text-[#827367]">
           {status === 'loading' ? 'Loading character…' : `Couldn’t load ${MODEL_URL}`}

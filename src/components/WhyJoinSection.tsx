@@ -29,27 +29,93 @@ const FEATURES = [
   },
 ];
 
-export const WhyJoinSection: React.FC = () => {
-  const stageRef = useRef<HTMLElement>(null);
+interface WhyJoinProps {
+  stageRef?: React.RefObject<HTMLElement | null>;
+  card0Ref?: React.RefObject<HTMLElement | null>;
+  card1Ref?: React.RefObject<HTMLElement | null>;
+  onSeamProgress?: (p: number) => void;
+  onSectionProgress?: (p: number) => void;
+}
+
+export const WhyJoinSection: React.FC<WhyJoinProps> = ({
+  stageRef: externalStageRef,
+  card0Ref,
+  card1Ref,
+  onSeamProgress,
+  onSectionProgress,
+}) => {
+  const internalStageRef = useRef<HTMLElement>(null);
+  const stageRef = (externalStageRef ?? internalStageRef) as React.RefObject<HTMLElement>;
   const leftBracketRef = useRef<HTMLSpanElement>(null);
   const rightBracketRef = useRef<HTMLSpanElement>(null);
+  const breakLeftRef = useRef<HTMLSpanElement>(null);
+  const breakRightRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const stage = stageRef.current;
     const leftBracket = leftBracketRef.current;
     const rightBracket = rightBracketRef.current;
+    const breakLeft = breakLeftRef.current;
+    const breakRight = breakRightRef.current;
     if (!stage || !leftBracket || !rightBracket) return;
 
     const media = gsap.matchMedia();
     media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
       const cards = Array.from(stage.querySelectorAll<HTMLElement>('.why-join__card'));
+
+      // 1) Seam transition: divider line breaks open as character jumps down into this section,
+      //    and cards reveal early so Card 01 & Card 02 are solid before the miniature character lands!
+      const seamTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true,
+          refreshPriority: 2,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => onSeamProgress?.(self.progress),
+          onRefresh: (self) => onSeamProgress?.(self.progress),
+        },
+      });
+
+      if (breakLeft && breakRight) {
+        seamTimeline.to(
+          breakLeft,
+          { rotation: 48, y: 26, autoAlpha: 0.25, duration: 0.35, ease: 'power2.in' },
+          0.32
+        );
+        seamTimeline.to(
+          breakRight,
+          { rotation: -48, y: 26, autoAlpha: 0.25, duration: 0.35, ease: 'power2.in' },
+          0.32
+        );
+      }
+
+      seamTimeline.fromTo(
+        cards,
+        { autoAlpha: 0, scale: 0.9, y: 18 },
+        {
+          autoAlpha: 1,
+          scale: 1,
+          y: 0,
+          duration: 0.32,
+          stagger: 0.08,
+          ease: 'power2.out',
+        },
+        0.48
+      );
+
+      // 2) Sticky card-top parkour & brackets animation inside WhyJoinSection
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: stage,
           start: 'top top',
           end: () => `+=${Math.max(1, stage.offsetHeight - window.innerHeight)}`,
           scrub: true,
+          refreshPriority: 1,
           invalidateOnRefresh: true,
+          onUpdate: (self) => onSectionProgress?.(self.progress),
+          onRefresh: (self) => onSectionProgress?.(self.progress),
         },
       });
 
@@ -63,24 +129,23 @@ export const WhyJoinSection: React.FC = () => {
         { x: () => Math.min(740, window.innerWidth * 0.68) / 2 + 44, duration: 0.75, ease: 'none' },
         0
       );
-      timeline.fromTo(
-        cards,
-        { autoAlpha: 0, scale: 0.9, y: 18 },
-        {
-          autoAlpha: 1,
-          scale: 1,
-          y: 0,
-          duration: 0.14,
-          stagger: 0.12,
-          ease: 'power2.out',
-        },
-        0.2
-      );
+
+      // Gentle downward bounce on Card 02 synced to miniature character landing directly on it (whyJoinP ≈ 0.42)
+      const c1 = cards[1];
+      if (c1) {
+        timeline.to(c1, { y: 8, duration: 0.035, ease: 'power2.out' }, 0.41);
+        timeline.to(c1, { y: 0, duration: 0.07, ease: 'elastic.out(1, 0.45)' }, 0.445);
+      }
+
       timeline.to({}, { duration: 0.25 }, 0.75);
     });
 
-    return () => media.revert();
-  }, []);
+    return () => {
+      media.revert();
+      onSeamProgress?.(0);
+      onSectionProgress?.(0);
+    };
+  }, [stageRef, onSeamProgress, onSectionProgress]);
 
   return (
     <section
@@ -88,6 +153,25 @@ export const WhyJoinSection: React.FC = () => {
       className="why-join__stage"
       aria-labelledby="why-join-title"
     >
+      {/* Breakable horizontal divider line between Section 1 & Section 2 */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-[24] hidden h-[4px] md:flex items-center"
+        aria-hidden="true"
+      >
+        <div className="h-[2px] flex-1 bg-gradient-to-r from-[#D9C5AD]/40 via-[#A96D58] to-[#B76549]" />
+        <div className="relative flex w-[130px] shrink-0 items-center justify-center mr-[16%]">
+          <span
+            ref={breakLeftRef}
+            className="h-[3px] w-1/2 origin-left bg-[#B76549] shadow-[0_1px_6px_rgba(183,101,73,0.45)]"
+          />
+          <span
+            ref={breakRightRef}
+            className="h-[3px] w-1/2 origin-right bg-[#B76549] shadow-[0_1px_6px_rgba(183,101,73,0.45)]"
+          />
+        </div>
+        <div className="h-[2px] w-[10%] bg-gradient-to-r from-[#B76549] to-[#D9C5AD]/40" />
+      </div>
+
       <div className="why-join__sticky">
         <div className="why-join__grid" aria-hidden="true" />
         <div className="why-join__content">
@@ -95,11 +179,15 @@ export const WhyJoinSection: React.FC = () => {
             <span className="why-join__eyebrow-mark" aria-hidden="true" />
             MCKVIE HACKATHON 2K27
           </p>
-          <h2 className="why-join__heading" id="why-join-title">
-            Why Join Our Hackathon?
+          <h2
+            className="why-join__heading"
+            id="why-join-title"
+            style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
+          >
+            Why Join Our <span className="text-[#B76549]">Hackathon?</span>
           </h2>
           <p className="why-join__subtitle">
-            Experience the perfect blend of competitive coding, learning opportunities, and Halloween fun at MCKV Institute of Engineering.
+            Experience the perfect blend of competitive coding, Next-Gen AI mentorship, and high-energy building at MCKV Institute of Engineering.
           </p>
 
           <div className="why-join__brackets" aria-hidden="true">
@@ -109,7 +197,17 @@ export const WhyJoinSection: React.FC = () => {
 
           <div className="why-join__cards">
             {FEATURES.map(({ icon: Icon, title, description }, index) => (
-              <article className="why-join__card" key={title}>
+              <article
+                className="why-join__card"
+                key={title}
+                ref={
+                  index === 0
+                    ? (card0Ref as React.RefObject<HTMLElement>)
+                    : index === 1
+                    ? (card1Ref as React.RefObject<HTMLElement>)
+                    : undefined
+                }
+              >
                 <span className="why-join__card-index">0{index + 1}</span>
                 <Icon className="why-join__card-icon" aria-hidden="true" />
                 <h3>{title}</h3>

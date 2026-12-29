@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -17,7 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { HeroBackground } from '../components/HeroBackground';
-import { Character3D } from '../components/Character3D';
+import { Character3D, ScrollStageState } from '../components/Character3D';
 import { WhyJoinSection } from '../components/WhyJoinSection';
 import { HomeFinalCta } from '../components/HomeFinalCta';
 
@@ -106,7 +106,36 @@ export const Home: React.FC = () => {
   const desktopTimelineRef = useRef<HTMLDivElement>(null);
   const timelineHeadingRef = useRef<HTMLDivElement>(null);
   const timelineLineRef = useRef<HTMLDivElement>(null);
-  const scrollProgressRef = useRef(0);
+  const whyJoinStageRef = useRef<HTMLElement>(null);
+  const card0Ref = useRef<HTMLElement>(null);
+  const card1Ref = useRef<HTMLElement>(null);
+  const finalCardRef = useRef<HTMLDivElement>(null);
+  const registerBtnRef = useRef<HTMLAnchorElement>(null);
+
+  const scrollStateRef = useRef<ScrollStageState>({
+    heroP: 0,
+    seamP: 0,
+    whyJoinP: 0,
+    ctaApproachP: 0,
+    ctaP: 0,
+    ctaExitP: 0,
+  });
+
+  const handleSeamProgress = useCallback((p: number) => {
+    scrollStateRef.current.seamP = p;
+  }, []);
+  const handleWhyJoinProgress = useCallback((p: number) => {
+    scrollStateRef.current.whyJoinP = p;
+  }, []);
+  const handleCtaApproachProgress = useCallback((p: number) => {
+    scrollStateRef.current.ctaApproachP = p;
+  }, []);
+  const handleCtaPinProgress = useCallback((p: number) => {
+    scrollStateRef.current.ctaP = p;
+  }, []);
+  const handleCtaExitProgress = useCallback((p: number) => {
+    scrollStateRef.current.ctaExitP = p;
+  }, []);
 
   // Two-layer wrappers per card: outer = GSAP cursor parallax, inner = idle float + hover lift
   const countdownParallaxRef = useRef<HTMLDivElement>(null);
@@ -241,104 +270,117 @@ export const Home: React.FC = () => {
     const media = gsap.matchMedia();
     media.add('(min-width: 768px)', () => {
         const heroCopy = heroCopyRef.current;
+        const statsCard = statsParallaxRef.current;
         const timeline = desktopTimelineRef.current;
         const heading = timelineHeadingRef.current;
         const line = timelineLineRef.current;
         if (!heroCopy || !timeline || !heading || !line) return;
 
+        const getPushDistance = () => {
+          const grid = heroCopy.parentElement;
+          const rightEdge = statsCard
+            ? (grid ? grid.getBoundingClientRect().left + statsCard.offsetWidth : statsCard.getBoundingClientRect().right)
+            : (grid ? grid.getBoundingClientRect().left + heroCopy.offsetWidth : heroCopy.getBoundingClientRect().right);
+          return -(rightEdge + 110);
+        };
+
+        const getTimelineStartY = () => -(Math.max(timeline.offsetHeight, window.innerHeight * 0.85) + 40);
+
         const scrollTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: stage,
             start: 'top top',
-            end: '+=1600',
-            scrub: 1,
+            end: '+=6800',
+            scrub: 1.15,
             pin: true,
             pinSpacing: true,
             anticipatePin: 1,
+            refreshPriority: 3,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              scrollProgressRef.current = self.progress;
+              scrollStateRef.current.heroP = self.progress;
             },
             onRefresh: (self) => {
-              scrollProgressRef.current = self.progress;
+              scrollStateRef.current.heroP = self.progress;
             },
           },
         });
 
+        // Anchor timeline length strictly to [0, 1]
+        scrollTimeline.set({}, {}, 1);
+
+        // Phase 2 (0.24 -> 0.42): Character draws & ignites double-bladed saber (0.15 -> 0.24),
+        // places it between himself and the text, and pushes the text out to the left (0.24 -> 0.42).
+        scrollTimeline.fromTo(
+          heroCopy,
+          { x: 0, autoAlpha: 1 },
+          { x: getPushDistance, duration: 0.18, ease: 'none' },
+          0.24
+        );
         scrollTimeline.to(
           heroCopy,
-          { autoAlpha: 0, x: -40, duration: 0.3, ease: 'none' },
+          { autoAlpha: 0, duration: 0.03, ease: 'none' },
+          0.40
+        );
+
+        // Phase 3 & 4: Timeline cards are attached to the braided rope spine.
+        // Pull #1 (0.62 -> 0.70) brings the timeline halfway down (50%),
+        // Re-grip (0.70 -> 0.76) holds it steady at 50%,
+        // Pull #2 (0.76 -> 0.85) brings the remaining half down cleanly into place (100%).
+        scrollTimeline.set(timeline, { y: getTimelineStartY, autoAlpha: 0 }, 0);
+        scrollTimeline.set(heading, { autoAlpha: 1, y: 0 }, 0);
+        scrollTimeline.set(line, { scaleY: 1 }, 0);
+        scrollTimeline.set(
+          Array.from(timeline.querySelectorAll('.timeline-branch')),
+          { autoAlpha: 1, scaleX: 1 },
           0
         );
-        scrollTimeline.fromTo(
-          timeline,
-          { autoAlpha: 0, y: 36 },
-          { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power2.out' },
-          0.44
-        );
-        scrollTimeline.fromTo(
-          heading,
-          { autoAlpha: 0, x: -24 },
-          { autoAlpha: 1, x: 0, duration: 0.15, ease: 'power2.out' },
-          0.45
-        );
-        scrollTimeline.fromTo(
-          line,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            duration: 0.48,
-            ease: 'none',
-            transformOrigin: 'top center',
-          },
-          0.52
-        );
-        scrollTimeline.fromTo(
-          Array.from(timeline.querySelectorAll('.timeline-branch')),
-          { autoAlpha: 0, scaleX: 0 },
-          {
-            autoAlpha: 1,
-            scaleX: 1,
-            duration: 0.16,
-            stagger: 0.045,
-            ease: 'power2.out',
-          },
-          0.55
-        );
-        scrollTimeline.fromTo(
+        scrollTimeline.set(
           Array.from(timeline.querySelectorAll('.timeline-icon')),
-          { autoAlpha: 0, scale: 0.65 },
-          {
-            autoAlpha: 1,
-            scale: 1,
-            duration: 0.16,
-            stagger: 0.045,
-            ease: 'back.out(1.7)',
-          },
-          0.55
+          { autoAlpha: 1, scale: 1 },
+          0
         );
-        scrollTimeline.fromTo(
+        scrollTimeline.set(
           Array.from(timeline.querySelectorAll('.timeline-card')),
-          { autoAlpha: 0, y: 18 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.18,
-            stagger: 0.045,
-            ease: 'power2.out',
-          },
-          0.55
+          { autoAlpha: 1, y: 0 },
+          0
+        );
+
+        scrollTimeline.to(timeline, { autoAlpha: 1, duration: 0.01, ease: 'none' }, 0.615);
+        // Pull #1 -> half the timeline comes down
+        scrollTimeline.to(
+          timeline,
+          { y: () => getTimelineStartY() * 0.50, duration: 0.08, ease: 'power1.inOut' },
+          0.62
+        );
+        // Re-grip -> holds steady at 50%
+        scrollTimeline.to(
+          timeline,
+          { y: () => getTimelineStartY() * 0.50, duration: 0.06, ease: 'none' },
+          0.70
+        );
+        // Pull #2 -> remaining half of timeline lands at y = 0
+        scrollTimeline.to(
+          timeline,
+          { y: 0, duration: 0.09, ease: 'power2.out' },
+          0.76
         );
 
         return () => {
-          scrollProgressRef.current = 0;
+          scrollStateRef.current.heroP = 0;
         };
     });
 
     return () => {
       media.revert();
-      scrollProgressRef.current = 0;
+      scrollStateRef.current.heroP = 0;
     };
+  }, []);
+
+  // Ensure all section ScrollTriggers recalculate after child pins mount
+  useEffect(() => {
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
   }, []);
 
   // Card hover subtle cursor spotlight tracker
@@ -351,20 +393,28 @@ export const Home: React.FC = () => {
 
   return (
     <div className="w-full">
+    {/* Persistent viewport-spanning 3D character choreography across all Home sections */}
+    <Character3D
+      anchorRef={charAnchorRef}
+      pushTargetRef={statsParallaxRef}
+      textBoundsRef={heroCopyRef}
+      timelineRef={desktopTimelineRef}
+      whyJoinStageRef={whyJoinStageRef}
+      card0Ref={card0Ref}
+      card1Ref={card1Ref}
+      finalCardRef={finalCardRef}
+      registerBtnRef={registerBtnRef}
+      scrollStateRef={scrollStateRef}
+    />
+
     <section
       ref={heroRef}
-      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#EDE2D1] text-[#514239] md:h-screen md:min-h-0"
+      className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#EFE4D3] text-[#2B211B] md:h-screen md:min-h-0"
       style={{ fontFamily: "'DM Sans', 'Space Grotesk', sans-serif" }}
       aria-label="MCKVIE Hackathon 2K27 Hero"
     >
       {/* LAYER 0: Independent warm parchment background & subtle architectural lines */}
       <HeroBackground />
-
-      {/* LAYER 1: Interactive GLB character */}
-      <Character3D
-        anchorRef={charAnchorRef}
-        scrollProgressRef={scrollProgressRef}
-      />
 
       {/* Main Fullscreen Hero Content */}
       <div className="relative z-[20] mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-28 sm:px-8 xl:px-12">
@@ -375,23 +425,41 @@ export const Home: React.FC = () => {
             ref={heroCopyRef}
             className="flex flex-col items-start justify-center md:col-span-7"
           >
+            {/* Next-Gen AI Eyebrow Pill */}
+            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#1F7A8C]/30 bg-[#FAF6EE]/85 px-3.5 py-1.5 shadow-[0_6px_18px_-10px_rgba(31,122,140,0.35)] backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#1F7A8C] animate-pulse" aria-hidden="true" />
+              <span className="font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1F7A8C]">
+                Next-Gen AI Edition
+              </span>
+              <span className="text-[#C9AE96]" aria-hidden="true">•</span>
+              <span className="font-['JetBrains_Mono'] text-[11px] font-medium uppercase tracking-[0.08em] text-[#6B5A4E]">
+                Mar 12–14, 2027
+              </span>
+            </div>
+
             {/* Main Hero Headline */}
-            <h1 className="hero-reveal mt-5 text-[clamp(2.8rem,5.2vw,4.75rem)] font-bold leading-[0.94] tracking-[-0.065em] text-[#514239]">
+            <h1
+              className="hero-reveal mt-4 text-[clamp(2.85rem,5.3vw,4.85rem)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#2B211B]"
+              style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
+            >
               <span className="block">MCKVIE</span>
               <span className="mt-1 block">
-                HACKATHON <span className="text-[#B76549]">2K27</span>
+                HACKATHON{' '}
+                <span className="bg-gradient-to-r from-[#B76549] via-[#D47A4E] to-[#E08A2E] bg-clip-text text-transparent">
+                  2K27
+                </span>
               </span>
             </h1>
 
             {/* Description */}
-            <p className="hero-reveal mt-5 max-w-[540px] text-[15px] leading-[1.7] text-[#827367] sm:text-[16px]">
-              Where ideas spark, prototypes shine, and Vibe Coding turns vision into reality
-              — welcome to MCKVIE Hackathon 2K27!
+            <p className="hero-reveal mt-4 max-w-[540px] text-[15px] leading-[1.68] text-[#5C4C42] sm:text-[16.5px]">
+              Where bold ideas ignite, autonomous prototypes ship, and{' '}
+              <span className="font-semibold text-[#2B211B]">Next-Gen AI</span> turns student vision into reality — welcome to MCKVIE Hackathon 2K27.
             </p>
 
             {/* INTERACTIVE CARD 1: STARTS + Countdown (Independent GSAP Parallax + Float) */}
             <div
-              className="hero-reveal mt-7 w-full max-w-[460px]"
+              className="hero-reveal mt-6 w-full max-w-[468px]"
               style={{ perspective: '950px' }}
             >
               <div
@@ -402,23 +470,24 @@ export const Home: React.FC = () => {
                 <div
                   ref={countdownFloatRef}
                   onMouseMove={handleCardSpot}
-                  className="group relative overflow-hidden rounded-2xl border border-[#A96D58]/20 bg-[#F7F2E9]/82 px-6 py-5 shadow-[0_18px_48px_-30px_rgba(81,66,57,0.38),inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#A96D58]/35 hover:bg-[#F7F2E9]/92 hover:shadow-[0_22px_48px_-26px_rgba(81,66,57,0.34),inset_0_1px_0_rgba(255,255,255,0.9)]"
+                  className="group relative overflow-hidden rounded-2xl border border-[#C9AE96]/55 bg-[#FAF6EE]/88 px-6 py-5 shadow-[0_20px_50px_-24px_rgba(43,33,27,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#B76549]/50 hover:bg-[#FAF6EE]/96 hover:shadow-[0_24px_54px_-22px_rgba(43,33,27,0.32),inset_0_1px_0_rgba(255,255,255,0.95)]"
                 >
                   {/* Subtle restrained cursor specular glow */}
                   <div
                     className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     style={{
                       background:
-                        'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,250,240,0.62), rgba(183,102,72,0.06) 45%, transparent 72%)',
+                        'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,252,245,0.75), rgba(31,122,140,0.06) 45%, transparent 72%)',
                     }}
                     aria-hidden="true"
                   />
 
-                  <p className="relative text-[11px] font-semibold uppercase tracking-[0.13em] text-[#827367]">
-                    Starts March 13, 2027 at 10:00 AM
+                  <p className="relative flex items-center gap-2 font-['JetBrains_Mono'] text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#6B5A4E]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#B76549]" aria-hidden="true" />
+                    Starts March 13, 2027 · 10:00 AM IST
                   </p>
 
-                  <div className="relative mt-2.5 grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-start gap-2 sm:gap-3">
+                  <div className="relative mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-start gap-2 sm:gap-3">
                     {[
                       { val: timeLeft.days, label: 'Days' },
                       { val: timeLeft.hours, label: 'Hours' },
@@ -428,17 +497,20 @@ export const Home: React.FC = () => {
                       <React.Fragment key={unit.label}>
                         {idx > 0 && (
                           <span
-                            className="pt-1 text-[22px] font-light leading-none text-[#c3a592] sm:text-[26px]"
+                            className="pt-1 text-[22px] font-light leading-none text-[#B76549]/65 sm:text-[26px]"
                             aria-hidden="true"
                           >
                             :
                           </span>
                         )}
                         <div className="flex flex-col items-start">
-                          <span className="text-[30px] font-semibold leading-none tabular-nums tracking-[-0.045em] text-[#B76549] sm:text-[36px]">
+                          <span
+                            className="text-[30px] font-bold leading-none tabular-nums tracking-[-0.04em] text-[#2B211B] sm:text-[36px]"
+                            style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
+                          >
                             {unit.val}
                           </span>
-                          <span className="mt-2 text-[10px] font-medium uppercase tracking-[0.1em] text-[#827367]">
+                          <span className="mt-2 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#1F7A8C]">
                             {unit.label}
                           </span>
                         </div>
@@ -449,24 +521,24 @@ export const Home: React.FC = () => {
               </div>
             </div>
 
-            {/* Action Buttons (intact as reference) */}
+            {/* Action Buttons */}
             <div className="hero-reveal mt-5 flex flex-wrap items-center gap-3.5">
               <Link
-                to="/contact"
-                className="inline-flex h-[50px] min-w-[190px] items-center justify-center gap-2 rounded-full bg-[#B76549] px-7 text-[14px] font-semibold text-[#F7F2E9] shadow-[0_14px_30px_-20px_rgba(81,66,57,0.68),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#A2543D] hover:shadow-[0_18px_34px_-20px_rgba(81,66,57,0.58)]"
+                to="/register"
+                className="inline-flex h-[50px] min-w-[192px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B76549] via-[#C9714E] to-[#D9822B] px-7 text-[14px] font-semibold text-[#FAF6EE] shadow-[0_14px_30px_-14px_rgba(183,101,73,0.72),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-14px_rgba(183,101,73,0.82)]"
               >
                 Register Now
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/events"
-                className="inline-flex h-[50px] min-w-[194px] items-center justify-center rounded-full border border-[#D9C5AD] bg-[#F7F2E9]/60 px-7 text-[14px] font-medium text-[#A96D58] shadow-[0_8px_22px_-16px_rgba(81,66,57,0.26)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#A96D58]/50 hover:bg-[#F7F2E9]/90"
+                className="inline-flex h-[50px] min-w-[194px] items-center justify-center rounded-full border border-[#C9AE96] bg-[#FAF6EE]/80 px-7 text-[14px] font-semibold text-[#2B211B] shadow-[0_10px_24px_-16px_rgba(43,33,27,0.28),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1F7A8C]/60 hover:bg-[#FAF6EE] hover:text-[#1F7A8C]"
               >
                 View Challenges
               </Link>
             </div>
 
-            {/* INTERACTIVE CARD 2: Stats Card (Independent GSAP Parallax — distinct delay, travel & float) */}
+            {/* INTERACTIVE CARD 2: Stats Card */}
             <div
               className="hero-reveal mt-6 w-full max-w-[710px]"
               style={{ perspective: '950px' }}
@@ -479,29 +551,36 @@ export const Home: React.FC = () => {
                 <div
                   ref={statsFloatRef}
                   onMouseMove={handleCardSpot}
-                  className="group relative overflow-hidden rounded-2xl border border-[#A96D58]/20 bg-[#F7F2E9]/72 px-4 py-4 shadow-[0_16px_42px_-28px_rgba(81,66,57,0.34),inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#A96D58]/32 hover:bg-[#F7F2E9]/88 hover:shadow-[0_20px_44px_-28px_rgba(81,66,57,0.3),inset_0_1px_0_rgba(255,255,255,0.9)] sm:px-5 sm:py-4"
+                  className="group relative overflow-hidden rounded-2xl border border-[#C9AE96]/55 bg-[#FAF6EE]/84 px-4 py-4 shadow-[0_18px_46px_-26px_rgba(43,33,27,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#1F7A8C]/45 hover:bg-[#FAF6EE]/95 sm:px-5 sm:py-4"
                 >
                   {/* Subtle restrained cursor specular glow */}
                   <div
                     className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     style={{
                       background:
-                        'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,250,240,0.6), rgba(183,102,72,0.05) 48%, transparent 74%)',
+                        'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,252,245,0.7), rgba(183,101,73,0.06) 48%, transparent 74%)',
                     }}
                     aria-hidden="true"
                   />
 
                   <div className="relative grid grid-cols-5 divide-x divide-[#D9C5AD]/80">
-                    {STATS.map((stat) => (
+                    {STATS.map((stat, idx) => (
                       <div
                         key={stat.label}
                         className="flex min-w-0 flex-col items-center justify-start px-1.5 text-center transition-transform duration-300 hover:-translate-y-0.5 sm:px-2"
                       >
-                        <stat.icon className="h-4 w-4 stroke-[1.65] text-[#A96D58]" />
-                        <span className="mt-2 text-[17px] font-semibold leading-tight tabular-nums tracking-[-0.03em] text-[#B76549] sm:text-[20px]">
+                        <stat.icon
+                          className={`h-4 w-4 stroke-[1.75] ${
+                            idx % 2 === 0 ? 'text-[#B76549]' : 'text-[#1F7A8C]'
+                          }`}
+                        />
+                        <span
+                          className="mt-2 text-[17px] font-bold leading-tight tabular-nums tracking-[-0.03em] text-[#2B211B] sm:text-[21px]"
+                          style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
+                        >
                           {stat.value}
                         </span>
-                        <span className="mt-1 min-h-7 text-[9px] font-medium uppercase leading-[1.35] tracking-[0.045em] text-[#827367] sm:text-[10px]">
+                        <span className="mt-1 min-h-7 font-['JetBrains_Mono'] text-[9px] font-medium uppercase leading-[1.35] tracking-[0.05em] text-[#6B5A4E] sm:text-[9.5px]">
                           {stat.label}
                         </span>
                       </div>
@@ -526,27 +605,52 @@ export const Home: React.FC = () => {
 
       <div
         ref={desktopTimelineRef}
-        className="pointer-events-none absolute bottom-5 left-5 top-[72px] z-[25] hidden w-[56%] max-w-[800px] md:block"
+        className="pointer-events-none absolute bottom-5 left-5 top-[88px] z-[25] hidden w-[56%] max-w-[800px] md:block"
         style={{ opacity: 0, visibility: 'hidden' }}
       >
+        {/* Top rope eyelet & unbroken central rope connecting all cards to the overhead hoist */}
+        <div
+          className="pointer-events-none absolute -top-3 bottom-0 left-1/2 z-[0] flex -translate-x-1/2 flex-col items-center"
+          aria-hidden="true"
+        >
+          <span className="h-3.5 w-3.5 shrink-0 rounded-full border-2 border-[#B76549] bg-[#F7F2E9] shadow-[0_2px_6px_rgba(81,66,57,0.3)]" />
+          <span
+            className="h-full w-[4px] rounded-full opacity-85"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(135deg, #D9B082 0px, #D9B082 4px, #A96D58 4px, #A96D58 8px)',
+            }}
+          />
+        </div>
+
         <div
           ref={timelineHeadingRef}
-          className="pl-10"
-          style={{ marginBottom: 'clamp(56px, calc(18.2vh - 84px), 80px)' }}
+          className="relative z-[2] pl-10"
+          style={{ marginBottom: 'clamp(42px, calc(15vh - 64px), 68px)' }}
         >
-          <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-bold leading-none tracking-[0.015em] text-[#514239]">
-            EVENT TIMELINE
+          <h2
+            className="inline-block rounded-lg bg-[#EFE4D3]/90 pr-3 text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-none tracking-[-0.035em] text-[#2B211B] backdrop-blur-xs"
+            style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
+          >
+            EVENT <span className="text-[#B76549]">TIMELINE</span>
           </h2>
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#D9C5AD]/80 bg-[#F7F2E9]/85 px-3 py-1 font-semibold text-[14px] text-[#514239] shadow-[0_3px_12px_-8px_rgba(81,66,57,0.18)] sm:text-[16px]">
-            CODE &amp; CREATE HACKATHON <span aria-hidden="true">•</span> SCHEDULE
+          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#C9AE96]/80 bg-[#FAF6EE]/95 px-3.5 py-1 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1F7A8C] shadow-[0_6px_16px_-10px_rgba(43,33,27,0.22)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#B76549]" aria-hidden="true" />
+            CODE &amp; CREATE HACKATHON • SCHEDULE
           </p>
         </div>
 
-        <div className="relative">
+        <div className="relative z-[1]">
+          {/* Braided central rope spine that all timeline cards hang from */}
           <div
             ref={timelineLineRef}
-            className="absolute bottom-0 top-0 w-[2px] bg-gradient-to-b from-[#E8D5B7]/70 via-[#A96D58] to-[#C77B5B]/70"
-            style={{ left: 'calc(50% - 1px)', transformOrigin: 'top center' }}
+            className="absolute -top-6 bottom-0 w-[5px] rounded-full shadow-[0_2px_8px_rgba(43,33,27,0.22)]"
+            style={{
+              left: 'calc(50% - 2.5px)',
+              transformOrigin: 'top center',
+              backgroundImage:
+                'repeating-linear-gradient(135deg, #D9B082 0px, #D9B082 4px, #A96D58 4px, #A96D58 8px)',
+            }}
           />
           <div className="flex flex-col" style={{ gap: 'min(0.9vh, 8px)' }}>
             {TIMELINE_EVENTS.map((event, index) => {
@@ -559,26 +663,29 @@ export const Home: React.FC = () => {
                   style={{ height: 'min(8.5vh, 78px)' }}
                 >
                   <article
-                    className={`timeline-card relative z-[2] min-h-[88px] w-full max-w-[260px] rounded-xl border border-[#A96D58]/25 bg-[#F7F2E9]/75 px-3 py-2.5 shadow-[0_10px_25px_-17px_rgba(81,66,57,0.2)] backdrop-blur-md ${
+                    className={`timeline-card relative z-[2] min-h-[88px] w-full max-w-[260px] rounded-xl border border-[#C9AE96]/65 bg-[#FAF6EE]/90 px-3.5 py-2.5 shadow-[0_14px_30px_-16px_rgba(43,33,27,0.24),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md ${
                       leftSide
                         ? 'col-start-1 ml-auto pr-7 text-right'
                         : 'col-start-3 mr-auto pl-7 text-left'
                     }`}
                   >
-                    <p className="text-[13px] font-bold leading-tight text-[#514239] sm:text-[16px]">
-                      {event.time} <span aria-hidden="true">–</span>
+                    <p className="font-['JetBrains_Mono'] text-[11px] font-bold leading-tight tracking-[0.06em] text-[#B76549] sm:text-[12px]">
+                      {event.time}
                     </p>
-                    <h3 className="mt-0.5 text-[15px] font-semibold leading-tight text-[#514239] sm:text-[18px]">
+                    <h3
+                      className="mt-0.5 text-[15px] font-bold leading-tight text-[#2B211B] sm:text-[16.5px]"
+                      style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
+                    >
                       {event.title}
                     </h3>
-                    <p className="mt-1 text-[12px] leading-[1.25] text-[#827367] sm:text-[14px]">
+                    <p className="mt-1 text-[11.5px] leading-[1.3] text-[#6B5A4E] sm:text-[12.5px]">
                       {event.description}
                     </p>
                   </article>
                   <div className="relative col-start-2 row-start-1 flex h-full items-center">
                     <span
-                      className={`absolute z-[2] h-3.5 w-3.5 rounded-full border-2 border-[#e4ece4] shadow-[0_0_12px_rgba(74,157,162,0.48)] ${
-                        index % 2 === 0 ? 'bg-[#A96D58]' : 'bg-[#C77B5B]'
+                      className={`absolute z-[2] h-3.5 w-3.5 rounded-full border-2 border-[#FAF6EE] shadow-[0_0_10px_rgba(31,122,140,0.45)] ${
+                        index % 2 === 0 ? 'bg-[#B76549]' : 'bg-[#1F7A8C]'
                       }`}
                       style={{ left: 'calc(50% - 7px)' }}
                     />
@@ -596,7 +703,8 @@ export const Home: React.FC = () => {
                             ? 'M90 24H0 M62 24V9H30'
                             : 'M0 24H90 M28 24V9H60'
                         }
-                        stroke="#A96D58"
+                        stroke={index % 2 === 0 ? '#B76549' : '#1F7A8C'}
+                        strokeOpacity="0.8"
                         strokeWidth="1.6"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -605,21 +713,28 @@ export const Home: React.FC = () => {
                         cx={leftSide ? '30' : '60'}
                         cy="9"
                         r="2.5"
-                        fill="#C9AE96"
+                        fill={index % 2 === 0 ? '#D9822B' : '#1F7A8C'}
                       />
                     </svg>
                     <div
-                      className={`timeline-icon absolute top-1/2 z-[3] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#A96D58]/30 text-[#514239] shadow-[0_0_16px_rgba(169,109,88,0.2)] ${
+                      className={`timeline-icon absolute top-1/2 z-[3] flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#C9AE96]/70 text-[#2B211B] shadow-[0_10px_20px_-10px_rgba(43,33,27,0.3),inset_0_1px_0_rgba(255,255,255,0.85)] ${
                         leftSide
                           ? 'left-0 -translate-x-1/2'
                           : 'right-0 translate-x-1/2'
                       }`}
                       style={{
                         background:
-                          'linear-gradient(130deg, #F7F2E9 0%, #E9BBA9 38%, #E8D5B7 70%, #D9D9CD 100%)',
+                          index % 2 === 0
+                            ? 'linear-gradient(135deg, #FAF6EE 0%, #F0D2BF 60%, #E5B99E 100%)'
+                            : 'linear-gradient(135deg, #FAF6EE 0%, #D9ECEF 60%, #BEE0E6 100%)',
                       }}
                     >
-                      <EventIcon className="h-5 w-5 stroke-[1.8]" aria-hidden="true" />
+                      <EventIcon
+                        className={`h-4.5 w-4.5 stroke-[1.9] ${
+                          index % 2 === 0 ? 'text-[#B76549]' : 'text-[#1F7A8C]'
+                        }`}
+                        aria-hidden="true"
+                      />
                     </div>
                   </div>
                 </div>
@@ -659,8 +774,20 @@ export const Home: React.FC = () => {
         </div>
       </div>
     </section>
-    <WhyJoinSection />
-    <HomeFinalCta />
+    <WhyJoinSection
+      stageRef={whyJoinStageRef}
+      card0Ref={card0Ref}
+      card1Ref={card1Ref}
+      onSeamProgress={handleSeamProgress}
+      onSectionProgress={handleWhyJoinProgress}
+    />
+    <HomeFinalCta
+      cardRef={finalCardRef}
+      registerBtnRef={registerBtnRef}
+      onApproachProgress={handleCtaApproachProgress}
+      onPinProgress={handleCtaPinProgress}
+      onExitProgress={handleCtaExitProgress}
+    />
     </div>
   );
 };

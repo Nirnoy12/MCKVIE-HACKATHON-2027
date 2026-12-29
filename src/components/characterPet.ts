@@ -144,26 +144,40 @@ export function createPet(
 
   const update = (t: number, dt: number, p: number) => {
     time = t;
-    // Stay in step with whichever timeline cards are actually visible
-    const shown = Array.from(host.parentElement?.querySelectorAll<HTMLElement>('.timeline-card') ?? [])
-      .filter((c) => Number(c.style.opacity) > 0.6).length;
+    const inChoreo = p > 0.015 && p < 0.94;
+    if (inChoreo) {
+      ide.style.display = 'none';
+      sayUntil = -1;
+      cards = 0;
+    }
+
+    // Stay in step with whichever timeline cards are actually visible once timeline has landed
+    const shown = p >= 0.88
+      ? Array.from(host.parentElement?.querySelectorAll<HTMLElement>('.timeline-card') ?? [])
+          .filter((c) => Number(c.style.opacity) > 0.6).length
+      : 0;
     if (shown > cards) {
       play(CARD[shown - 1] ?? 'waving', shown === CARD.length ? 3 : 2);
       say(LINES[shown - 1] ?? '');
     }
     cards = shown;
-    if (atHero !== p < 0.1) {
-      atHero = p < 0.1;
-      if (STATES[name]?.sit) until = 0;
+    if (atHero !== p < 0.04) {
+      atHero = p < 0.04;
+      if (atHero) {
+        name = 'coding';
+        until = t + 4;
+      } else if (STATES[name]?.sit) {
+        until = 0;
+      }
     }
-    if (t > until) {
+    if (!inChoreo && t > until) {
       const pool = (atHero ? SEATED : STANDING).filter((s) => s !== name);
       play(pool[Math.floor(Math.random() * pool.length)], 4 + Math.random() * 3);
     }
 
     const hr = host.getBoundingClientRect();
     const ar = anchor.getBoundingClientRect();
-    const coding = name === 'coding' || name === 'typing';
+    const coding = !inChoreo && (name === 'coding' || name === 'typing');
     ide.style.display = coding ? 'block' : 'none';
     if (coding) {
       until = Math.max(until, t + 1); // finish the snippet before moving on

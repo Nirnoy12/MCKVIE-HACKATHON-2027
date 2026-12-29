@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { ActorOverride } from './characterChoreography';
 
 type V = [number, number, number];
 type Hand = V | ((t: number) => V);
@@ -255,40 +256,69 @@ export function createActor(source: THREE.Object3D) {
   let nod = 0;
   let tilt = 0;
 
-  const update = (name: string, t: number, dt: number, look: { yaw: number; pitch: number; eyes: string; mouth: number }) => {
+  const update = (
+    name: string,
+    t: number,
+    dt: number,
+    look: { yaw: number; pitch: number; eyes: string; mouth: number },
+    override?: ActorOverride,
+  ) => {
     const state = STATES[name] ?? STATES.idle;
+    const b = override?.blend ?? 0;
     sit = damp(sit, state.sit ? 1 : 0, 5, dt);
     lean = damp(lean, state.lean ?? 0, 5, dt);
     nod = damp(nod, state.nod ?? 0, 5, dt);
     tilt = damp(tilt, state.tilt ?? 0, 5, dt);
+
+    const finalSit = override ? lerp(sit, override.sit, b) : sit;
+    const finalLean = override ? lerp(lean, override.lean, b) : lean;
+    const finalNod = override ? lerp(nod, override.nod, b) : nod;
+    const finalTilt = override ? lerp(tilt, override.tilt, b) : tilt;
+
+    const armSpeed = lerp(9, 55, b);
     arms.forEach((arm) => {
       const target = arm.side > 0 ? state.l : state.r;
-      const goal = !target ? arm.rest : v(typeof target === 'function' ? target(t) : target);
-      arm.now.lerp(goal, 1 - Math.exp(-9 * dt));
+      const petGoal = !target ? arm.rest : v(typeof target === 'function' ? target(t) : target);
+      const goal = override
+        ? petGoal.clone().lerp(v(arm.side > 0 ? override.l : override.r), b)
+        : petGoal;
+      if (b > 0.92) {
+        arm.now.copy(goal);
+      } else {
+        arm.now.lerp(goal, 1 - Math.exp(-armSpeed * dt));
+      }
       solve(arm);
     });
-    const bounce = state.bounce ? Math.abs(sin(t * 6)) * 0.05 : 0;
-    bones[0].position.y = 0.67 - 0.24 * sit + bounce;
-    bones[1].rotation.x = lean + sin(t * 2) * 0.012;
-    bones[2].rotation.set(nod + look.pitch, look.yaw, tilt);
-    setFace(look.eyes, look.mouth);
+    const petBounce = state.bounce ? Math.abs(sin(t * 6)) * 0.05 : 0;
+    const bounce = override ? lerp(petBounce, override.bounce, b) : petBounce;
+    bones[0].position.y = 0.67 - 0.24 * finalSit + bounce;
+    bones[1].rotation.x = finalLean + sin(t * 2) * 0.012 * (1 - b * 0.5);
+    bones[2].rotation.set(finalNod + look.pitch * (1 - b), look.yaw * (1 - b), finalTilt);
+
+    const eyesGlyph = b > 0.5 && override?.eyes ? override.eyes : look.eyes;
+    const mouthOpen = b > 0.5 && override ? override.mouth : look.mouth;
+    setFace(eyesGlyph, mouthOpen);
+
     arms.forEach((arm, i) => palms[i].position.copy(arm.hand));
-    [7, 9].forEach((i) => {
-      bones[i].rotation.x = -1.5 * sit;
-      bones[i + 1].rotation.x = 1.5 * sit;
-    });
+    const baseThigh = -1.5 * finalSit;
+    const baseKnee = 1.5 * finalSit;
+    bones[7].rotation.x = baseThigh + (override ? override.legL * b : 0);
+    bones[8].rotation.x = Math.max(0, baseKnee + (override ? override.kneeL * b : 0));
+    bones[9].rotation.x = baseThigh + (override ? override.legR * b : 0);
+    bones[10].rotation.x = Math.max(0, baseKnee + (override ? override.kneeR * b : 0));
 
     const [left, right] = arms.map((arm) => arm.hand);
+    const hideProps = b > 0.12;
     Object.entries(props).forEach(([key, o]) => {
-      o.visible = state.prop === key || (state.prop === 'bells' && key.startsWith('bell'));
+      o.visible = !hideProps && (state.prop === key || (state.prop === 'bells' && key.startsWith('bell')));
     });
     [props.mug, props.cup, props.pizza, props.pen].forEach((o) => o.position.copy(right).add(v([0, 0.03, 0.05])));
     props.book.position.copy(left).lerp(right, 0.5);
     props.pad.position.copy(props.book.position);
     props.bellL.position.copy(left);
     props.bellR.position.copy(right);
-    return sit;
+    return finalSit;
   };
 
-  return { group, update, targets };
+  return { group, update, targets, palms };
 }
