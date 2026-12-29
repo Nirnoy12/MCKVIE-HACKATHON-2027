@@ -5,6 +5,7 @@ import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
 
 const EMAIL = 'nirnoychatterjee2004@gmail.com';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-wVVZdrtZKMnyWNMPnJ0TJz2oj3kmK_Sr5oxVScMBATXCf4MXbMzLNsSpP9rU7NN0/exec';
 
 export const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -14,14 +15,21 @@ export const Contact: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Existing simulated workflow — preserved from the original implementation.
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: new URLSearchParams(formData),
+      });
+      if (!res.ok) throw new Error('Request failed');
       setSubmitted(true);
-    }, 900);
+    } catch {
+      alert('Could not send your message. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -51,7 +59,7 @@ export const Contact: React.FC = () => {
                     <CheckCircle className="w-6 h-6 text-[#827367] mx-auto mb-4" />
                     <h3 className="font-['Orbitron'] text-lg font-bold text-[#514239] mb-2">Inquiry received!</h3>
                     <p className="text-sm text-[#827367] mb-6 max-w-md mx-auto">
-                      Thank you, <strong className="text-[#514239]">{formData.name}</strong>! Your message has been routed to <strong className="text-[#B76549]">{EMAIL}</strong> and our technical team will contact you shortly.
+                      Thank you, <strong className="text-[#514239]">{formData.name}</strong>! Your inquiry has been recorded and our team will contact you shortly.
                     </p>
                     <button type="button" onClick={() => setSubmitted(false)} className="btn btn--hot" data-magnetic>Send another inquiry</button>
                   </div>
