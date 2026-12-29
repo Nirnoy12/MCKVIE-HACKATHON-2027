@@ -26,7 +26,7 @@ export const Character3D: React.FC<Props> = ({ anchorRef, scrollProgressRef }) =
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 1.75));
     host.appendChild(renderer.domElement);
 
     // 1 world unit = 1 CSS pixel, so the scene lines up with the anchor box

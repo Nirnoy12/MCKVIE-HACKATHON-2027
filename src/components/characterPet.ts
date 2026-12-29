@@ -43,23 +43,28 @@ export function createPet(
     parent.appendChild(node);
     return node;
   };
-  const ide = el('div', 'position:absolute;width:232px;display:none;border-radius:10px;overflow:hidden;background:#1e1b22;color:#d8f3dc;font:11px/1.55 ui-monospace,monospace;box-shadow:0 14px 30px -14px #000a', host);
+  const ide = el('div', 'position:absolute;width:min(224px,calc(100% - 24px));display:none;border-radius:10px;overflow:hidden;background:#1e1b22;color:#d8f3dc;font:10.5px/1.5 ui-monospace,monospace;box-shadow:0 14px 30px -14px #000a;z-index:2', host);
   el('div', 'padding:4px 10px;background:#302b36;color:#bbb', ide).textContent = '● ● ●  main.py';
-  const pre = el('pre', 'margin:0;padding:8px 10px;min-height:130px;white-space:pre-wrap;font:inherit', ide);
-  const bubble = el('div', 'position:absolute;display:none;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:14px;background:#F7F2E9;color:#514239;font-weight:600;font-size:13px;box-shadow:0 8px 20px -10px #0006', host);
-  const toggle = el('button', 'position:absolute;right:0;bottom:0;padding:4px 10px;border-radius:99px;background:#F7F2E9;font-size:12px;cursor:pointer', anchor);
-  toggle.textContent = 'Sound off';
+  const pre = el('pre', 'margin:0;padding:8px 10px;min-height:116px;white-space:pre-wrap;font:inherit', ide);
+  const bubble = el('div', 'position:absolute;display:none;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 12px;border-radius:14px;background:#F7F2E9;color:#514239;font-weight:600;font-size:13px;box-shadow:0 8px 20px -10px #0006', host);
+  const toggle = el('button', 'position:absolute;right:4px;bottom:4px;min-height:32px;padding:6px 12px;border-radius:99px;border:1px solid rgba(169,109,88,0.28);background:#F7F2E9;color:#514239;font-size:12px;font-weight:500;box-shadow:0 4px 12px -4px rgba(81,66,57,0.2);cursor:pointer;touch-action:manipulation', anchor);
+  toggle.textContent = 'Sound on';
 
   let audio: AudioContext | null = null;
-  let soundOn = false;
+  let soundOn = true;
   toggle.onpointerdown = (e) => e.stopPropagation();
   toggle.onclick = () => {
     soundOn = !soundOn;
-    audio ??= new AudioContext();
+    if (soundOn) {
+      audio ??= new AudioContext();
+      if (audio.state === 'suspended') void audio.resume();
+    }
     toggle.textContent = soundOn ? 'Sound on' : 'Sound off';
   };
   const squeak = () => {
-    if (!audio || !soundOn) return;
+    if (!soundOn) return;
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') void audio.resume();
     const osc = audio.createOscillator();
     const gain = audio.createGain();
     const now = audio.currentTime;
@@ -73,7 +78,7 @@ export function createPet(
   };
 
   let time = 0, name = 'coding', until = 9, face = '', faceUntil = 0, sayUntil = 0;
-  let jumpAt = -9, shakeAt = -9, spin = 0, downX = 0, downAt = 0, px = 0, py = 0;
+  let jumpAt = -9, shakeAt = -9, spin = 0, downX = 0, downAt = 0, lastTapAt = 0, lastTapX = 0, px = 0, py = 0;
   let dragX: number | null = null;
   let cards = 0, atHero = true, chars = 0, done = 0, snippet = 0;
 
@@ -111,12 +116,22 @@ export function createPet(
     spin += (e.clientX - dragX) * 0.012; // swipe to turn
     dragX = e.clientX;
   };
+  const dance = () => { play('dancing', 5); say('Watch this!'); };
   const up = (e: PointerEvent) => {
-    if (dragX !== null && Math.abs(e.clientX - downX) < 8 && performance.now() - downAt < 300) tap(e);
+    if (dragX !== null && Math.abs(e.clientX - downX) < 10 && performance.now() - downAt < 300) {
+      const nowMs = performance.now();
+      if (e.pointerType !== 'mouse' && nowMs - lastTapAt < 320 && Math.abs(e.clientX - lastTapX) < 24) {
+        lastTapAt = 0;
+        dance();
+      } else {
+        lastTapAt = nowMs;
+        lastTapX = e.clientX;
+        tap(e);
+      }
+    }
     dragX = null;
   };
   const cancel = () => { dragX = null; };
-  const dance = () => { play('dancing', 5); say('Watch this!'); };
   const request = (e: Event) => play((e as CustomEvent<string>).detail, 8);
   const originalTouchAction = anchor.style.touchAction;
   anchor.style.touchAction = 'pan-y';
@@ -165,12 +180,14 @@ export function createPet(
         snippet = (snippet + 1) % CODE.length;
         chars = done = 0;
       }
-      ide.style.left = `${Math.min(ar.right - hr.left - 100, hr.width - 240)}px`;
-      ide.style.top = `${ar.top - hr.top + ar.height * 0.26}px`;
+      const mobile = hr.width < 768;
+      const ideW = Math.min(224, hr.width - 24);
+      ide.style.left = `${Math.max(12, mobile ? hr.width - ideW - 12 : Math.min(ar.right - hr.left - 100, hr.width - ideW - 12))}px`;
+      ide.style.top = `${Math.max(12, mobile ? ar.top - hr.top - 12 : ar.top - hr.top + ar.height * 0.26)}px`;
     }
     bubble.style.display = t < sayUntil ? 'block' : 'none';
-    bubble.style.left = `${ar.left - hr.left + ar.width / 2}px`;
-    bubble.style.top = `${ar.top - hr.top - 14}px`;
+    bubble.style.left = `${THREE.MathUtils.clamp(ar.left - hr.left + ar.width / 2, 80, Math.max(80, hr.width - 80))}px`;
+    bubble.style.top = `${Math.max(12, ar.top - hr.top - 14)}px`;
 
     const holding = dragX !== null && performance.now() - downAt > 300;
     const clamp = THREE.MathUtils.clamp;
