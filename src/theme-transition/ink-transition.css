@@ -1,0 +1,42 @@
+.ink-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  display: block;
+}
+
+/* Live sun/moon proxy that stays above the ink canvas while the header stays frozen in the snapshot. */
+.ink-theme-proxy {
+  position: fixed;
+  z-index: 1001;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  visibility: hidden;
+}
+.ink-theme-proxy__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+}
+
+/* CSS cross-fade fallback for reduced motion, ?gl=0, or unavailable WebGL2. */
+html.theme-fade,
+html.theme-fade * {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 450ms !important;
+  transition-timing-function: ease !important;
+}
