@@ -1,27 +1,7 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { MotionValue, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import React, { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { cancelFrame, frame, MotionValue, motion, useInView, useMotionValue, useTransform } from 'motion/react';
 
-// Heavily damped: it glides between wheel notches and never overshoots.
-const SPRING = { stiffness: 48, damping: 20, mass: 0.8, restDelta: 0.0005 };
-const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
-
-export interface ChapterContent {
-  id: string;
-  title: string;
-  note: string;
-  content: React.ReactNode;
-}
-
-/** Lets a deck of cards follow its chapter's arrival. Null on the calm version of the page. */
-export const ChapterMotion = createContext<{ enter: MotionValue<number> } | null>(null);
-export const useChapterMotion = () => useContext(ChapterMotion);
-
-/** 0 when the marker is at the bottom of the window, 1 when it reaches the top. */
-const useArrival = (marker: React.RefObject<HTMLElement>) => {
-  const { scrollYProgress } = useScroll({ target: marker, offset: ['start end', 'start start'] });
-  return useSpring(scrollYProgress, SPRING);
-};
-
+const CrewSwarm = lazy(() => import('./CrewSwarm'));
 const smooth = (x: number) => {
   const k = Math.min(1, Math.max(0, x));
   return k * k * (3 - 2 * k);
@@ -43,198 +23,273 @@ export const Wedge: React.FC<{ enter?: MotionValue<number>; className?: string }
   return <motion.div className={`wedge ${className}`} style={{ scaleY }} aria-hidden="true" />;
 };
 
-const Letter: React.FC<{ char: string; index: number; enter: MotionValue<number> }> = ({ char, index, enter }) => {
-  const from = 0.08 + Math.min(index, 10) * 0.04;
-  const y = useTransform(enter, [from, from + 0.45], ['115%', '0%']);
-  const rotate = useTransform(enter, [from, from + 0.45], [7, 0]);
-  return (
-    <span className="chapter__mask" aria-hidden="true">
-      <motion.span style={{ y, rotate }}>{char}</motion.span>
-    </span>
-  );
-};
+// Decorative layers can fail independently. The headings and directory stay in normal flow.
+class Artwork extends React.Component<React.PropsWithChildren<{ onFail: () => void }>, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.failed ? null : <Suspense fallback={null}>{this.props.children}</Suspense>; }
+}
 
-const GhostLetter: React.FC<{ char: string; index: number; enter: MotionValue<number> }> = ({ char, index, enter }) => {
-  // Each letter rises a little after the one before it, and sinks again on the way back up.
-  const from = 0.1 + Math.min(index, 10) * 0.045;
-  const y = useTransform(enter, [from, from + 0.4], ['70%', '0%']);
-  const opacity = useTransform(enter, [from, from + 0.4], [0, 1]);
-  return (
-    <motion.span style={{ y, opacity }}>
-      <span className={`chapter__glyph chapter__glyph--${index % 3}`}>{char}</span>
-    </motion.span>
-  );
-};
+// A single scroll clock runs from first sight of the year to the release of the lead cards.
+const smoothstep = (a: number, b: number, t: number) => smooth((t - a) / (b - a));
 
-/**
- * The big name behind the cards: the far layer. It keeps sliding for as long as the chapter is on screen,
- * so scrolling never lands on a frozen picture.
- */
-const Ghost: React.FC<{
-  title: string;
-  enter: MotionValue<number>;
-  life: MotionValue<number>;
-  direction: number;
-  pointer: MotionValue<number>;
-}> = ({ title, enter, life, direction, pointer }) => {
-  const word = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = word.current!;
-    const fit = () => {
-      el.style.fontSize = '100px';
-      // Fit the width, but never so tall that a short window has no room for it.
-      const byWidth = (100 * el.parentElement!.clientWidth * 0.65) / el.offsetWidth;
-      el.style.fontSize = `${Math.min(byWidth, window.innerHeight * 0.16)}px`;
+const STAGE_HEIGHT = 798;
+
+// Keep the 2K27 and card intervals intact. Give the six formations 60svh
+// more in total and spend more of each interval close to the legible pose.
+function timeline(progress: number) {
+  const raw = progress * STAGE_HEIGHT / 242;
+  if (raw <= .414) return raw;
+  const extra = 60 / 242;
+  const end = .414 + 2 + extra;
+  if (raw >= end) return raw - extra;
+  const clock = (raw - .414) * 6 / (end - .414);
+  const nearest = Math.round(clock);
+  const offset = clock - nearest;
+  return .414 + (nearest + offset*(.65 + 1.4*offset*offset))/3;
+}
+export const leadProgress = (phase: number) => Math.max(0, Math.min(1, (phase - 2.59) / 0.435));
+
+// Keep native scroll and input momentum. Only interpolate large steps in
+// the artwork, using the same position for the shader and the paper masks.
+function useCrewClock(stage: React.RefObject<HTMLDivElement>, rowCount: number) {
+  const phase = useMotionValue(0);
+  const album = useMotionValue(0);
+  const shift = useMotionValue(0);
+  const release = useMotionValue(0);
+
+  useLayoutEffect(() => {
+    const el = stage.current!;
+    const viewport = el.querySelector<HTMLElement>('.year-stage__frame')!;
+    let height = 0, start = 0, length = 0;
+    let target = 0, shown = 0, lastInput = 0;
+
+    const publish = () => {
+      phase.set(timeline(Math.min(1, Math.max(0, shown / length))));
+      album.set(Math.max(0, (shown - length) / height));
+      // Native scrolling already moves the paper. Compensate only for
+      // the few pixels the drawing still has to travel after a wheel tick.
+      shift.set(target - shown);
+      release.set(Math.max(0,target-length) - Math.max(0,shown-length));
     };
-    fit();
-    document.fonts.ready.then(fit);
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, [title]);
-  const x = 0;
-
-  return (
-    <motion.div className="chapter__ghost" style={{ x }} aria-hidden="true">
-      <div ref={word} className="chapter__word">
-        {Array.from(title, (char, i) => (
-          <GhostLetter key={i} char={char === ' ' ? '\u00a0' : char} index={i} enter={enter} />
-        ))}
-      </div>
-    </motion.div>
-  );
-};
-
-const Chapter: React.FC<
-  ChapterContent & { index: number; marker: React.RefObject<HTMLDivElement>; next: React.RefObject<HTMLDivElement> }
-> = ({ id, title, note, content, index, marker, next }) => {
-  const section = useRef<HTMLElement>(null);
-  const enter = useArrival(marker);
-  const cover = useArrival(next);
-  // From first sight until well after it has pinned.
-  const { scrollYProgress: arriving } = useScroll({ target: marker, offset: ['start end', 'start -120%'] });
-  const life = useSpring(arriving, SPRING);
-
-  // Stick once the bottom is in view, so a chapter taller than the window can still be read in full.
-  const [top, setTop] = useState(0);
-  useEffect(() => {
-    const el = section.current!;
-    const measure = () => setTop(Math.min(0, window.innerHeight - el.offsetHeight));
+    const step = ({ timestamp, delta }: { timestamp: number; delta: number }) => {
+      if (!height || document.hidden) return;
+      const next = window.scrollY - start;
+      const change = next - target;
+      const remaining = target - shown;
+      if (change) lastInput = timestamp;
+      target = next;
+      const distance = target - shown;
+      const coarse = Math.abs(change) >= 32 || Math.abs(remaining) > .5;
+      const reverse = change * remaining < 0;
+      // Fine deltas already have device easing. Never queue up large jumps,
+      // fight a reversal or interpolate past the end of the showcase.
+      if (!coarse || reverse || Math.abs(change) > height*.55 ||
+          target <= height || target >= length + height*rowCount || timestamp-lastInput > 125) {
+        shown = target;
+      } else {
+        const lag = Math.min(Math.abs(distance)*Math.exp(-delta/28), height*.13);
+        shown = lag < .5 ? target : target - Math.sign(distance)*lag;
+      }
+      publish();
+      if (shown !== target) frame.update(step);
+    };
+    const wake = () => { frame.update(step); };
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      height = viewport.offsetHeight;
+      length = rect.height;
+      start = rect.top + window.scrollY - height;
+      target = shown = window.scrollY - start;
+      if (height && length) publish();
+    };
     const resize = new ResizeObserver(measure);
     resize.observe(el);
-    window.addEventListener('resize', measure);
+    resize.observe(viewport);
+    measure();
+    window.addEventListener('scroll', wake, { passive: true });
+    document.addEventListener('visibilitychange', measure);
     return () => {
+      window.removeEventListener('scroll', wake);
+      document.removeEventListener('visibilitychange', measure);
       resize.disconnect();
-      window.removeEventListener('resize', measure);
+      cancelFrame(step);
     };
-  }, []);
+  }, [stage, rowCount, phase, album, shift, release]);
+  return { phase, album, shift, release };
+}
 
-  // The leaving chapter falls back into the page: smaller, tipped away, dimmed.
-  const scale = useTransform(cover, [0, 1], [1, 0.95]);
-  const tilt = useTransform(cover, [0, 1], [0, 4]);
-  const lift = useTransform(cover, [0, 1], [0, -48]);
-  const veil = useTransform(cover, [0, 1], [0, 0.32]);
-  const bladeNear = useTransform(enter, (v) => -7 * swell(v));
-  const bladeFar = useTransform(enter, (v) => -18 * swell(v));
-  const bodyY = useTransform(enter, [0, 1], [56, 0]);
-  const noteOpacity = useTransform(enter, [0.4, 0.75], [0, 1]);
-  const noteX = useTransform(enter, [0.4, 0.75], [-28, 0]);
-  const rule = useTransform(enter, [0.3, 0.9], [0, 1]);
-
-  const pointer = useMotionValue(0);
-  const drift = useSpring(pointer, { stiffness: 60, damping: 20 });
-  const tone = (index + 1) % 2;
+export function CrewStage({ children, groups }: React.PropsWithChildren<{ groups: React.ReactNode[][] }>) {
+  const stage = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const onFail = useCallback(() => setFailed(true), []);
+  const { phase, album, shift, release } = useCrewClock(stage, groups.length);
+  const near = useInView(stage, { once: true, margin: '100px' });
+  const spread = useTransform(phase, leadProgress);
+  const titleOpacity = useTransform(phase, [2.87, 2.97], [0, 1]);
+  const rule = useTransform(phase, [2.87, 3.025], [0, 1]);
+  const fallback = useTransform(phase, [2.51, 2.65], [1, 0]);
+  const paper = useTransform(phase, [1.9, 2.85], [1, 0]);
 
   return (
-    <section
-      ref={section}
-      className={`chapter chapter--tone${tone}`}
-      style={{ top }}
-      aria-labelledby={`${id}-title`}
-      onPointerMove={(e) => e.pointerType === 'mouse' && pointer.set((e.clientX / window.innerWidth - 0.5) * 48)}
-      onFocus={(e) => {
-        // A covered chapter is still "in view" to the browser, so bring it back for keyboard users.
-        const covered = next.current && next.current.getBoundingClientRect().top < window.innerHeight * 0.6;
-        if (covered && e.target.matches(':focus-visible')) marker.current?.scrollIntoView();
-      }}
-    >
-      <motion.div className="chapter__blade chapter__blade--far" style={{ y: bladeFar }} aria-hidden="true">
-        <Wedge enter={enter} />
-      </motion.div>
-      <motion.div className="chapter__blade chapter__blade--near" style={{ y: bladeNear }} aria-hidden="true">
-        <Wedge enter={enter} />
-      </motion.div>
-      <Wedge enter={enter} className="wedge--surface" />
-      <div className="chapter__surface">
-        <Ghost title={title} enter={enter} life={life} direction={index % 2 ? -1 : 1} pointer={drift} />
-        <motion.div className="chapter__inner" style={{ scale, y: lift, rotateX: tilt, transformPerspective: 1400 }}>
-          <div className="container-x">
-            <h2 id={`${id}-title`} className="chapter__title" aria-label={title}>
-              {Array.from(title, (char, i) => (
-                <Letter key={i} char={char === ' ' ? '\u00a0' : char} index={i} enter={enter} />
-              ))}
-            </h2>
-            <motion.div className="chapter__rule" style={{ scaleX: rule }} aria-hidden="true" />
-            <motion.p className="team-lead chapter__note" style={{ opacity: noteOpacity, x: noteX }}>{note}</motion.p>
-            <motion.div style={{ y: bodyY }}>
-              <ChapterMotion.Provider value={{ enter }}>{content}</ChapterMotion.Provider>
-            </motion.div>
+    <section id="intelligence" className="crew-stage" aria-labelledby="organisers-title">
+      <div className="year-stage__ink" aria-hidden="true">
+        <motion.div style={{ position: 'absolute', inset: 0, background: '#F8F9FB', opacity: paper }} />
+        {near && !failed && <Artwork onFail={onFail}><CrewSwarm progress={phase} albumProgress={album} onFail={onFail} /></Artwork>}
+        <motion.span style={{ position: 'relative', opacity: fallback }}>2K27</motion.span>
+      </div>
+      <div ref={stage} className="year-stage" style={{ height: (failed ? 205 : STAGE_HEIGHT) + 'svh' }}>
+        <div id="organisers" aria-hidden="true" />
+        <motion.div className="year-stage__frame" style={{ y: release }}>
+          <div className="crew-stage__content">
+            <div className="crew-heading">
+              <h2 className="chapter__title" id="organisers-title"><motion.span style={{ opacity: titleOpacity }}>Core team</motion.span></h2>
+              <motion.div className="chapter__rule" style={{ scaleX: rule }} aria-hidden="true" />
+            </div>
+            <Spread phase={spread} index={0} anchor={stage}>{children}</Spread>
           </div>
         </motion.div>
-        <motion.div className="chapter__veil" style={{ opacity: veil }} aria-hidden="true" />
       </div>
+      <motion.div className="crew-album" style={{ y: shift }}>
+        {groups.map((cards, i) => (
+          <AlbumRow key={i} index={i+1} album={album}>{cards}</AlbumRow>
+        ))}
+      </motion.div>
+      <div className="chapter__word" aria-hidden="true">Core team</div>
     </section>
   );
-};
+}
 
-/** The same page without pinning: each group rises once as you reach it. */
-const CalmChapter: React.FC<ChapterContent & { index: number }> = ({ title, note, content, index }) => {
-  const reduce = useReducedMotion();
+export function pose(t: number, side: number) {
+  const edge = Math.abs(side);
+  const open = smoothstep(0, 1, t);
+  const folded = 1 - open;
+  return {
+    x: -side * folded * .18,
+    y: (edge-.5)*.11*open + Math.sin(side*Math.PI)*.14*folded,
+    yaw: -side*folded*14,
+    roll: side*(1+folded*3),
+    depth: -folded*(95 + side*35) + Math.sin(open*Math.PI)*(.9-edge)*95,
+    pitch: -7*folded,
+  };
+}
+
+// Editorial crops, in shares of the width of the stage: x, y, width.
+// Y is signed from the horizontal centre of the spread.
+const layouts = [
+  [[.174,-.052,.299],[.497,-.142,.184],[.497,.142,.184],[.823,.054,.299]],
+  [[.108,-.049,.195],[.356,.056,.246],[.638,-.055,.252],[.891,.062,.191]],
+  [[.127,-.142,.184],[.127,.142,.184],[.446,.027,.333],[.807,-.041,.278]],
+  [[.107,.062,.189],[.354,-.028,.254],[.646,-.028,.254],[.893,.062,.189]],
+];
+const kindOf = (row: number) => (row - 1) % layouts.length;
+
+// The GPU portrait samples and their paper prints share this translation
+// and scale. The final quarter of each travel belongs to reading.
+export function placement(row: number, i: number, progress: number) {
+  const kind = kindOf(row);
+  const [x, y, width] = layouts[kind][i];
+  const side = i - 1.5;
+  const outer = Math.abs(side) > 1;
+  const t = smoothstep(.29, .84, progress);
+  const left = 1-t;
+  const arc = Math.sin(Math.PI*t);
+  let dx = 0, dy = 0, scale = 1, rotation = 0;
+  if (kind === 0) {
+    // Two satellites pass around the nearer prints.
+    dx = (.5-x)*.42*left + .043*arc*Math.sign(side);
+    dy = -y*left + .075*arc*Math.sin(2.5*side);
+    scale = 1 - left*(outer ? .32 : .08);
+    rotation = outer ? side*1.3 : 0;
+  } else if (kind === 1) {
+    // A diagonal sweep of four focal planes.
+    dy = .105*left*side;
+    dx = -.094*left;
+    scale = 1 - .16*left + .065*arc*Math.cos(side*2+t*4);
+  } else if (kind === 2) {
+    // The split column and two larger modules move on orthogonal axes.
+    dx = i < 2 ? 0 : (i === 2 ? -.128 : .124)*left;
+    dy = i < 2 ? -y*left : .07*left;
+    scale = 1 - .13*left;
+  } else {
+    // Two wings unfold from a common spine.
+    dx = -side*.176*left;
+    dy = left*(outer ? -.12 : .075);
+    rotation = side*(2+9*left);
+    scale = 1 - left*(outer ? .34 : .16);
+  }
+  const exit = kind === 3 ? 0 : smoothstep(1.09, 1.43, progress);
+  // Counter the page travel during exposure, then release into normal flow.
+  const lift = -.87*Math.min(.45, Math.max(0,1-progress))*(1-smoothstep(.88,1,progress)) - .17*exit;
+  return { x:x+dx, y:y+dy, width, scale: scale*(1-.16*exit), rotation, lift };
+}
+
+// The apertures follow the same centres as the particles. Clip only while
+// printing, leaving the real card and its focus ring untouched at rest.
+function aperture(t: number, row: number, i: number) {
+  const p = row ? smoothstep(.584, .83, t) : smoothstep(.165,.73,t);
+  if (p >= 1) return 'none';
+  if (!p) return 'inset(50%)';
+  const cut = 50*(1-p);
+  if (!row) return `inset(${cut*.72}% ${cut}% round ${cut*.14}%)`;
+  switch (kindOf(row)) {
+    case 0: return `circle(${p*81}% at 50% 43%)`;
+    case 1: {
+      const scan = 146*p-12*i;
+      return `polygon(0 0, ${scan}% 0, ${scan-10}% 100%, 0 100%)`;
+    }
+    case 2: return i < 2 ? `inset(${cut}% 0)` : `inset(0 ${cut}%)`;
+    default: return i < 2 ? `inset(0 0 0 ${2*cut}%)` : `inset(0 ${2*cut}% 0 0)`;
+  }
+}
+
+function Leaf({ progress, side, row, children }: React.PropsWithChildren<{
+  progress: MotionValue<number>; side: number; row: number;
+}>) {
+  const i = Math.round(side + 1.5);
+  const transform = useTransform(progress, t => {
+    if (row) {
+      const {x,y,width,scale,rotation,lift} = placement(row,i,t);
+      return `translate3d(${100*(x/width-.5)}%, calc(-50% + ${y*100}cqw + ${lift*100}svh),0) rotate(${rotation}deg) scale(${scale})`;
+    }
+    const { x, y, yaw, roll, depth, pitch } = pose(t, side);
+    return `perspective(1050px) translate3d(calc(${x * 100}% + var(--gap) * ${x}), ${y * 100}%, ${depth}px) rotateZ(${roll}deg) rotateY(${yaw}deg) rotateX(${pitch}deg)`;
+  });
+  const clipPath = useTransform(progress, t => aperture(t,row,i));
+  const pointerEvents = useTransform(progress, t => t > (row ? .715 : .5) ? 'auto' : 'none');
+  const width = row ? layouts[kindOf(row)][i][2]*100+'%' : undefined;
   return (
-    <section className={`chapter chapter--calm chapter--tone${(index + 1) % 2}`}>
-      <Wedge className="wedge--surface" />
-      <div className="container-x">
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.6, ease: EASE }}
-        >
-          <h2 className="chapter__title">{title}</h2>
-          <div className="chapter__rule" aria-hidden="true" />
-          <p className="team-lead chapter__note">{note}</p>
-        </motion.div>
-        {content}
-      </div>
-    </section>
+    <motion.li className="swarm__card" style={{ width, transform, clipPath, pointerEvents, zIndex: 10-Math.round(Math.abs(side)*2) }}>
+      {children}
+    </motion.li>
   );
-};
+}
 
-/** Full-screen chapters that cut across one another as you scroll, and peel back on the way up. */
-export const Chapters: React.FC<{
-  chapters: ChapterContent[];
-  cinema: boolean;
-  /** The marker of whatever follows the last chapter, so that one can fall back too. */
-  after: React.RefObject<HTMLDivElement>;
-}> = ({ chapters, cinema, after }) => {
-  // Markers sit in normal flow. Sticky sections cannot be measured or linked to reliably.
-  const [markers] = useState(() => chapters.map(() => React.createRef<HTMLDivElement>()));
-
+function Spread({ phase, index, anchor, children }: React.PropsWithChildren<{
+  phase: MotionValue<number>; index: number; anchor: React.RefObject<HTMLDivElement>;
+}>) {
+  const cards = React.Children.toArray(children);
+  const reveal = (e: React.FocusEvent) => {
+    if (!e.target.matches(':focus-visible') || (phase.get() >= (index ? .84 : .98) && phase.get() <= 1.08)) return;
+    const section = anchor.current!;
+    const rect = section.getBoundingClientRect();
+    const offset = index ? rect.top : rect.bottom - innerHeight;
+    window.scrollBy({ top: offset, behavior: 'instant' });
+  };
   return (
-    <>
-      {chapters.map((chapter, i) => (
-        <React.Fragment key={chapter.id}>
-          <div id={chapter.id} ref={markers[i]} />
-          {cinema ? (
-            <>
-              <Chapter {...chapter} index={i} marker={markers[i]} next={markers[i + 1] ?? after} />
-              {/* A short beat to read and hover before the next one cuts in. */}
-              <div className="chapter-hold" />
-            </>
-          ) : (
-            <CalmChapter {...chapter} index={i} />
-          )}
-        </React.Fragment>
-      ))}
-    </>
+    <ul className="swarm__grid" onFocus={reveal} style={{ '--size': cards.length } as React.CSSProperties}>
+      {cards.map((card, i) => <Leaf key={i} progress={phase} row={index} side={i - (cards.length - 1) / 2}>{card}</Leaf>)}
+    </ul>
   );
-};
+}
+
+function AlbumRow({ index, album, children }: React.PropsWithChildren<{ index: number; album: MotionValue<number> }>) {
+  const row = useRef<HTMLDivElement>(null);
+  const phase = useTransform(album, value => Math.min(1.5, Math.max(0, value-index+1)));
+  return (
+    <div ref={row} className="album-row">
+      <Spread phase={phase} index={index} anchor={row}>{children}</Spread>
+    </div>
+  );
+}
