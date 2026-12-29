@@ -272,8 +272,8 @@ export const Home: React.FC = () => {
         );
         scrollTimeline.fromTo(
           timeline,
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.01 },
+          { autoAlpha: 0, y: 36 },
+          { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power2.out' },
           0.44
         );
         scrollTimeline.fromTo(
