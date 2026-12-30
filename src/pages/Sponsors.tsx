@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -78,71 +78,6 @@ const PAST_PARTNERS: PastEntry[] = [
   { id: 'gdg-aot', name: 'GDG on Campus · Academy of Technology', tagline: 'Student developer community partner.', logo: ASSETS.logoGdgAot, boost: 1.18 },
   { id: 'gdg-iem', name: 'GDG on Campus · Institute of Engineering & Management', tagline: 'Collaborative campus tech community.', logo: ASSETS.logoGdgIem, boost: 1.18 },
   { id: 'gdg-stcet', name: "GDG on Campus · St. Thomas' College of Engineering & Technology", tagline: 'Student developer community, Kolkata.', logo: ASSETS.logoGdgStcet, boost: 1.18 },
-];
-
-interface SpotlightEntry extends PastEntry {
-  description: string;
-  link?: string;
-}
-
-const SPOTLIGHT: SpotlightEntry[] = [
-  {
-    id: 'time',
-    name: 'T.I.M.E.',
-    tagline: '',
-    logo: ASSETS.logoTime,
-    description:
-      "T.I.M.E. has spent decades helping students prepare for competitive exams and plan their academic futures with confidence. As a sponsor of MCKVIE Hackathon, they continue that mission by supporting young developers early in their careers — encouraging the same discipline and ambition that goes into cracking a tough entrance exam.",
-    link: 'https://www.time4education.com/',
-  },
-  {
-    id: 'imperial',
-    name: 'Imperial Overseas Educational Consultants',
-    tagline: '',
-    logo: ASSETS.logoImperial,
-    boost: 1.22,
-    description:
-      'Imperial Overseas works with students across the region who dream of studying abroad, guiding them through university selection, applications and visas. Their support for MCKVIE Hackathon reflects a shared belief: that talented students deserve a clear path to global opportunity, whether that path runs through a classroom or a 12-hour hackathon.',
-    link: '#', // TODO: add Imperial Overseas' official website link here
-  },
-  {
-    id: 'iete',
-    name: 'IETE',
-    tagline: '',
-    logo: ASSETS.logoIete,
-    boost: 1.2,
-    description:
-      "The Institution of Electronics and Telecommunication Engineers is one of India's most respected professional bodies, representing engineers across electronics, telecom and allied fields. Their partnership brings decades of technical credibility to MCKVIE Hackathon and connects student builders to a much larger professional community.",
-    link: 'https://www.iete.org/',
-  },
-  {
-    id: 'perplexity',
-    name: 'Perplexity',
-    tagline: '',
-    logo: ASSETS.logoPerplexity,
-    boost: 1.35,
-    description:
-      "Perplexity is reshaping how people search for and understand information, using AI to deliver direct, well-sourced answers instead of a list of links. By backing MCKVIE Hackathon, they're investing in the next generation of builders who are already growing up with AI as a everyday tool rather than a novelty.",
-    link: 'https://www.perplexity.ai/',
-  },
-  {
-    id: 'kompath',
-    name: 'Kompath Printing House',
-    tagline: '',
-    logo: ASSETS.logoKompath,
-    description:
-      'Every banner, poster and piece of merchandise that gives MCKVIE Hackathon its on-ground identity passes through Kompath Printing House. Their craftsmanship turns a digital design into something hackers can actually hold, wear and remember long after the weekend ends.',
-    link: '#', // TODO: add Kompath Printing House's official website / page link here
-  },
-  {
-    id: 'ktech',
-    name: 'K-Tech',
-    tagline: '',
-    logo: ASSETS.logoKtech,
-    description:
-      'K-Tech focuses on practical, hands-on technical training that bridges the gap between classroom theory and real-world skill. Their support for MCKVIE Hackathon lines up naturally with their mission — giving students a high-pressure, real environment to apply exactly the kind of skills they train people to build.',
-    link: '#', // TODO: add K-Tech's official website / page link here
-  },
 ];
 
 interface TierData {
@@ -227,9 +162,7 @@ const CUSTOM_TIERS = [
    BIDIRECTIONAL SCROLL REVEAL — GSAP ScrollTrigger, same engine
    as the Home page. toggleActions "play reverse play reverse"
    means it plays forward on the way down AND reverses on the
-   way back up, exactly like the Home page's pinned timeline.
-   Premium pass: longer travel distance, a touch of blur-in and
-   a slightly slower, heavier custom ease for more "weight".
+   way back up. Slow, heavy expo-out ease with a touch of blur-in.
    ============================================================ */
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
 
@@ -349,6 +282,179 @@ const spotlightStyle = {
 const GLASS =
   'relative overflow-hidden rounded-2xl border border-[#A96D58]/20 bg-[#F7F2E9]/82 backdrop-blur-xl shadow-[0_18px_48px_-30px_rgba(81,66,57,0.38),inset_0_1px_0_rgba(255,255,255,0.78)] transition-[border-color,box-shadow,background-color,transform] duration-300 hover:border-[#A96D58]/35 hover:bg-[#F7F2E9]/92 hover:shadow-[0_24px_52px_-28px_rgba(81,66,57,0.4),inset_0_1px_0_rgba(255,255,255,0.9)]';
 
+/** Clay-morphism icon badge — soft puffy dual-shadow surface instead of a flat tint. */
+const CLAY =
+  'bg-gradient-to-br from-[#F7F2E9] to-[#EDE2D1] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.7),inset_-2px_-2px_5px_rgba(183,101,73,0.18),3px_4px_10px_-2px_rgba(81,66,57,0.22)]';
+
+/* ============================================================
+   RIPPLE — a short-lived expanding circle from the click point,
+   the classic tactile "material" confirmation. Attached only to
+   primary buttons via onMouseDown, so it reads as a deliberate
+   tactile cue rather than decoration.
+   ============================================================ */
+const addRipple = (e: React.MouseEvent<HTMLElement>) => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 2.2;
+  const span = document.createElement('span');
+  Object.assign(span.style, {
+    position: 'absolute',
+    left: `${e.clientX - rect.left - size / 2}px`,
+    top: `${e.clientY - rect.top - size / 2}px`,
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: '9999px',
+    background: 'rgba(255,255,255,0.4)',
+    pointerEvents: 'none',
+    transform: 'scale(0)',
+    opacity: '1',
+    zIndex: '0',
+    transition: 'transform 0.65s cubic-bezier(0.16,1,0.3,1), opacity 0.65s ease-out',
+  } as CSSStyleDeclaration);
+  const computed = window.getComputedStyle(el);
+  if (computed.position === 'static') el.style.position = 'relative';
+  el.style.overflow = 'hidden';
+  el.appendChild(span);
+  requestAnimationFrame(() => {
+    span.style.transform = 'scale(1)';
+    span.style.opacity = '0';
+  });
+  window.setTimeout(() => span.remove(), 680);
+};
+
+/* ============================================================
+   MAGNETIC BUTTON — wraps any button/link; it pulls gently
+   toward the cursor within a small radius and settles back on
+   leave. Used only on the handful of primary call-to-action
+   buttons so it reads as a deliberate touch, not a gimmick.
+   ============================================================ */
+const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; className?: string }> = ({
+  children,
+  strength = 16,
+  className = '',
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+    const y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const relX = e.clientX - (r.left + r.width / 2);
+      const relY = e.clientY - (r.top + r.height / 2);
+      x((relX / r.width) * strength);
+      y((relY / r.height) * strength);
+    };
+    const onLeave = () => {
+      x(0);
+      y(0);
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [strength]);
+
+  return (
+    <div ref={ref} className={`inline-block will-change-transform ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+/* ============================================================
+   VELOCITY TILT — a 3D tilt that follows the pointer across a
+   card's surface, like glossy touch-responsive glass.
+   ============================================================ */
+const TiltCard: React.FC<{ children: React.ReactNode; className?: string; max?: number }> = ({
+  children,
+  className = '',
+  max = 7,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.set(el, { transformPerspective: 700 });
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.45, ease: 'power3.out' });
+    const ry = gsap.quickTo(el, 'rotationY', { duration: 0.45, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      rx(-py * max);
+      ry(px * max);
+    };
+    const onLeave = () => {
+      rx(0);
+      ry(0);
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [max]);
+
+  return (
+    <div ref={ref} className={`will-change-transform ${className}`} style={{ transformStyle: 'preserve-3d' }}>
+      {children}
+    </div>
+  );
+};
+
+/* ============================================================
+   BUTTON → PROGRESS — for buttons that navigate elsewhere.
+   On click it ripples, fills a thin progress sweep across the
+   button and swaps the label for a spinner, then navigates.
+   ============================================================ */
+const ProgressLink: React.FC<{ to: string; className?: string; children: React.ReactNode }> = ({
+  to,
+  className = '',
+  children,
+}) => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const fillRef = useRef<HTMLSpanElement>(null);
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (loading) return;
+    addRipple(e);
+    setLoading(true);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !fillRef.current) {
+      navigate(to);
+      return;
+    }
+    gsap.fromTo(
+      fillRef.current,
+      { width: '0%' },
+      { width: '100%', duration: 0.6, ease: 'power2.inOut', onComplete: () => navigate(to) }
+    );
+  };
+
+  return (
+    <button type="button" onClick={handleClick} className={`relative overflow-hidden ${className}`}>
+      <span ref={fillRef} className="absolute inset-y-0 left-0 bg-white/20 z-[1]" style={{ width: 0 }} aria-hidden="true" />
+      <span className="relative z-[2] inline-flex items-center justify-center gap-1.5">
+        {loading ? (
+          <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />
+        ) : (
+          children
+        )}
+      </span>
+    </button>
+  );
+};
+
 /* ============================================================
    REUSABLE: textured, wood-framed section wrapper with corner dots
    ============================================================ */
@@ -368,33 +474,69 @@ const SectionFrame: React.FC<{ children: React.ReactNode; className?: string }> 
   </div>
 );
 
-/* ============================================================
-   REUSABLE: logo-only grid card — glass surface, bigger logos,
-   cursor spotlight + lift on hover.
-   ============================================================ */
-const GridLogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
-  <div
-    onMouseMove={handleCardSpot}
-    className={`group ${GLASS} h-28 sm:h-32 flex items-center justify-center p-5 hover:-translate-y-1.5`}
+/** Large faint watermark number behind a section heading — editorial-style visual hierarchy. */
+const SectionWatermark: React.FC<{ n: string }> = ({ n }) => (
+  <span
+    aria-hidden="true"
+    className="pointer-events-none select-none absolute -top-6 sm:-top-10 left-1/2 -translate-x-1/2 font-['Orbitron'] font-black text-[#B76549]/[0.06] text-[6rem] sm:text-[9rem] leading-none"
   >
-    <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-    {entry.logo ? (
-      <img
-        src={entry.logo}
-        alt={`${entry.name} logo`}
-        className="relative max-h-16 sm:max-h-20 max-w-[84%] object-contain transition-transform duration-300 group-hover:scale-[1.05]"
-        style={entry.boost ? { transform: `scale(${entry.boost})` } : undefined}
-        loading="lazy"
-      />
-    ) : (
-      <span className="relative text-sm font-semibold text-[#514239] text-center px-2">{entry.name}</span>
-    )}
-  </div>
+    {n}
+  </span>
 );
 
-/** Scroll-triggered count-up for the metric numbers — fires once, counts from 0 to the real value. */
+/* ============================================================
+   REUSABLE: logo-only grid card — glass surface, bigger logos,
+   skeleton shimmer while the logo loads, velocity tilt + cursor
+   spotlight on hover.
+   ============================================================ */
+const GridLogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <TiltCard max={6}>
+      <div
+        onMouseMove={handleCardSpot}
+        className={`group ${GLASS} h-28 sm:h-32 flex items-center justify-center p-5 hover:-translate-y-2`}
+      >
+        <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+        {entry.logo ? (
+          <>
+            {!loaded && (
+              <div
+                className="absolute inset-4 rounded-md bg-[length:200%_100%]"
+                style={{
+                  backgroundImage: 'linear-gradient(90deg, rgba(217,197,173,0.35) 25%, rgba(247,242,233,0.7) 50%, rgba(217,197,173,0.35) 75%)',
+                  animation: 'skeleton-shimmer 1.4s ease-in-out infinite',
+                }}
+                aria-hidden="true"
+              />
+            )}
+            <img
+              src={entry.logo}
+              alt={`${entry.name} logo`}
+              onLoad={() => setLoaded(true)}
+              className={`relative max-h-16 sm:max-h-20 max-w-[84%] object-contain transition-all duration-300 group-hover:scale-[1.07] ${loaded ? 'opacity-100' : 'opacity-0'}`}
+              style={entry.boost ? { transform: `scale(${entry.boost})` } : undefined}
+              loading="lazy"
+            />
+          </>
+        ) : (
+          <span className="relative text-sm font-semibold text-[#514239] text-center px-2">{entry.name}</span>
+        )}
+      </div>
+    </TiltCard>
+  );
+};
+
+/**
+ * Count-up for the metric numbers — fires once when the number scrolls into view.
+ * Deliberately uses its own IntersectionObserver instead of ScrollTrigger: ScrollTrigger
+ * caches trigger positions at creation time, and images/logos loading further down the
+ * page can shift things enough that the cached position goes stale, making the count
+ * appear to "already be done" by the time it's visible. IntersectionObserver re-checks
+ * the real, current position on every scroll tick, so it isn't affected by that at all.
+ */
 const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -407,62 +549,70 @@ const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
     }
     const [, prefix, numStr, suffix] = match;
     const target = parseInt(numStr, 10);
-    const counter = { val: 0 };
     el.textContent = `${prefix}0${suffix}`;
 
-    const ctx = gsap.context(() => {
-      gsap.to(counter, {
-        val: target,
-        duration: 1.6,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 90%',
-          toggleActions: 'play none none none',
-        },
-        onUpdate: () => {
-          el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
-        },
-      });
-    });
-    return () => ctx.revert();
+    let played = false;
+    let tween: gsap.core.Tween | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || played) return;
+        played = true;
+        const counter = { val: 0 };
+        tween = gsap.to(counter, {
+          val: target,
+          duration: 1.6,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
+          },
+        });
+        observer.disconnect();
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      tween?.kill();
+    };
   }, [value]);
 
-  return (
-    <p ref={ref} className="relative font-['Orbitron'] text-xl sm:text-2xl font-black text-[#514239]">
-      {value}
-    </p>
-  );
+  return <span ref={ref}>{value}</span>;
 };
 
 /** Shared card for every tier — glass surface, cursor spotlight, consistent hover on all tiers including Flagship. */
 const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean }> = ({ tier, flagship, compact }) => {
   if (flagship) {
     return (
-      <div onMouseMove={handleCardSpot} className={`group ${GLASS} !rounded-[26px] border-2 !border-[#B76549] p-5 sm:p-8 hover:-translate-y-1.5`}>
-        <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-        <span className="absolute top-0 right-0 bg-[#B76549] text-[#F7F2E9] text-[10px] font-['JetBrains_Mono'] tracking-widest uppercase px-3 sm:px-4 py-1 sm:py-1.5 rounded-bl-lg rounded-tr-[21px] z-10">
-          Flagship
-        </span>
-        <div className="relative z-10 flex flex-col md:flex-row gap-5 sm:gap-6 md:items-center pt-3">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#B76549] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-            <Crown className="w-6 h-6 sm:w-7 sm:h-7 text-[#F7F2E9]" />
+      <div className="gradient-border rounded-[26px]">
+        <div onMouseMove={handleCardSpot} className={`group ${GLASS} !rounded-[26px] !border-0 p-5 sm:p-8 hover:-translate-y-1.5`}>
+          <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+          <span className="absolute top-0 right-0 bg-[#B76549] text-[#F7F2E9] text-[10px] font-['JetBrains_Mono'] tracking-widest uppercase px-3 sm:px-4 py-1 sm:py-1.5 rounded-bl-lg rounded-tr-[21px] z-10">
+            Flagship
+          </span>
+          <div className="relative z-10 flex flex-col md:flex-row gap-5 sm:gap-6 md:items-center pt-3">
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${CLAY}`}>
+              <Crown className="w-6 h-6 sm:w-7 sm:h-7 text-[#B76549]" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <span className="mono-label mono-label--hot">// Most visible package</span>
+              <h3 className="font-['Orbitron'] text-lg sm:text-xl font-bold text-[#514239] mt-1 mb-4">{tier.name}</h3>
+              <ul className="grid grid-cols-1 gap-y-2.5">
+                {tier.benefits.map((b) => (
+                  <li key={b} className="flex gap-2.5 text-sm font-semibold text-[#514239] leading-relaxed items-start">
+                    <Check className="w-4 h-4 text-[#B76549] shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <span className="md:whitespace-nowrap">{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Magnetic strength={12} className="w-full md:w-auto shrink-0">
+              <ProgressLink to={`/sponsors/payment/${tier.slug}`} className="btn btn--hot w-full md:w-auto justify-center">
+                Select Title <ArrowRight className="w-3.5 h-3.5" />
+              </ProgressLink>
+            </Magnetic>
           </div>
-          <div className="flex-1 min-w-0">
-            <span className="mono-label mono-label--hot">// Most visible package</span>
-            <h3 className="font-['Orbitron'] text-lg sm:text-xl font-bold text-[#514239] mt-1 mb-4">{tier.name}</h3>
-            <ul className="grid grid-cols-1 gap-y-2.5">
-              {tier.benefits.map((b) => (
-                <li key={b} className="flex gap-2.5 text-sm font-semibold text-[#514239] leading-relaxed items-start">
-                  <Check className="w-4 h-4 text-[#B76549] shrink-0 mt-0.5" strokeWidth={2.5} />
-                  <span className="md:whitespace-nowrap">{b}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Link to={`/sponsors/payment/${tier.slug}`} className="btn btn--hot w-full md:w-auto justify-center shrink-0 transition-transform duration-200 hover:scale-105 active:scale-95" data-magnetic>
-            Select Title <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
         </div>
       </div>
     );
@@ -486,18 +636,18 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
           </li>
         ))}
       </ul>
-      <Link to={`/sponsors/payment/${tier.slug}`} className="relative btn btn--ghost w-full justify-center mt-6">
+      <ProgressLink to={`/sponsors/payment/${tier.slug}`} className="relative btn btn--ghost w-full justify-center mt-6">
         Select {tier.name.replace(' Package', '')} <ArrowRight className="w-3.5 h-3.5" />
-      </Link>
+      </ProgressLink>
     </article>
   );
 };
 
 export const Sponsors: React.FC = () => {
   const heroImgFloatRef = useRef<HTMLDivElement>(null);
+  const blobsRef = useRef<HTMLDivElement>(null);
 
-  // Mascot: a playful pop-in on page load (scale + rotate settle), then the idle float loop,
-  // matching the Home page's card float loops — slowed down a touch for a calmer, heavier feel.
+  // Mascot: a playful pop-in on page load (scale + rotate settle), then the idle float loop.
   useEffect(() => {
     const el = heroImgFloatRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -525,17 +675,69 @@ export const Sponsors: React.FC = () => {
     };
   }, []);
 
+  // Scroll-linked parallax on the background color blobs — each drifts at its own speed/direction
+  // as the page scrolls, giving a cinematic sense of depth behind the content.
+  useEffect(() => {
+    const root = blobsRef.current;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const blobs = Array.from(root.querySelectorAll<HTMLElement>('[data-blob]'));
+    const ctx = gsap.context(() => {
+      blobs.forEach((blob, i) => {
+        const speed = [70, -110, 140][i % 3];
+        gsap.to(blob, {
+          y: speed,
+          ease: 'none',
+          scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+        });
+      });
+    });
+    return () => ctx.revert();
+  }, []);
+
   const titleTier = TIERS.find((t) => t.highlight)!;
   const midTiers = TIERS.filter((t) => t.slug === 'diamond' || t.slug === 'gold');
   const lowTiers = TIERS.filter((t) => t.slug === 'silver' || t.slug === 'bronze');
 
   return (
     <div className="relative min-h-screen overflow-x-clip pt-24 sm:pt-28 pb-16 sm:pb-20 bg-[#EDE2D1]">
-      {/* Soft atmospheric color blobs behind the hero — depth, matching the Home page's layered background. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-24 -left-20 w-[320px] h-[320px] rounded-full bg-[#B76549]/18 blur-[90px]" />
-        <div className="absolute top-16 right-[-60px] w-[380px] h-[380px] rounded-full bg-[#A96D58]/14 blur-[110px]" />
-        <div className="absolute top-72 left-1/3 w-[260px] h-[260px] rounded-full bg-[#D9C5AD]/25 blur-[80px]" />
+      {/* Shared keyframes: skeleton shimmer + the rotating conic-gradient border on the Flagship tier. */}
+      <style>{`
+        @keyframes skeleton-shimmer {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+        @property --angle {
+          syntax: '<angle>';
+          initial-value: 0deg;
+          inherits: false;
+        }
+        @keyframes border-spin {
+          to { --angle: 360deg; }
+        }
+        .gradient-border {
+          position: relative;
+          padding: 2px;
+        }
+        .gradient-border::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background: conic-gradient(from var(--angle), #B76549, #E8D5B7, #D9A878, #B76549);
+          animation: border-spin 7s linear infinite;
+          z-index: 0;
+        }
+        .gradient-border > * {
+          position: relative;
+          z-index: 1;
+        }
+      `}</style>
+
+      {/* Soft atmospheric color blobs behind the page — depth, with scroll-linked parallax drift. */}
+      <div ref={blobsRef} className="pointer-events-none fixed inset-x-0 top-0 h-screen overflow-hidden -z-10" aria-hidden="true">
+        <div data-blob className="absolute top-10 -left-20 w-[340px] h-[340px] rounded-full bg-[#B76549]/18 blur-[90px]" />
+        <div data-blob className="absolute top-40 right-[-70px] w-[400px] h-[400px] rounded-full bg-[#A96D58]/14 blur-[110px]" />
+        <div data-blob className="absolute top-96 left-1/3 w-[280px] h-[280px] rounded-full bg-[#D9C5AD]/25 blur-[80px]" />
       </div>
 
       <div className="container-x relative-z px-4 sm:px-6">
@@ -551,26 +753,31 @@ export const Sponsors: React.FC = () => {
                     Sponsor MCKVIE Hackathon 2K27
                   </span>
                 </div>
-                <h1 className="font-['Orbitron'] text-xl sm:text-3xl font-black leading-tight mb-3">
+                <h1 className="font-['Orbitron'] text-2xl sm:text-4xl font-black leading-[1.05] mb-3 tracking-tight">
                   <SweepHeading>Put your brand</SweepHeading>{' '}
                   <span className="text-[#B76549]">in the spotlight.</span>
                 </h1>
-                <p className="text-sm text-[#827367] leading-relaxed max-w-lg">
+                <p className="text-sm sm:text-[15px] text-[#827367] leading-relaxed max-w-lg">
                   A 12-hour offline, open-innovation hackathon jointly hosted by GDGoC MCKVIE and the Department of
                   CSE (AI &amp; ML), bringing together aspiring developers from 50+ colleges.
                 </p>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
-                  <a href="#tiers" className="btn btn--hot justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95" data-magnetic>
-                    <Sparkles className="w-4 h-4" /> Explore packages
-                  </a>
-                  <a
-                    href="https://drive.google.com/file/d/16Hk9du650o3gwZhAwRHccBPGCgsI9XEd/view?usp=drivesdk"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--ghost justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95"
-                  >
-                    <FileDown className="w-4 h-4" /> Download Brochure
-                  </a>
+                  <Magnetic strength={12}>
+                    <a href="#tiers" onMouseDown={addRipple} className="btn btn--hot justify-center sm:justify-start relative overflow-hidden">
+                      <Sparkles className="w-4 h-4" /> Explore packages
+                    </a>
+                  </Magnetic>
+                  <Magnetic strength={12}>
+                    <a
+                      href="https://drive.google.com/file/d/16Hk9du650o3gwZhAwRHccBPGCgsI9XEd/view?usp=drivesdk"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseDown={addRipple}
+                      className="btn btn--ghost justify-center sm:justify-start relative overflow-hidden"
+                    >
+                      <FileDown className="w-4 h-4" /> Download Brochure
+                    </a>
+                  </Magnetic>
                 </div>
                 <div className="flex flex-col gap-1.5 mt-5">
                   {TRUST_SIGNALS.map((t) => (
@@ -586,7 +793,7 @@ export const Sponsors: React.FC = () => {
                 <div className="flex items-center gap-2.5 sm:gap-3.5">
                   <div
                     ref={heroImgFloatRef}
-                    className="relative bg-white/90 border-2 border-[#F0C9A6] rounded-xl overflow-hidden h-32 w-32 sm:h-44 sm:w-44 shrink-0 transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
+                    className="relative bg-white/90 border-2 border-[#F0C9A6] rounded-xl overflow-hidden h-32 w-32 sm:h-44 sm:w-44 shrink-0 transition-transform duration-300 hover:scale-[1.05] hover:rotate-2"
                   >
                     <img
                       src={ASSETS.mascotMinionChampion}
@@ -612,8 +819,9 @@ export const Sponsors: React.FC = () => {
         </Reveal>
 
         {/* ================= WHY SPONSOR ================= */}
-        <section className="mt-10 sm:mt-14">
-          <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-7 lg:gap-10 items-start">
+        <section className="relative mt-12 sm:mt-16">
+          <SectionWatermark n="01" />
+          <div className="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-7 lg:gap-10 items-start">
             <Reveal variant="left">
               <span className="mono-label mono-label--hot">// Why sponsor us</span>
               <h2 className="font-['Orbitron'] text-xl sm:text-2xl font-bold text-[#514239] mt-3 leading-snug">
@@ -636,7 +844,7 @@ export const Sponsors: React.FC = () => {
                 <Reveal key={r.title} variant="right" delay={i}>
                   <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-4 p-5 hover:-translate-y-1.5`}>
                     <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                    <div className="relative w-11 h-11 rounded-lg bg-[#B76549]/10 flex items-center justify-center shrink-0">
+                    <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${CLAY}`}>
                       <r.icon className="w-5 h-5 text-[#B76549]" />
                     </div>
                     <div className="relative">
@@ -650,28 +858,32 @@ export const Sponsors: React.FC = () => {
           </div>
         </section>
 
-        {/* ================= METRICS ================= */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mt-10 sm:mt-14">
+        {/* ================= METRICS — bento-style, first tile larger ================= */}
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 sm:gap-4 mt-10 sm:mt-14">
           {METRICS.map((m, i) => (
-            <Reveal key={m.label} variant="up" delay={i}>
-              <div onMouseMove={handleCardSpot} className={`group ${GLASS} h-full p-4 sm:p-5 hover:-translate-y-1.5`}>
-                <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                <div className="relative flex items-center justify-between mb-3 sm:mb-4">
-                  <m.icon className="w-[18px] h-[18px] text-[#B76549]" />
-                  <span className="mono-label tabular-nums">0{i + 1}</span>
+            <Reveal key={m.label} variant="up" delay={i} className={i === 0 ? 'col-span-2 sm:col-span-2' : 'col-span-1'}>
+              <TiltCard max={5}>
+                <div onMouseMove={handleCardSpot} className={`group ${GLASS} h-full p-4 sm:p-5 hover:-translate-y-1.5`}>
+                  <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+                  <div className={`relative w-9 h-9 rounded-lg flex items-center justify-center mb-3 sm:mb-4 ${CLAY}`}>
+                    <m.icon className={`${i === 0 ? 'w-[20px] h-[20px]' : 'w-[16px] h-[16px]'} text-[#B76549]`} />
+                  </div>
+                  <p className={`relative font-['Orbitron'] font-black text-[#514239] ${i === 0 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>
+                    <CountUpStat value={m.stat} />
+                  </p>
+                  <p className="relative text-xs font-semibold text-[#B76549] mt-1 mb-1">{m.label}</p>
+                  {m.note && <p className="relative mono-label">{m.note}</p>}
                 </div>
-                <CountUpStat value={m.stat} />
-                <p className="relative text-xs font-semibold text-[#B76549] mt-1 mb-1">{m.label}</p>
-                {m.note && <p className="relative mono-label">{m.note}</p>}
-              </div>
+              </TiltCard>
             </Reveal>
           ))}
         </div>
 
         {/* ================= PAST SPONSORS — 3-per-row logo grid ================= */}
-        <section className="mt-12 sm:mt-16">
+        <section className="relative mt-14 sm:mt-18">
+          <SectionWatermark n="02" />
           <Reveal variant="left">
-            <div className="flex items-center gap-3 mb-5 sm:mb-6">
+            <div className="relative flex items-center gap-3 mb-5 sm:mb-6">
               <span className="chip chip--hot">Past sponsors</span>
               <div className="h-px flex-1 bg-[#C7A98B]" />
             </div>
@@ -711,16 +923,17 @@ export const Sponsors: React.FC = () => {
         </section>
 
         {/* ================= SPONSORSHIP TIERS ================= */}
-        <section id="tiers" className="mt-12 sm:mt-16 scroll-mt-24">
+        <section id="tiers" className="relative mt-14 sm:mt-18 scroll-mt-24">
+          <SectionWatermark n="03" />
           <Reveal variant="up">
             <SectionHeading index="11" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
           </Reveal>
 
-          <Reveal variant="scale" delay={0} className="mt-7 sm:mt-9">
+          <Reveal variant="scale" delay={0} className="relative mt-7 sm:mt-9">
             <TierCard tier={titleTier} flagship />
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
+          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
             {midTiers.map((tier, i) => (
               <Reveal key={tier.slug} variant={i === 0 ? 'left' : 'right'} delay={i + 1}>
                 <TierCard tier={tier} />
@@ -728,7 +941,7 @@ export const Sponsors: React.FC = () => {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
+          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
             {lowTiers.map((tier, i) => (
               <Reveal key={tier.slug} variant={i === 0 ? 'left' : 'right'} delay={i + 3}>
                 <TierCard tier={tier} compact />
@@ -736,7 +949,7 @@ export const Sponsors: React.FC = () => {
             ))}
           </div>
 
-          <Reveal variant="up" delay={5}>
+          <Reveal variant="up" delay={5} className="relative">
             <div onMouseMove={handleCardSpot} className={`group relative overflow-hidden rounded-xl border border-dashed border-[#D9C5AD] bg-[#F7F2E9]/60 backdrop-blur-xl mt-5 sm:mt-6 p-5 sm:p-7 transition-transform duration-300 hover:-translate-y-1.5`}>
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
               <div className="relative flex items-center justify-between flex-wrap gap-2 mb-5">
@@ -751,16 +964,16 @@ export const Sponsors: React.FC = () => {
                   </div>
                 ))}
               </div>
-              <Link to="/sponsors/payment/custom" className="relative btn btn--ghost w-full justify-center mt-6">
+              <ProgressLink to="/sponsors/payment/custom" className="relative btn btn--ghost w-full justify-center mt-6">
                 Select Custom Package <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </ProgressLink>
             </div>
           </Reveal>
         </section>
 
         {/* ================= CONTACT ================= */}
         <Reveal variant="up">
-          <div className={`${GLASS} mt-12 sm:mt-16 p-6 sm:p-10`}>
+          <div className={`${GLASS} mt-14 sm:mt-18 p-6 sm:p-10`}>
             <div className="grid lg:grid-cols-[1fr_1fr] gap-8 lg:gap-10 items-start">
               <div>
                 <Mail className="w-7 h-7 text-[#B76549] mb-4" />
@@ -770,16 +983,20 @@ export const Sponsors: React.FC = () => {
                   and recruitment booths tailored to your objectives.
                 </p>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-                  <a
-                    href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
-                    className="btn btn--hot justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95"
-                    data-magnetic
-                  >
-                    <Mail className="w-4 h-4" /> Email
-                  </a>
-                  <Link to="/contact" className="btn btn--ghost justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95">
-                    Contact <ArrowRight className="w-4 h-4" />
-                  </Link>
+                  <Magnetic strength={12}>
+                    <a
+                      href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
+                      onMouseDown={addRipple}
+                      className="btn btn--hot justify-center sm:justify-start relative overflow-hidden"
+                    >
+                      <Mail className="w-4 h-4" /> Email
+                    </a>
+                  </Magnetic>
+                  <Magnetic strength={12}>
+                    <Link to="/contact" onMouseDown={addRipple} className="btn btn--ghost justify-center sm:justify-start relative overflow-hidden">
+                      Contact <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </Magnetic>
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">

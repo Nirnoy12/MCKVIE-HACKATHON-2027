@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -45,9 +45,11 @@ const TRUST_SIGNALS = [
    Shared system — identical to Sponsors.tsx, so the two pages
    feel like one continuous flow: GSAP ScrollTrigger reveal that
    plays forward on the way down and reverses on the way back up,
-   glass cards with cursor-spotlight hover.
+   a slower, heavier expo-out ease with a touch of blur-in.
    ============================================================ */
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
+
+const PREMIUM_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'; // expo-out — slow start blends into a soft settle
 
 const Reveal: React.FC<{
   children: React.ReactNode;
@@ -64,10 +66,10 @@ const Reveal: React.FC<{
     if (reduced) return;
 
     const from: gsap.TweenVars =
-      variant === 'left' ? { x: -46, opacity: 0 }
-      : variant === 'right' ? { x: 46, opacity: 0 }
-      : variant === 'scale' ? { scale: 0.93, opacity: 0 }
-      : { y: 38, opacity: 0 };
+      variant === 'left' ? { x: -64, opacity: 0, filter: 'blur(6px)' }
+      : variant === 'right' ? { x: 64, opacity: 0, filter: 'blur(6px)' }
+      : variant === 'scale' ? { scale: 0.9, opacity: 0, filter: 'blur(8px)' }
+      : { y: 56, opacity: 0, filter: 'blur(6px)' };
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -78,9 +80,10 @@ const Reveal: React.FC<{
           y: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.75,
-          delay: delay * 0.07,
-          ease: 'power3.out',
+          filter: 'blur(0px)',
+          duration: 0.9,
+          delay: delay * 0.08,
+          ease: PREMIUM_EASE,
           scrollTrigger: {
             trigger: el,
             start: 'top 88%',
@@ -116,12 +119,129 @@ const spotlightStyle = {
 const GLASS =
   'relative overflow-hidden rounded-2xl border border-[#A96D58]/20 bg-[#F7F2E9]/82 backdrop-blur-xl shadow-[0_18px_48px_-30px_rgba(81,66,57,0.38),inset_0_1px_0_rgba(255,255,255,0.78)] transition-[border-color,box-shadow,background-color,transform] duration-300 hover:border-[#A96D58]/35 hover:bg-[#F7F2E9]/92 hover:shadow-[0_24px_52px_-28px_rgba(81,66,57,0.4),inset_0_1px_0_rgba(255,255,255,0.9)]';
 
+/** Clay-morphism icon badge — soft puffy dual-shadow surface instead of a flat tint. */
+const CLAY =
+  'bg-gradient-to-br from-[#F7F2E9] to-[#EDE2D1] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.7),inset_-2px_-2px_5px_rgba(183,101,73,0.18),3px_4px_10px_-2px_rgba(81,66,57,0.22)]';
+
+/** Expanding ripple from the click point — attached to primary buttons via onMouseDown. */
+const addRipple = (e: React.MouseEvent<HTMLElement>) => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 2.2;
+  const span = document.createElement('span');
+  Object.assign(span.style, {
+    position: 'absolute',
+    left: `${e.clientX - rect.left - size / 2}px`,
+    top: `${e.clientY - rect.top - size / 2}px`,
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: '9999px',
+    background: 'rgba(255,255,255,0.4)',
+    pointerEvents: 'none',
+    transform: 'scale(0)',
+    opacity: '1',
+    zIndex: '0',
+    transition: 'transform 0.65s cubic-bezier(0.16,1,0.3,1), opacity 0.65s ease-out',
+  } as CSSStyleDeclaration);
+  const computed = window.getComputedStyle(el);
+  if (computed.position === 'static') el.style.position = 'relative';
+  el.style.overflow = 'hidden';
+  el.appendChild(span);
+  requestAnimationFrame(() => {
+    span.style.transform = 'scale(1)';
+    span.style.opacity = '0';
+  });
+  window.setTimeout(() => span.remove(), 680);
+};
+
+/** Magnetic wrapper — pulls the button gently toward the cursor within a small radius. */
+const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; className?: string }> = ({
+  children,
+  strength = 12,
+  className = '',
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+    const y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const relX = e.clientX - (r.left + r.width / 2);
+      const relY = e.clientY - (r.top + r.height / 2);
+      x((relX / r.width) * strength);
+      y((relY / r.height) * strength);
+    };
+    const onLeave = () => {
+      x(0);
+      y(0);
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [strength]);
+
+  return (
+    <div ref={ref} className={`inline-block will-change-transform ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+/** Button → Progress — for the one button that navigates elsewhere in-app (Contact the team). */
+const ProgressLink: React.FC<{ to: string; className?: string; children: React.ReactNode }> = ({
+  to,
+  className = '',
+  children,
+}) => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const fillRef = useRef<HTMLSpanElement>(null);
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (loading) return;
+    addRipple(e);
+    setLoading(true);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !fillRef.current) {
+      navigate(to);
+      return;
+    }
+    gsap.fromTo(
+      fillRef.current,
+      { width: '0%' },
+      { width: '100%', duration: 0.6, ease: 'power2.inOut', onComplete: () => navigate(to) }
+    );
+  };
+
+  return (
+    <button type="button" onClick={handleClick} className={`relative overflow-hidden ${className}`}>
+      <span ref={fillRef} className="absolute inset-y-0 left-0 bg-white/20 z-[1]" style={{ width: 0 }} aria-hidden="true" />
+      <span className="relative z-[2] inline-flex items-center justify-center gap-1.5">
+        {loading ? (
+          <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />
+        ) : (
+          children
+        )}
+      </span>
+    </button>
+  );
+};
+
 export const SponsorNextSteps: React.FC = () => {
   const { tier } = useParams<{ tier: string }>();
   const info = (tier && TIER_INFO[tier]) || { name: 'Sponsorship Package', price: '' };
 
   const progressBarRef = useRef<HTMLDivElement>(null);
   const [progressVisible, setProgressVisible] = useState(false);
+  const blobsRef = useRef<HTMLDivElement>(null);
 
   // Progress bar fills in sync with the bidirectional reveal, same spirit as the Home page's scroll-linked timeline.
   useEffect(() => {
@@ -145,8 +265,62 @@ export const SponsorNextSteps: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
+  // Scroll-linked parallax on the background color blobs, matching Sponsors.tsx.
+  useEffect(() => {
+    const root = blobsRef.current;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const blobs = Array.from(root.querySelectorAll<HTMLElement>('[data-blob]'));
+    const ctx = gsap.context(() => {
+      blobs.forEach((blob, i) => {
+        const speed = [70, -110, 140][i % 3];
+        gsap.to(blob, {
+          y: speed,
+          ease: 'none',
+          scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+        });
+      });
+    });
+    return () => ctx.revert();
+  }, []);
+
   return (
     <div className="relative min-h-screen overflow-x-clip pt-28 pb-24 bg-[#EDE2D1]">
+      {/* Shared keyframes: the rotating conic-gradient border on the tier-summary card. */}
+      <style>{`
+        @property --angle {
+          syntax: '<angle>';
+          initial-value: 0deg;
+          inherits: false;
+        }
+        @keyframes border-spin {
+          to { --angle: 360deg; }
+        }
+        .gradient-border {
+          position: relative;
+          padding: 2px;
+        }
+        .gradient-border::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background: conic-gradient(from var(--angle), #B76549, #E8D5B7, #D9A878, #B76549);
+          animation: border-spin 7s linear infinite;
+          z-index: 0;
+        }
+        .gradient-border > * {
+          position: relative;
+          z-index: 1;
+        }
+      `}</style>
+
+      {/* Soft atmospheric color blobs with scroll-linked parallax drift, matching Sponsors.tsx. */}
+      <div ref={blobsRef} className="pointer-events-none fixed inset-x-0 top-0 h-screen overflow-hidden -z-10" aria-hidden="true">
+        <div data-blob className="absolute top-10 -left-20 w-[340px] h-[340px] rounded-full bg-[#B76549]/18 blur-[90px]" />
+        <div data-blob className="absolute top-40 right-[-70px] w-[400px] h-[400px] rounded-full bg-[#A96D58]/14 blur-[110px]" />
+        <div data-blob className="absolute top-96 left-1/3 w-[280px] h-[280px] rounded-full bg-[#D9C5AD]/25 blur-[80px]" />
+      </div>
+
       <div className="container-x relative-z px-4 sm:px-6">
 
         <Reveal variant="left">
@@ -159,7 +333,7 @@ export const SponsorNextSteps: React.FC = () => {
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 items-center mb-12">
           <Reveal variant="left">
             <p className="mono-label mono-label--hot mb-2">MCKVIE HACKATHON 2K27 · SPONSORSHIP NEXT STEPS</p>
-            <h1 className="font-['Orbitron'] text-3xl sm:text-5xl font-black text-[#514239] mb-3">{info.name}</h1>
+            <h1 className="font-['Orbitron'] text-3xl sm:text-5xl font-black text-[#514239] mb-3 tracking-tight">{info.name}</h1>
             <p className="text-sm text-[#827367] max-w-xl">
               Three quick steps stand between your brand and the build floor. Here's exactly what happens next —
               no upfront payment, no commitment until your package is confirmed.
@@ -167,26 +341,28 @@ export const SponsorNextSteps: React.FC = () => {
           </Reveal>
 
           <Reveal variant="right" delay={1}>
-            <div onMouseMove={handleCardSpot} className={`group ${GLASS} p-6`}>
-              <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-              <div className="relative flex items-start justify-between mb-4">
-                <div>
-                  <p className="mono-label mb-1">Selected package</p>
-                  <p className="font-['Orbitron'] text-lg font-bold text-[#514239]">{info.name}</p>
+            <div className="gradient-border rounded-2xl">
+              <div onMouseMove={handleCardSpot} className={`group ${GLASS} !rounded-2xl !border-0 p-6`}>
+                <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+                <div className="relative flex items-start justify-between mb-4">
+                  <div>
+                    <p className="mono-label mb-1">Selected package</p>
+                    <p className="font-['Orbitron'] text-lg font-bold text-[#514239]">{info.name}</p>
+                  </div>
+                  {info.price && (
+                    <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot">{info.price}</p>
+                  )}
                 </div>
-                {info.price && (
-                  <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot">{info.price}</p>
+                {info.highlight && (
+                  <ul className="relative space-y-2 border-t border-[#D9C5AD] pt-4">
+                    {info.highlight.map((h) => (
+                      <li key={h} className="flex gap-2 text-xs text-[#827367]">
+                        <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {h}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-              {info.highlight && (
-                <ul className="relative space-y-2 border-t border-[#D9C5AD] pt-4">
-                  {info.highlight.map((h) => (
-                    <li key={h} className="flex gap-2 text-xs text-[#827367]">
-                      <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {h}
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
           </Reveal>
         </div>
@@ -242,8 +418,10 @@ export const SponsorNextSteps: React.FC = () => {
               className={`group ${GLASS} p-7 h-full flex flex-col scroll-mt-28 hover:-translate-y-1.5`}
             >
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-              <div className="relative flex items-center justify-between mb-3">
+              <div className={`relative w-11 h-11 rounded-xl flex items-center justify-center mb-3 ${CLAY}`}>
                 <HandHeart className="w-5 h-5 text-[#B76549]" />
+              </div>
+              <div className="relative flex items-center justify-between mb-1">
                 <span className="mono-label">01 / 02</span>
               </div>
               <p className="relative mono-label mono-label--hot mb-2">CONFIRM YOUR PACKAGE</p>
@@ -252,9 +430,11 @@ export const SponsorNextSteps: React.FC = () => {
                 Get in touch to discuss the {info.name} and confirm the details. The committee typically responds
                 within one business day.
               </p>
-              <Link to="/contact" className="relative btn btn--ghost w-full transition-transform duration-200 hover:scale-[1.02] active:scale-95">
-                Contact the team <ArrowRight className="w-4 h-4" />
-              </Link>
+              <Magnetic strength={10} className="w-full">
+                <ProgressLink to="/contact" className="btn btn--ghost w-full justify-center">
+                  Contact the team <ArrowRight className="w-4 h-4" />
+                </ProgressLink>
+              </Magnetic>
             </div>
           </Reveal>
 
@@ -265,8 +445,10 @@ export const SponsorNextSteps: React.FC = () => {
               className={`group ${GLASS} p-7 h-full flex flex-col scroll-mt-28 hover:-translate-y-1.5`}
             >
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-              <div className="relative flex items-center justify-between mb-3">
+              <div className={`relative w-11 h-11 rounded-xl flex items-center justify-center mb-3 ${CLAY}`}>
                 <FileText className="w-5 h-5 text-[#B76549]" />
+              </div>
+              <div className="relative flex items-center justify-between mb-1">
                 <span className="mono-label">02 / 02</span>
               </div>
               <p className="relative mono-label mono-label--hot mb-2">AFTER CONFIRMATION</p>
@@ -274,15 +456,17 @@ export const SponsorNextSteps: React.FC = () => {
               <p className="relative text-sm text-[#827367] mb-6 flex-1">
                 Once the team confirms your package, use the Google Form to send your sponsorship details.
               </p>
-              <a
-                href={GOOGLE_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative btn btn--hot w-full transition-transform duration-200 hover:scale-[1.02] active:scale-95"
-                data-magnetic
-              >
-                Open submission form <ExternalLink className="w-4 h-4" />
-              </a>
+              <Magnetic strength={10} className="w-full">
+                <a
+                  href={GOOGLE_FORM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onMouseDown={addRipple}
+                  className="relative btn btn--hot w-full justify-center overflow-hidden"
+                >
+                  Open submission form <ExternalLink className="w-4 h-4" />
+                </a>
+              </Magnetic>
               <p className="relative mono-label mt-2 text-center">Opens the Google Form in a new tab</p>
             </div>
           </Reveal>
@@ -301,7 +485,9 @@ export const SponsorNextSteps: React.FC = () => {
             <Reveal key={t.label} variant="up" delay={i}>
               <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-3 p-4 h-full hover:-translate-y-1.5`}>
                 <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                <t.icon className="relative w-5 h-5 text-[#B76549] shrink-0 mt-0.5" />
+                <div className={`relative w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${CLAY}`}>
+                  <t.icon className="w-4 h-4 text-[#B76549]" />
+                </div>
                 <div className="relative">
                   <p className="text-sm font-semibold text-[#514239]">{t.label}</p>
                   <p className="text-xs text-[#827367] mt-0.5 leading-relaxed">{t.copy}</p>
