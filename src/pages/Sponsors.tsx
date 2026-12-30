@@ -163,10 +163,8 @@ const CUSTOM_TIERS = [
 ];
 
 /* ============================================================
-   BIDIRECTIONAL SCROLL REVEAL — GSAP ScrollTrigger, same engine
-   as the Home page. toggleActions "play reverse play reverse"
-   means it plays forward on the way down AND reverses on the
-   way back up.
+   SCROLL REVEAL — GPU-only transform + opacity (zero blur filter)
+   for locked 60-120fps on desktop and mobile.
    ============================================================ */
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
 
@@ -181,35 +179,30 @@ const Reveal: React.FC<{
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const from: gsap.TweenVars =
-      variant === 'left' ? { x: -46, opacity: 0 }
-      : variant === 'right' ? { x: 46, opacity: 0 }
-      : variant === 'scale' ? { scale: 0.93, opacity: 0 }
-      : { y: 38, opacity: 0 };
+      variant === 'left' ? { x: -32, opacity: 0 }
+      : variant === 'right' ? { x: 32, opacity: 0 }
+      : variant === 'scale' ? { scale: 0.96, opacity: 0 }
+      : { y: 26, opacity: 0 };
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        from,
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.92,
-          delay: delay * 0.085,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            end: 'bottom 10%',
-            toggleActions: 'play reverse play reverse',
-          },
-        }
-      );
+      gsap.fromTo(el, from, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.72,
+        delay: Math.min(delay, 5) * 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          once: true,
+        },
+      });
     });
     return () => ctx.revert();
   }, [variant, delay]);
@@ -221,7 +214,7 @@ const Reveal: React.FC<{
   );
 };
 
-/** Headline with a left-to-right "ink reveal" sweep, tied to bidirectional scroll trigger. */
+/** Headline with a left-to-right "ink reveal" sweep (GPU clip-path, wraps cleanly on mobile). */
 const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef<HTMLSpanElement>(null);
@@ -230,24 +223,23 @@ const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> 
     const wrap = wrapRef.current;
     const ink = inkRef.current;
     if (!wrap || !ink) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      gsap.set(ink, { width: '100%' });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(ink, { clipPath: 'inset(0 0% 0 0)' });
       return;
     }
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ink,
-        { width: '0%' },
+        { clipPath: 'inset(0 100% 0 0)' },
         {
-          width: '100%',
-          duration: 1.35,
+          clipPath: 'inset(0 0% 0 0)',
+          duration: 1.05,
           ease: 'power2.out',
+          clearProps: 'clipPath',
           scrollTrigger: {
             trigger: wrap,
-            start: 'top 85%',
-            end: 'bottom 15%',
-            toggleActions: 'play reverse play reverse',
+            start: 'top 90%',
+            once: true,
           },
         }
       );
@@ -258,15 +250,20 @@ const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> 
   return (
     <div ref={wrapRef} className={`relative inline-block ${className}`}>
       <span aria-hidden className="text-[#CBD5E1]">{children}</span>
-      <span ref={inkRef} className="absolute inset-0 overflow-hidden whitespace-nowrap text-[#0B0F19]" style={{ width: 0 }}>
+      <span ref={inkRef} className="absolute inset-0 text-[#0B0F19]">
         {children}
       </span>
     </div>
   );
 };
 
-/** Cursor-spotlight tracker */
+const IS_FINE_POINTER = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/** Cursor-spotlight tracker (desktop hover pointers only — zero cost on mobile). */
 const handleCardSpot = (e: React.MouseEvent<HTMLDivElement>) => {
+  if (e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType !== 'mouse') return;
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
   el.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -274,14 +271,14 @@ const handleCardSpot = (e: React.MouseEvent<HTMLDivElement>) => {
 };
 
 const spotlightGlow =
-  "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[380ms] group-hover:opacity-100";
+  "pointer-events-none absolute inset-0 hidden sm:block opacity-0 transition-opacity duration-[320ms] group-hover:opacity-100";
 const spotlightStyle = {
   background: 'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.9), rgba(37,99,235,0.05) 48%, transparent 74%)',
 };
 
-/** Glass card — crisp porcelain glass with 3-layer optical shadow elevation. */
+/** Crisp porcelain card — zero expensive backdrop-blur stacking over fixed layers. */
 const GLASS =
-  'relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/95 backdrop-blur-xl shadow-[0_2px_5px_-1px_rgba(15,23,42,0.05),0_14px_32px_-10px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF,inset_0_-1px_0_rgba(15,23,42,0.04)] transition-[border-color,box-shadow,background-color,transform] duration-[380ms] hover:border-[#2563EB]/40 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_26px_54px_-14px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF]';
+  'relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white shadow-[0_2px_5px_-1px_rgba(15,23,42,0.05),0_12px_28px_-10px_rgba(15,23,42,0.10),inset_0_1px_0_#FFFFFF] transition-[border-color,box-shadow,transform] duration-[320ms] hover:border-[#2563EB]/40 hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_22px_44px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF]';
 
 /* ============================================================
    POND RIPPLE — polarity-aware expanding ripple from click point.
@@ -332,10 +329,11 @@ const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; classNa
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !IS_FINE_POINTER() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const x = gsap.quickTo(el, 'x', { duration: 0.48, ease: 'power3.out' });
     const y = gsap.quickTo(el, 'y', { duration: 0.48, ease: 'power3.out' });
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       const r = el.getBoundingClientRect();
       const relX = e.clientX - (r.left + r.width / 2);
       const relY = e.clientY - (r.top + r.height / 2);
@@ -346,7 +344,7 @@ const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; classNa
       x(0);
       y(0);
     };
-    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave);
     return () => {
       el.removeEventListener('pointermove', onMove);
@@ -355,20 +353,19 @@ const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; classNa
   }, [strength]);
 
   return (
-    <div ref={ref} className={`inline-block will-change-transform ${className}`}>
+    <div ref={ref} className={`inline-block ${className}`}>
       {children}
     </div>
   );
 };
 
 /* ============================================================
-   VELOCITY TILT — 3D optical glass tilt with a subtle specular
-   sheen that tracks the pointer across the surface.
+   VELOCITY TILT — desktop hover pointers only (zero cost on mobile).
    ============================================================ */
 const TiltCard: React.FC<{ children: React.ReactNode; className?: string; max?: number }> = ({
   children,
   className = '',
-  max = 6,
+  max = 5,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
@@ -376,11 +373,12 @@ const TiltCard: React.FC<{ children: React.ReactNode; className?: string; max?: 
   useEffect(() => {
     const el = ref.current;
     const glare = glareRef.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !IS_FINE_POINTER() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.set(el, { transformPerspective: 800 });
     const rx = gsap.quickTo(el, 'rotationX', { duration: 0.56, ease: 'power3.out' });
     const ry = gsap.quickTo(el, 'rotationY', { duration: 0.56, ease: 'power3.out' });
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
@@ -397,7 +395,7 @@ const TiltCard: React.FC<{ children: React.ReactNode; className?: string; max?: 
       ry(0);
       if (glare) glare.style.opacity = '0';
     };
-    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave);
     return () => {
       el.removeEventListener('pointermove', onMove);
@@ -406,12 +404,12 @@ const TiltCard: React.FC<{ children: React.ReactNode; className?: string; max?: 
   }, [max]);
 
   return (
-    <div ref={ref} className={`relative will-change-transform ${className}`} style={{ transformStyle: 'preserve-3d' }}>
+    <div ref={ref} className={`relative ${className}`}>
       {children}
       <div
         ref={glareRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 hidden sm:block rounded-2xl transition-opacity duration-400"
         style={{
           opacity: 0,
           background: 'radial-gradient(200px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.42), transparent 68%)',
@@ -488,9 +486,9 @@ const ProgressLink: React.FC<{
    ============================================================ */
 const SectionFrame: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <div
-    className={`relative rounded-[26px] border border-[#DCE1EA] bg-[#EEF1F6]/85 backdrop-blur-xl p-5 sm:p-7 overflow-hidden shadow-[inset_0_2px_7px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(255,255,255,0.85),0_16px_40px_-26px_rgba(15,23,42,0.12)] ${className}`}
+    className={`relative rounded-[22px] sm:rounded-[26px] border border-[#DCE1EA] bg-[#EEF1F6] p-3.5 sm:p-6 overflow-hidden shadow-[inset_0_2px_7px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(255,255,255,0.85),0_14px_32px_-22px_rgba(15,23,42,0.12)] ${className}`}
     style={{
-      backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1.4px)',
+      backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1.3px)',
       backgroundSize: '16px 16px',
     }}
   >
@@ -579,20 +577,19 @@ const StaggeredLogoGrid: React.FC<{ entries: PastEntry[] }> = ({ entries }) => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         items,
-        { y: 30, scale: 0.94, opacity: 0, filter: 'blur(6px)' },
+        { y: 24, scale: 0.96, opacity: 0 },
         {
           y: 0,
           scale: 1,
           opacity: 1,
-          filter: 'blur(0px)',
-          duration: 0.82,
-          stagger: 0.14,
+          duration: 0.65,
+          stagger: 0.11,
           ease: 'power3.out',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: grid,
-            start: 'top 84%',
-            end: 'bottom 12%',
-            toggleActions: 'play reverse play reverse',
+            start: 'top 90%',
+            once: true,
           },
         }
       );
@@ -601,9 +598,9 @@ const StaggeredLogoGrid: React.FC<{ entries: PastEntry[] }> = ({ entries }) => {
   }, [entries]);
 
   return (
-    <div ref={gridRef} className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
+    <div ref={gridRef} className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
       {entries.map((entry, i) => (
-        <div key={entry.id} data-logo-item className="will-change-transform">
+        <div key={entry.id} data-logo-item>
           <GridLogoCard entry={entry} index={i} />
         </div>
       ))}
@@ -786,14 +783,14 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
       <div
         data-tier-card="flagship"
         onMouseMove={handleCardSpot}
-        className="group relative overflow-hidden rounded-[28px] border border-[#1E293B] p-[1px] shadow-[0_18px_46px_-18px_rgba(15,23,42,0.55),0_2px_8px_rgba(15,23,42,0.18)] will-change-transform"
+        className="group relative overflow-hidden rounded-[24px] sm:rounded-[28px] border border-[#1E293B] p-[1px] shadow-[0_16px_40px_-18px_rgba(15,23,42,0.52),0_2px_8px_rgba(15,23,42,0.16)]"
         style={{
           background: 'linear-gradient(145deg, #1E293B 0%, #0D1524 45%, #162238 100%)',
         }}
       >
-        {/* Subtle orbiting architectural Cobalt signal line along outer rim (echoes Home countdown dial) */}
+        {/* Subtle orbiting architectural Cobalt signal line along outer rim (hidden on mobile for 60fps) */}
         <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
+          className="pointer-events-none absolute inset-0 hidden sm:block h-full w-full"
           viewBox="0 0 1200 420"
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -812,8 +809,8 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
           />
         </svg>
 
-        <div className="relative overflow-hidden rounded-[27px] bg-[linear-gradient(135deg,#0B1220_0%,#111C30_52%,#0F172A_100%)] p-6 sm:p-8 lg:p-10">
-          {/* Precision architectural grid + corner crosshair ticks */}
+        <div className="relative overflow-hidden rounded-[23px] sm:rounded-[27px] bg-[linear-gradient(135deg,#0B1220_0%,#111C30_52%,#0F172A_100%)] p-5 sm:p-8 lg:p-10">
+          {/* Precision architectural grid + lightweight radial glows (zero GPU blur cost) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-[0.14]"
@@ -825,15 +822,15 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-20 h-64 w-64 rounded-full bg-[#2563EB]/25 blur-[90px]"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 92% 8%, rgba(37,99,235,0.24), transparent 44%), radial-gradient(circle at 6% 96%, rgba(245,158,11,0.14), transparent 40%)',
+            }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#F59E0B]/15 blur-[85px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[420ms] group-hover:opacity-100"
+            className="pointer-events-none absolute inset-0 hidden sm:block opacity-0 transition-opacity duration-[360ms] group-hover:opacity-100"
             style={{
               background:
                 'radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(56,189,248,0.11), transparent 65%)',
@@ -893,7 +890,7 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
               <li
                 key={b}
                 data-tier-benefit
-                className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-xs sm:text-[13px] font-medium leading-snug text-[#E2E8F0] backdrop-blur-sm transition-colors duration-300 hover:border-[#38BDF8]/35 hover:bg-white/[0.08]"
+                className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 sm:py-3 text-xs sm:text-[13px] font-medium leading-snug text-[#E2E8F0] transition-colors duration-200 hover:border-[#38BDF8]/35 hover:bg-white/[0.09]"
               >
                 <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
                   <Check className="h-2.5 w-2.5" strokeWidth={3} />
@@ -938,17 +935,12 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
     <article
       data-tier-card={side ?? 'rise'}
       onMouseMove={handleCardSpot}
-      className={`group relative overflow-hidden rounded-[22px] border border-[#E2E6EE] ${meta.surface} ${meta.hover} p-4 sm:p-5 h-full flex flex-col shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_14px_30px_-12px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF] transition-[border-color,box-shadow,transform] duration-[380ms] hover:-translate-y-1 hover:shadow-[0_8px_18px_-6px_rgba(15,23,42,0.09),0_26px_48px_-14px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF] will-change-transform`}
+      className={`group relative overflow-hidden rounded-[20px] sm:rounded-[22px] border border-[#E2E6EE] ${meta.surface} ${meta.hover} p-4 sm:p-5 h-full flex flex-col shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_12px_26px_-12px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF] transition-[border-color,box-shadow,transform] duration-[320ms] hover:-translate-y-1 hover:shadow-[0_8px_18px_-6px_rgba(15,23,42,0.09),0_22px_40px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF]`}
     >
       <span
         data-tier-bar
         className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${meta.bar} origin-left`}
         aria-hidden="true"
-      />
-      {/* Soft tier-matched ambient halo behind medallion */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute -top-10 -left-10 h-32 w-32 rounded-full blur-[44px] opacity-70 transition-opacity duration-500 group-hover:opacity-100 ${meta.halo}`}
       />
       {/* Subtle architectural corner ticks */}
       <span aria-hidden="true" className={`pointer-events-none absolute bottom-2.5 left-2.5 h-2 w-2 border-l border-b opacity-60 ${meta.tick}`} />
@@ -1102,14 +1094,14 @@ const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = (
         <a
           href={`tel:${phone.replace(/\s/g, '')}`}
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold py-1 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
+          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11.5px] font-semibold min-h-[38px] py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
         >
           <Phone className="w-3 h-3" /> Call
         </a>
         <button
           type="button"
           onClick={handleCopy}
-          className={`flex items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold py-1 transition-all duration-200 active:scale-95 ${
+          className={`flex items-center justify-center gap-1 rounded-lg border text-[11.5px] font-semibold min-h-[38px] py-1.5 transition-all duration-200 active:scale-95 ${
             copied
               ? 'border-[#0D9488]/40 bg-[#F0FDFA] text-[#0D9488]'
               : 'border-[#DCE1EA] bg-white text-[#0B0F19] hover:border-[#2563EB]/40 hover:text-[#2563EB]'
@@ -1135,7 +1127,6 @@ const TIER_TABS: { id: TierFilter; label: string }[] = [
 
 export const Sponsors: React.FC = () => {
   const heroImgFloatRef = useRef<HTMLDivElement>(null);
-  const blobsRef = useRef<HTMLDivElement>(null);
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [brochureDownloaded, setBrochureDownloaded] = useState(false);
 
@@ -1173,102 +1164,70 @@ export const Sponsors: React.FC = () => {
     return () => window.removeEventListener('resize', syncPill);
   }, [tierFilter]);
 
-  // Choreographed scroll-triggered entrance for Sponsorship Tiers (works on All Packages & filtered tabs).
+  // Choreographed GPU-only scroll entrance for Sponsorship Tiers (zero blur filter for 60fps).
   useEffect(() => {
     const wrap = tiersWrapRef.current;
     if (!wrap) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      // Flagship card: dramatic settle + crown pop + staggered benefits
       const flagship = wrap.querySelector<HTMLElement>('[data-tier-card="flagship"]');
       if (flagship) {
         const crown = flagship.querySelector<HTMLElement>('[data-tier-crown]');
-        const badge = flagship.querySelector<HTMLElement>('[data-tier-badge]');
         const benefits = Array.from(flagship.querySelectorAll<HTMLElement>('[data-tier-benefit]'));
 
         const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: flagship,
-            start: 'top 90%',
-            end: 'bottom 10%',
-            toggleActions: 'play reverse play reverse',
-          },
+          scrollTrigger: { trigger: flagship, start: 'top 92%', once: true },
         });
         tl.fromTo(
           flagship,
-          { y: 40, scale: 0.96, opacity: 0, filter: 'blur(6px)' },
-          { y: 0, scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.96, ease: 'power3.out' }
+          { y: 28, scale: 0.97, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.72, ease: 'power3.out', clearProps: 'transform,opacity' }
         );
         if (crown) {
-          tl.fromTo(crown, { scale: 0.78, rotate: -8 }, { scale: 1, rotate: 0, duration: 0.72, ease: 'back.out(1.5)' }, '-=0.68');
-        }
-        if (badge) {
-          tl.fromTo(badge, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out' }, '-=0.65');
-        }
-        if (benefits.length) {
-          tl.fromTo(
-            benefits,
-            { x: -14, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.58, stagger: 0.07, ease: 'power2.out' },
-            '-=0.58'
-          );
-        }
-      }
-
-      // Paired Diamond & Gold cards: glide in from opposite sides + draw top hairline + staggered bullets
-      const directional = Array.from(wrap.querySelectorAll<HTMLElement>('[data-tier-card="left"], [data-tier-card="right"]'));
-      directional.forEach((card) => {
-        const isLeft = card.dataset.tierCard === 'left';
-        const bar = card.querySelector<HTMLElement>('[data-tier-bar]');
-        const benefits = Array.from(card.querySelectorAll<HTMLElement>('[data-tier-benefit]'));
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 90%',
-            end: 'bottom 10%',
-            toggleActions: 'play reverse play reverse',
-          },
-        });
-        tl.fromTo(
-          card,
-          { x: isLeft ? -42 : 42, y: 24, opacity: 0, filter: 'blur(4px)' },
-          { x: 0, y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.94, ease: 'power3.out' }
-        );
-        if (bar) {
-          tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.88, ease: 'power2.out' }, '-=0.66');
+          tl.fromTo(crown, { scale: 0.82, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.56, ease: 'back.out(1.4)', clearProps: 'transform' }, '-=0.48');
         }
         if (benefits.length) {
           tl.fromTo(
             benefits,
             { y: 10, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.52, stagger: 0.05, ease: 'power2.out' },
-            '-=0.62'
+            { y: 0, opacity: 1, duration: 0.44, stagger: 0.045, ease: 'power2.out', clearProps: 'transform,opacity' },
+            '-=0.45'
           );
+        }
+      }
+
+      const directional = Array.from(wrap.querySelectorAll<HTMLElement>('[data-tier-card="left"], [data-tier-card="right"]'));
+      directional.forEach((card) => {
+        const isLeft = card.dataset.tierCard === 'left';
+        const bar = card.querySelector<HTMLElement>('[data-tier-bar]');
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: card, start: 'top 92%', once: true },
+        });
+        tl.fromTo(
+          card,
+          { x: isLeft ? -26 : 26, y: 18, opacity: 0 },
+          { x: 0, y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+        if (bar) {
+          tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power2.out', clearProps: 'transform' }, '-=0.45');
         }
       });
 
-      // Silver & Bronze compact cards: calm staggered rise + draw top hairline
       const rising = Array.from(wrap.querySelectorAll<HTMLElement>('[data-tier-card="rise"]'));
       if (rising.length) {
         gsap.fromTo(
           rising,
-          { y: 38, scale: 0.97, opacity: 0, filter: 'blur(4px)' },
+          { y: 26, scale: 0.98, opacity: 0 },
           {
             y: 0,
             scale: 1,
             opacity: 1,
-            filter: 'blur(0px)',
-            duration: 0.9,
-            stagger: 0.16,
+            duration: 0.68,
+            stagger: 0.12,
             ease: 'power3.out',
-            scrollTrigger: {
-              trigger: rising[0],
-              start: 'top 90%',
-              end: 'bottom 10%',
-              toggleActions: 'play reverse play reverse',
-            },
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: rising[0], start: 'top 92%', once: true },
           }
         );
         rising.forEach((card, idx) => {
@@ -1279,75 +1238,54 @@ export const Sponsors: React.FC = () => {
               { scaleX: 0 },
               {
                 scaleX: 1,
-                duration: 0.86,
-                delay: 0.18 + idx * 0.16,
+                duration: 0.62,
+                delay: 0.14 + idx * 0.12,
                 ease: 'power2.out',
-                scrollTrigger: {
-                  trigger: rising[0],
-                  start: 'top 90%',
-                  end: 'bottom 10%',
-                  toggleActions: 'play reverse play reverse',
-                },
+                clearProps: 'transform',
+                scrollTrigger: { trigger: rising[0], start: 'top 92%', once: true },
               }
             );
           }
         });
       }
 
-      // Custom Package card: smooth settle + Tier A / B / C stagger
       const custom = wrap.querySelector<HTMLElement>('[data-tier-card="custom"]');
       if (custom) {
         const cols = Array.from(custom.querySelectorAll<HTMLElement>('[data-custom-col]'));
         const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: custom,
-            start: 'top 90%',
-            end: 'bottom 10%',
-            toggleActions: 'play reverse play reverse',
-          },
+          scrollTrigger: { trigger: custom, start: 'top 92%', once: true },
         });
         tl.fromTo(
           custom,
-          { y: 34, scale: 0.98, opacity: 0, filter: 'blur(4px)' },
-          { y: 0, scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.92, ease: 'power3.out' }
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.68, ease: 'power3.out', clearProps: 'transform,opacity' }
         );
         if (cols.length) {
           tl.fromTo(
             cols,
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.62, stagger: 0.12, ease: 'power2.out' },
-            '-=0.55'
+            { y: 12, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.48, stagger: 0.09, ease: 'power2.out', clearProps: 'transform,opacity' },
+            '-=0.4'
           );
         }
       }
 
-      // Compare Matrix table entrance
       const matrix = wrap.querySelector<HTMLElement>('[data-tier-card="compare"]');
       if (matrix) {
         gsap.fromTo(
           matrix,
-          { y: 24, opacity: 0, filter: 'blur(4px)' },
-          { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.72, ease: 'power3.out' }
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.52, ease: 'power3.out', clearProps: 'transform,opacity' }
         );
-        const rows = Array.from(matrix.querySelectorAll<HTMLElement>('[data-matrix-row]'));
-        if (rows.length) {
-          gsap.fromTo(
-            rows,
-            { y: 10, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: 'power2.out', delay: 0.12 }
-          );
-        }
       }
     }, wrap);
 
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
-      cancelAnimationFrame(raf);
       ctx.revert();
     };
   }, [tierFilter]);
 
-  // Mascot: a calm pop-in on page load, then a slow idle float loop.
+  // Mascot: a calm pop-in on page load, then a gentle idle float loop (desktop only).
   useEffect(() => {
     const el = heroImgFloatRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1355,16 +1293,18 @@ export const Sponsors: React.FC = () => {
     let floatTween: gsap.core.Tween | undefined;
     const entrance = gsap.fromTo(
       el,
-      { scale: 0.62, rotate: -12, opacity: 0 },
+      { scale: 0.72, rotate: -8, opacity: 0 },
       {
         scale: 1,
         rotate: 0,
         opacity: 1,
-        duration: 1.15,
-        delay: 0.22,
-        ease: 'back.out(1.45)',
+        duration: 0.9,
+        delay: 0.12,
+        ease: 'back.out(1.4)',
         onComplete: () => {
-          floatTween = gsap.to(el, { y: -6, duration: 5.3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+          if (IS_FINE_POINTER()) {
+            floatTween = gsap.to(el, { y: -5, duration: 5.3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+          }
         },
       }
     );
@@ -1375,69 +1315,17 @@ export const Sponsors: React.FC = () => {
     };
   }, []);
 
-  // Scroll-linked parallax on the background color blobs — each drifts at its own speed/direction
-  // as the page scrolls, giving a cinematic sense of depth behind the content.
-  useEffect(() => {
-    const root = blobsRef.current;
-    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const blobs = Array.from(root.querySelectorAll<HTMLElement>('[data-blob]'));
-    const ctx = gsap.context(() => {
-      blobs.forEach((blob, i) => {
-        const speed = [70, -110, 140][i % 3];
-        gsap.to(blob, {
-          y: speed,
-          ease: 'none',
-          scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
-        });
-      });
-    });
-    return () => ctx.revert();
-  }, []);
-
   const titleTier = TIERS.find((t) => t.highlight)!;
   const midTiers = TIERS.filter((t) => t.slug === 'diamond' || t.slug === 'gold');
   const lowTiers = TIERS.filter((t) => t.slug === 'silver' || t.slug === 'bronze');
 
   return (
     <div className="relative min-h-screen overflow-x-clip pt-24 sm:pt-28 pb-16 sm:pb-20 bg-gradient-to-b from-[#F8F9FB] via-[#F1F3F7] to-[#F8F9FB]">
-      {/* Shared keyframes: skeleton shimmer + the rotating conic-gradient border on the Flagship tier. */}
+      {/* Shared keyframes: lightweight skeleton shimmer + shimmer sweep + rim dash. */}
       <style>{`
         @keyframes skeleton-shimmer {
           0% { background-position: 200% 0; }
           100% { background-position: -200% 0; }
-        }
-        @property --angle {
-          syntax: '<angle>';
-          initial-value: 0deg;
-          inherits: false;
-        }
-        @keyframes border-spin {
-          to { --angle: 360deg; }
-        }
-        .gradient-border {
-          position: relative;
-          padding: 1.5px;
-          overflow: hidden;
-        }
-        .gradient-border::before {
-          content: '';
-          position: absolute;
-          inset: -25%;
-          background: conic-gradient(
-            from var(--angle),
-            #DCE1EA 0deg,
-            #DCE1EA 235deg,
-            rgba(37, 99, 235, 0.35) 280deg,
-            #2563EB 315deg,
-            #0F172A 338deg,
-            #DCE1EA 360deg
-          );
-          animation: border-spin 10s linear infinite;
-          z-index: 0;
-        }
-        .gradient-border > * {
-          position: relative;
-          z-index: 1;
         }
         .shimmer-btn::after {
           content: '';
@@ -1459,29 +1347,25 @@ export const Sponsors: React.FC = () => {
           to { stroke-dashoffset: -1260; }
         }
         .sponsor-rim-flow {
-          animation: sponsor-rim-dash 9s linear infinite;
+          animation: sponsor-rim-dash 10s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .sponsor-rim-flow { animation: none; }
         }
       `}</style>
 
-      {/* Architectural circuit grid echoing Home.tsx HeroBackground */}
+      {/* Lightweight architectural circuit grid + static radial ambient tint (zero blur recompute!) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[680px] z-0 opacity-60"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[680px] z-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(15,23,42,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.035) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 20%, black 40%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 80% 75% at 50% 20%, black 40%, transparent 100%)',
+            'radial-gradient(ellipse 46% 52% at 12% 16%, rgba(37,99,235,0.08), transparent 70%), radial-gradient(ellipse 44% 50% at 88% 24%, rgba(100,116,139,0.07), transparent 72%), linear-gradient(to right, rgba(15,23,42,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.03) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 100% 100%, 48px 48px, 48px 48px',
+          maskImage: 'radial-gradient(ellipse 85% 80% at 50% 18%, black 40%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 18%, black 40%, transparent 100%)',
         }}
       />
-
-      {/* Subtle architectural platinum-cobalt ambient depth with scroll-linked parallax drift. */}
-      <div ref={blobsRef} className="pointer-events-none fixed inset-x-0 top-0 h-screen overflow-hidden z-0" aria-hidden="true">
-        <div data-blob className="absolute -top-10 -left-20 w-[340px] h-[340px] rounded-full bg-[#2563EB]/[0.07] blur-[95px]" />
-        <div data-blob className="absolute top-32 right-[-60px] w-[380px] h-[380px] rounded-full bg-[#64748B]/[0.06] blur-[105px]" />
-        <div data-blob className="absolute top-96 left-1/3 w-[280px] h-[280px] rounded-full bg-[#2563EB]/[0.04] blur-[85px]" />
-      </div>
 
       <div className="container-x relative-z px-4 sm:px-6">
 
@@ -1500,7 +1384,7 @@ export const Sponsors: React.FC = () => {
                     GDGoC × CSE (AI &amp; ML)
                   </span>
                 </div>
-                <h1 className="font-['Bricolage_Grotesque'] text-2xl sm:text-4xl font-extrabold tracking-[-0.04em] leading-tight mb-3">
+                <h1 className="font-['Bricolage_Grotesque'] text-[1.75rem] leading-[1.12] sm:text-4xl font-extrabold tracking-[-0.04em] sm:leading-tight mb-3">
                   <SweepHeading>Put your brand</SweepHeading>{' '}
                   <span className="text-gradient-hot">in the spotlight.</span>
                 </h1>
@@ -1509,19 +1393,19 @@ export const Sponsors: React.FC = () => {
                   CSE (AI &amp; ML), bringing together aspiring developers from 50+ colleges.
                 </p>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
-                  <Magnetic strength={10}>
-                    <a href="#tiers" onMouseDown={(e) => addRipple(e, 'dark')} className="btn btn--hot shimmer-btn justify-center sm:justify-start relative overflow-hidden">
+                  <Magnetic strength={10} className="w-full sm:w-auto">
+                    <a href="#tiers" onMouseDown={(e) => addRipple(e, 'dark')} className="btn btn--hot shimmer-btn w-full sm:w-auto justify-center relative overflow-hidden">
                       <Sparkles className="w-4 h-4 text-[#F59E0B]" /> Explore packages
                     </a>
                   </Magnetic>
-                  <Magnetic strength={10}>
+                  <Magnetic strength={10} className="w-full sm:w-auto">
                     <a
                       href={BROCHURE_VIEW_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       onMouseDown={(e) => addRipple(e, 'light')}
                       onClick={handleBrochureClick}
-                      className="btn btn--ghost shimmer-btn justify-center sm:justify-start relative overflow-hidden"
+                      className="btn btn--ghost shimmer-btn w-full sm:w-auto justify-center relative overflow-hidden"
                     >
                       {brochureDownloaded ? (
                         <>
@@ -1546,10 +1430,10 @@ export const Sponsors: React.FC = () => {
               </Reveal>
 
               <Reveal variant="right" delay={2}>
-                <div className="flex items-center gap-2.5 sm:gap-3.5">
+                <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-3 sm:gap-3.5">
                   <div
                     ref={heroImgFloatRef}
-                    className="relative bg-white border border-[#E2E6EE] rounded-2xl overflow-hidden h-32 w-32 sm:h-44 sm:w-44 shrink-0 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
+                    className="relative self-center min-[420px]:self-auto bg-white border border-[#E2E6EE] rounded-2xl overflow-hidden h-28 w-28 min-[420px]:h-32 min-[420px]:w-32 sm:h-44 sm:w-44 shrink-0 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
                   >
                     <img
                       src={ASSETS.mascotMinionChampion}
@@ -1602,7 +1486,7 @@ export const Sponsors: React.FC = () => {
               </div>
             </Reveal>
 
-            <div className="relative pl-6 sm:pl-8">
+            <div className="relative pl-5 sm:pl-8">
               {/* Vertical braided Cobalt-Amber circuit spine echoing Home.tsx Event Timeline */}
               <div
                 aria-hidden="true"
@@ -1625,7 +1509,7 @@ export const Sponsors: React.FC = () => {
                       <div className="relative">
                         <span
                           aria-hidden="true"
-                          className={`absolute -left-6 sm:-left-8 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-white shadow-[0_2px_8px_rgba(15,23,42,0.28)] ${t.dot}`}
+                          className={`absolute -left-5 sm:-left-8 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-white shadow-[0_2px_8px_rgba(15,23,42,0.28)] ${t.dot}`}
                           style={{ marginLeft: '1.5px' }}
                         />
                         <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-4 p-5 hover:-translate-y-1.5`}>
@@ -1725,12 +1609,12 @@ export const Sponsors: React.FC = () => {
               ref={tabBarRef}
               role="tablist"
               aria-label="Filter sponsorship packages"
-              className="relative inline-flex flex-wrap items-center gap-0.5 rounded-full border border-[#DCE1EA] bg-white/95 backdrop-blur-xl p-1 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),inset_0_1px_0_#FFFFFF]"
+              className="relative inline-flex flex-wrap justify-center items-center gap-0.5 rounded-2xl sm:rounded-full border border-[#DCE1EA] bg-white p-1 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),inset_0_1px_0_#FFFFFF] max-w-full"
             >
               <span
                 ref={tabPillRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0 rounded-full bg-[#0F172A] shadow-[0_4px_12px_-3px_rgba(15,23,42,0.35)] transition-[transform,width,height] duration-[440ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="pointer-events-none absolute top-0 left-0 rounded-full bg-[#0F172A] shadow-[0_4px_12px_-3px_rgba(15,23,42,0.35)] transition-[transform,width,height] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ width: 0, height: 0 }}
               />
               {TIER_TABS.map((tab) => {
@@ -1743,7 +1627,7 @@ export const Sponsors: React.FC = () => {
                     data-tab={tab.id}
                     aria-selected={active}
                     onClick={() => setTierFilter(tab.id)}
-                    className={`toggle-squash relative z-10 rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-semibold transition-all duration-300 ${
+                    className={`toggle-squash relative z-10 rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold transition-colors duration-250 ${
                       active ? 'text-white' : 'text-[#475569] hover:text-[#0B0F19]'
                     }`}
                   >
@@ -1754,7 +1638,7 @@ export const Sponsors: React.FC = () => {
             </div>
           </Reveal>
 
-          <div ref={tiersWrapRef} className="will-change-transform">
+          <div ref={tiersWrapRef}>
             {(tierFilter === 'all' || tierFilter === 'flagship') && (
               <div className="relative mt-7 sm:mt-9">
                 <TierCard tier={titleTier} flagship />
@@ -1782,7 +1666,7 @@ export const Sponsors: React.FC = () => {
                 <div
                   data-tier-card="custom"
                   onMouseMove={handleCardSpot}
-                  className="group relative overflow-hidden rounded-[22px] border border-[#DCE1EA] bg-[linear-gradient(160deg,#F8FAFC_0%,#FFFFFF_45%,#FFFFFF_100%)] backdrop-blur-xl mt-5 sm:mt-6 p-5 sm:p-6 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_14px_32px_-14px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF] transition-transform duration-[380ms] hover:-translate-y-1 will-change-transform"
+                  className="group relative overflow-hidden rounded-[20px] sm:rounded-[22px] border border-[#DCE1EA] bg-[linear-gradient(160deg,#F8FAFC_0%,#FFFFFF_45%,#FFFFFF_100%)] mt-5 sm:mt-6 p-4 sm:p-6 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_12px_28px_-14px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF] transition-transform duration-[320ms] hover:-translate-y-1"
                   style={{
                     backgroundImage: 'radial-gradient(rgba(15,23,42,0.04) 1px, transparent 1.2px)',
                     backgroundSize: '18px 18px',
@@ -1855,13 +1739,16 @@ export const Sponsors: React.FC = () => {
             {tierFilter === 'compare' && (
               <div
                 data-tier-card="compare"
-                className="relative mt-7 sm:mt-9 overflow-hidden rounded-[26px] border border-[#DCE1EA] bg-white/95 backdrop-blur-xl shadow-[0_14px_38px_-16px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF]"
+                className="relative mt-6 sm:mt-8 overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#DCE1EA] bg-white shadow-[0_12px_32px_-16px_rgba(15,23,42,0.13),inset_0_1px_0_#FFFFFF]"
               >
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] border-collapse text-left">
+                <p className="sm:hidden border-b border-[#E2E6EE] bg-[#F8FAFC] px-4 py-2 text-center font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#64748B]">
+                  Swipe horizontally to compare tiers →
+                </p>
+                <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+                  <table className="w-full min-w-[660px] border-collapse text-left">
                     <thead>
                       <tr className="border-b border-[#E2E6EE] bg-[#F8FAFC]">
-                        <th className="py-4 px-5 font-['JetBrains_Mono'] text-[11px] font-bold uppercase tracking-[0.12em] text-[#475569]">
+                        <th className="sticky left-0 z-10 bg-[#F8FAFC] py-3.5 sm:py-4 px-4 sm:px-5 font-['JetBrains_Mono'] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-[#475569] shadow-[2px_0_6px_-4px_rgba(15,23,42,0.15)]">
                           Deliverable
                         </th>
                         {TIERS.map((t, i) => (
@@ -1883,8 +1770,8 @@ export const Sponsors: React.FC = () => {
                     </thead>
                     <tbody className="divide-y divide-[#F1F5F9]">
                       {COMPARE_FEATURES.map((row) => (
-                        <tr key={row.label} data-matrix-row className="transition-colors duration-200 hover:bg-[#F8FAFC]">
-                          <td className="py-3.5 px-5 text-[13px] font-medium text-[#1E293B]">{row.label}</td>
+                        <tr key={row.label} data-matrix-row className="group/row transition-colors duration-200 hover:bg-[#F8FAFC]">
+                          <td className="sticky left-0 z-10 bg-white group-hover/row:bg-[#F8FAFC] py-3 sm:py-3.5 px-4 sm:px-5 text-[12px] sm:text-[13px] font-medium text-[#1E293B] shadow-[2px_0_6px_-4px_rgba(15,23,42,0.12)]">{row.label}</td>
                           {row.tiers.map((included, colIdx) => (
                             <td
                               key={colIdx}
@@ -1958,7 +1845,13 @@ export const Sponsors: React.FC = () => {
                     backgroundSize: '36px 36px',
                   }}
                 />
-                <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[#2563EB]/25 blur-[65px]" />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background: 'radial-gradient(circle at 92% 8%, rgba(37,99,235,0.24), transparent 48%)',
+                  }}
+                />
                 <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-2.5 w-2.5 border-l border-t border-[#38BDF8]/60" />
                 <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-2.5 w-2.5 border-l border-b border-[#F59E0B]/50" />
 
@@ -1978,21 +1871,21 @@ export const Sponsors: React.FC = () => {
                   Reach 400+ student developers from 50+ colleges. Bespoke sponsorship tiers, workshop hosting
                   and recruitment booths tailored to your objectives.
                 </p>
-                <div className="relative flex flex-wrap gap-3">
-                  <Magnetic strength={10}>
+                <div className="relative flex flex-col min-[420px]:flex-row flex-wrap gap-2.5 sm:gap-3">
+                  <Magnetic strength={10} className="w-full min-[420px]:w-auto">
                     <a
                       href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
                       onMouseDown={(e) => addRipple(e, 'light')}
-                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] rounded-full border border-white/20 bg-white text-[#0F172A] font-bold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/60 hover:bg-[#2563EB] hover:text-white relative overflow-hidden"
+                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] w-full min-[420px]:w-auto justify-center rounded-full border border-white/20 bg-white text-[#0F172A] font-bold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/60 hover:bg-[#2563EB] hover:text-white relative overflow-hidden"
                     >
                       <Mail className="w-3.5 h-3.5" /> Email
                     </a>
                   </Magnetic>
-                  <Magnetic strength={10}>
+                  <Magnetic strength={10} className="w-full min-[420px]:w-auto">
                     <Link
                       to="/contact"
                       onMouseDown={(e) => addRipple(e, 'dark')}
-                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] rounded-full border border-white/20 bg-white/[0.06] text-white font-semibold backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/50 hover:bg-white/[0.12] relative overflow-hidden"
+                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] w-full min-[420px]:w-auto justify-center rounded-full border border-white/20 bg-white/[0.06] text-white font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/50 hover:bg-white/[0.12] relative overflow-hidden"
                     >
                       Contact <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
                     </Link>
