@@ -25,8 +25,8 @@ export const SwarmOverlay: React.FC = () => {
       spread={90}
       swirl={0.6}
       clickEffect="burst"
-      color="#B76549"
-      accentColor="#A96D58"
+      color="#2563EB"
+      accentColor="#06B6D4"
       hideCursor={false}
       onlyOnTargets
       targets=".team-mascot"

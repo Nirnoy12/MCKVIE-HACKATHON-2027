@@ -9,6 +9,7 @@ import { SwarmOverlay } from './components/SwarmOverlay';
 import { SectionSidebar } from './components/SectionSidebar';
 import { usePageTransition, PagePixelOverlay } from './components/PagePixelTransition';
 import { Home } from './pages/Home';
+import { Problems } from './pages/Problems';
 import { Schedule } from './pages/Schedule';
 import { Events } from './pages/Events';
 import { Teams } from './pages/Teams';
@@ -23,7 +24,7 @@ const AppShell: React.FC = () => {
   const isHome = displayLocation.pathname === '/' || location.pathname === '/';
 
   return (
-    <div className={`min-h-screen flex flex-col ${isHome ? 'bg-[#f4eee2]' : 'bg-[#EDE2D1]'} text-[#514239]`}>
+    <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0B0F19]">
       {!isHome && <ScrollProgress />}
       <CustomCursor />
       <PagePixelOverlay active={active} />
@@ -34,6 +35,7 @@ const AppShell: React.FC = () => {
       <main className="flex-grow relative z-10">
         <Routes location={displayLocation}>
           <Route path="/" element={<Home />} />
+          <Route path="/problems" element={<Problems />} />
           <Route path="/schedule" element={<Schedule />} />
           <Route path="/events" element={<Events />} />
           <Route path="/teams" element={<Teams />} />

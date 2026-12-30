@@ -35,12 +35,12 @@ export const FlipTile: React.FC<FlipTileProps> = ({
     damping={20}
     width="100%"
     height={height}
-    radius={16}
-    background="#F7F2E9"
-    color="#514239"
+    radius={18}
+    background="#FFFFFF"
+    color="#0B0F19"
     shadow
-    shadowColor="#000000"
-    shadowOpacity={0.45}
+    shadowColor="#0F172A"
+    shadowOpacity={0.18}
     ariaLabel={ariaLabel}
     className={className}
   />

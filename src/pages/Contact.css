@@ -1,0 +1,254 @@
+/* Contact page — Architectural Porcelain Platinum × Obsidian × Cobalt-Amber with 3-layer optical depth. */
+.contact-page {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: linear-gradient(180deg, #F8F9FB 0%, #EFF2F6 52%, #F8F9FB 100%);
+  color: #0B0F19;
+  font-family: 'DM Sans', 'Space Grotesk', sans-serif;
+}
+.contact-hero__art { perspective: 1100px; }
+
+/* Frame with 3-layer optical depth and dual-polarity corner nodes */
+.contact-plaque {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid #DCE1EA;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 6px 14px -4px rgba(15, 23, 42, 0.08),
+    0 26px 56px -18px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 #FFFFFF;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.contact-rivet {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.3);
+}
+.contact-rivet--tl { top: 14px; left: 14px; background: rgba(37, 99, 235, 0.55); }
+.contact-rivet--tr { top: 14px; right: 14px; background: rgba(217, 119, 6, 0.55); }
+.contact-rivet--bl { bottom: 14px; left: 14px; background: rgba(217, 119, 6, 0.55); }
+.contact-rivet--br { bottom: 14px; right: 14px; background: rgba(37, 99, 235, 0.55); }
+
+.contact-float-badge {
+  border: 1px solid #E2E6EE;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 8px 20px -6px rgba(15, 23, 42, 0.11),
+    0 26px 52px -18px rgba(15, 23, 42, 0.2),
+    inset 0 1px 0 #FFFFFF;
+  backdrop-filter: blur(16px);
+}
+
+.contact-surface {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #E2E6EE;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 2px 5px -1px rgba(15, 23, 42, 0.05),
+    0 14px 32px -10px rgba(15, 23, 42, 0.11),
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(16px);
+  transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-surface--hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(37, 99, 235, 0.4);
+  box-shadow:
+    0 6px 14px -4px rgba(15, 23, 42, 0.08),
+    0 26px 54px -14px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 #FFFFFF;
+}
+.contact-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.85), rgba(37, 99, 235, 0.05) 45%, transparent 72%);
+  opacity: 0;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+.contact-surface--hover:hover::after { opacity: 1; }
+
+.contact-cta {
+  display: inline-flex;
+  height: 50px;
+  min-width: 210px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 2rem;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+.contact-cta:hover { transform: translateY(-2px); }
+.contact-cta--primary {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #0B0F19 0%, #1E293B 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.22),
+    0 14px 30px -10px rgba(15, 23, 42, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.contact-cta--primary:hover {
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+  box-shadow:
+    0 4px 10px rgba(37, 99, 235, 0.22),
+    0 18px 36px -10px rgba(37, 99, 235, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.contact-cta--ghost {
+  min-width: 212px;
+  border: 1px solid #DCE1EA;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0B0F19;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 10px 24px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 #FFFFFF;
+  backdrop-filter: blur(12px);
+}
+.contact-cta--ghost:hover { border-color: rgba(37, 99, 235, 0.45); background: #FFFFFF; color: #2563EB; }
+
+.contact-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid #E2E6EE;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  padding: 0.4rem 0.95rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #475569;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 8px 18px -8px rgba(15, 23, 42, 0.1);
+}
+.contact-headline {
+  font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: #0B0F19;
+}
+.contact-gradient-text {
+  background: linear-gradient(110deg, #0F172A 0%, #2563EB 54%, #D97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.contact-form .field {
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #DCE1EA;
+  color: #0B0F19;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+.contact-form .field:hover { border-color: #CBD5E1; }
+.contact-form .field:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); background: #FFFFFF; }
+.contact-form .field-label { color: #475569; }
+.contact-progress { display: flex; align-items: center; gap: 0.75rem; }
+.contact-progress__track { flex: 1; height: 5px; border-radius: 9999px; background: #E2E6EE; overflow: hidden; }
+.contact-progress__fill { height: 100%; background: linear-gradient(90deg, #2563EB, #D97706); transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+.contact-sizes { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.contact-size {
+  min-height: 40px;
+  padding: 0 0.85rem;
+  border: 1px solid #DCE1EA;
+  border-radius: 10px;
+  background: #F8F9FB;
+  color: #475569;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.contact-size:hover { border-color: #2563EB; color: #0B0F19; transform: translateY(-1px); }
+.contact-size[aria-pressed='true'] {
+  background: #0F172A;
+  border-color: #0F172A;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.38);
+}
+.contact-size:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+
+.contact-chip, .contact-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid #E2E6EE;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #475569;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.contact-chip { padding: 0.45rem 0.9rem; }
+.contact-copy { padding: 0.25rem 0.65rem; border-radius: 8px; cursor: pointer; margin-top: 0.45rem; }
+.contact-chip:hover, .contact-copy:hover { border-color: #2563EB; color: #2563EB; transform: translateY(-1px); }
+.contact-copy[data-copied='true'] { border-color: #0D9488; color: #0D9488; background: #F0FDFA; }
+
+/* Anodized Obsidian Finale matching Teams.css */
+.contact-finale {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, #0B0F19 0%, #151E32 60%, #0F172A 100%);
+  color: #FFFFFF;
+  box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.45);
+}
+.contact-finale::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #2563EB 35%, #F59E0B 65%, transparent);
+}
+.contact-finale__button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 9999px;
+  padding: 0 1.5rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: #0B0F19;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.35);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, color 180ms ease;
+}
+.contact-finale__button:hover { transform: translateY(-2px); background: #2563EB; color: #FFFFFF; }
+.contact-finale__button--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #FFFFFF;
+}
+.contact-finale__button--ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #F59E0B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-surface, .contact-cta, .contact-size, .contact-chip, .contact-copy,
+  .contact-finale__button, .contact-form .field { transition: none; }
+}

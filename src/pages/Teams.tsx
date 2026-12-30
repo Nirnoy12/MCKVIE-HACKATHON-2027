@@ -1,8 +1,8 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown } from 'lucide-react';
 import { createPortal, flushSync } from 'react-dom';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import BlurText from '../components/reactbits/BlurText';
-import { Chapters } from './teams/Chapters';
 import { CrewDeck } from './teams/CrewDeck';
 import { MemberModal } from './teams/MemberModal';
 import { HeroLayer } from './teams/ScrollReveal';
@@ -39,7 +39,7 @@ class SceneBoundary extends React.Component<React.PropsWithChildren<{ onFail: ()
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-const CHAPTER_IDS = ['organisers'];
+const CHAPTER_IDS = ['intelligence', 'organisers'];
 
 /** The card's own box, ignoring the tilt or hover scale it may be wearing when measured. */
 const boxOf = (el: HTMLElement) => {
@@ -87,17 +87,23 @@ export const Teams: React.FC = () => {
   const [heroReady, setHeroReady] = useState(false);
   const [introRunning, setIntroRunning] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<{ id: string } | null>(null);
+  const [open, setOpen] = useState<{ id: string; origin: { x: number; y: number } } | null>(null);
   // Stays set until the large view has landed, so the deck holds still and the small card stays hidden.
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const [cardRect, setCardRect] = useState<DOMRect>();
   const cardEl = useRef<HTMLElement>();
   const openMember = CREW.find((m) => m.id === open?.id);
-  const openCard = useCallback((id: string, el: HTMLElement) => {
+  const openCard = useCallback((id: string, el: HTMLElement, click?: React.MouseEvent) => {
     cardEl.current = el;
     setCardRect(boxOf(el));
     setLiftedId(id);
-    setOpen({ id });
+    const bounds = el.getBoundingClientRect();
+    const clamp = (n: number) => Math.max(0.05, Math.min(0.95, n));
+    const origin = click?.detail ? {
+      x: clamp((click.clientX - bounds.left) / bounds.width),
+      y: clamp((click.clientY - bounds.top) / bounds.height),
+    } : { x: 0.5, y: 0.5 };
+    setOpen({ id, origin });
   }, []);
   const closeCard = useCallback(() => {
     // Measured again: the card has settled from its hover position since it was clicked.
@@ -145,7 +151,7 @@ export const Teams: React.FC = () => {
     <div ref={stage} className={intro ? 'hero-stage hero-stage--waiting' : 'hero-stage'}>
       <SceneBoundary onFail={disableScene}>
         <Suspense fallback={null}>
-          <HeroScene still={!!reduce} resting={intro} onReady={onHeroReady} mood={mood} />
+          <HeroScene still={!!reduce || !!liftedId} resting={intro} onReady={onHeroReady} mood={mood} />
         </Suspense>
       </SceneBoundary>
     </div>
@@ -169,7 +175,7 @@ export const Teams: React.FC = () => {
       {createPortal(
         <AnimatePresence custom={cardRect} onExitComplete={landCard}>
           {open && openMember && cardRect && (
-            <MemberModal key={open.id} member={openMember} card={cardRect} onClose={closeCard} />
+            <MemberModal key={open.id} member={openMember} origin={open.origin} card={cardRect} onClose={closeCard} />
           )}
         </AnimatePresence>,
         document.body,
@@ -181,11 +187,12 @@ export const Teams: React.FC = () => {
             <HeroLayer depth={1} still={!cinema}>
               <div role="heading" aria-level={1} className="team-title">
                 <BlurText text="The crew behind" delay={90} />
-                <BlurText text="2K27" animateBy="letters" delay={90} className="text-[#9a4f36]" />
+                <BlurText text="2K27" animateBy="letters" delay={90} className="text-[#2563EB]" />
               </div>
             </HeroLayer>
             <HeroLayer depth={0.5} still={!cinema}>
               <p className="team-lead max-w-md mt-5">The student organisers running the build floor.</p>
+              <p className="team-scroll-cue"><ArrowDown aria-hidden="true" size={17} strokeWidth={1.7} />Scroll to meet the crew</p>
             </HeroLayer>
           </div>
           <div ref={home} className="team-hero__mascot">
@@ -202,18 +209,7 @@ export const Teams: React.FC = () => {
         </MascotJourney>
       )}
 
-      <Chapters
-        cinema={cinema}
-        after={finaleMarker}
-        chapters={[
-          {
-            id: CHAPTER_IDS[0],
-            title: 'Core team',
-            note: 'The students building the event.',
-            content: <CrewDeck animated={webgl} members={CREW} openId={liftedId} onOpen={openCard} />,
-          },
-        ]}
-      />
+      <CrewDeck animated={webgl} members={CREW} openId={liftedId} onOpen={openCard} />
 
       <Finale cinema={cinema} marker={finaleMarker} slot={endSlot} />
     </div>

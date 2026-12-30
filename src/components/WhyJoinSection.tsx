@@ -149,6 +149,7 @@ export const WhyJoinSection: React.FC<WhyJoinProps> = ({
 
   return (
     <section
+      id="why-join"
       ref={stageRef}
       className="why-join__stage"
       aria-labelledby="why-join-title"
@@ -158,18 +159,18 @@ export const WhyJoinSection: React.FC<WhyJoinProps> = ({
         className="pointer-events-none absolute inset-x-0 top-0 z-[24] hidden h-[4px] md:flex items-center"
         aria-hidden="true"
       >
-        <div className="h-[2px] flex-1 bg-gradient-to-r from-[#D9C5AD]/40 via-[#A96D58] to-[#B76549]" />
+        <div className="h-[2px] flex-1 bg-gradient-to-r from-[#CBD5E1]/60 via-[#2563EB] to-[#2563EB]" />
         <div className="relative flex w-[130px] shrink-0 items-center justify-center mr-[16%]">
           <span
             ref={breakLeftRef}
-            className="h-[3px] w-1/2 origin-left bg-[#B76549] shadow-[0_1px_6px_rgba(183,101,73,0.45)]"
+            className="h-[3px] w-1/2 origin-left bg-[#2563EB] shadow-[0_1px_8px_rgba(37,99,235,0.45)]"
           />
           <span
             ref={breakRightRef}
-            className="h-[3px] w-1/2 origin-right bg-[#B76549] shadow-[0_1px_6px_rgba(183,101,73,0.45)]"
+            className="h-[3px] w-1/2 origin-right bg-[#D97706] shadow-[0_1px_8px_rgba(217,119,6,0.45)]"
           />
         </div>
-        <div className="h-[2px] w-[10%] bg-gradient-to-r from-[#B76549] to-[#D9C5AD]/40" />
+        <div className="h-[2px] w-[10%] bg-gradient-to-r from-[#D97706] to-[#CBD5E1]/60" />
       </div>
 
       <div className="why-join__sticky">
@@ -184,7 +185,10 @@ export const WhyJoinSection: React.FC<WhyJoinProps> = ({
             id="why-join-title"
             style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
           >
-            Why Join Our <span className="text-[#B76549]">Hackathon?</span>
+            Why Join Our{' '}
+            <span className="bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706] bg-clip-text text-transparent">
+              Hackathon?
+            </span>
           </h2>
           <p className="why-join__subtitle">
             Experience the perfect blend of competitive coding, Next-Gen AI mentorship, and high-energy building at MCKV Institute of Engineering.

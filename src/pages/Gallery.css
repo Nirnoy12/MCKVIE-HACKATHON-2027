@@ -27,6 +27,9 @@ html.has-custom-cursor .gallery-preview button * {
 
 .gallery-intro-title {
   text-align: center;
+  font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  color: #0B0F19;
   font-size: clamp(1.65rem, 4.8vw, 4.6rem);
   line-height: 1.1;
   animation: gallery-title .6s ease-out both;
@@ -34,8 +37,14 @@ html.has-custom-cursor .gallery-preview button * {
 
 .gallery-intro-title > .masked-heading {
   display: block;
-  font: italic 1.25em/1.15 Georgia, serif;
-  color: #974d37;
+  font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  font-size: 1.25em;
+  line-height: 1.15;
+  background: linear-gradient(120deg, #0F172A 0%, #2563EB 60%, #0284C7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .gallery-intro-title small {
@@ -53,14 +62,22 @@ html.has-custom-cursor .gallery-preview button * {
 .gallery-skip {
   position: absolute;
   bottom: 1rem;
-  padding: .6rem 1.2rem;
-  border-radius: 2rem;
-  border: 1px solid var(--copper);
-  font-size: .875rem;
+  padding: .6rem 1.25rem;
+  border-radius: 9999px;
+  border: 1px solid #CBD5E1;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  color: #0F172A;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .78rem;
+  font-weight: 600;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
 }
 
 .gallery-skip:hover {
-  background: var(--surface);
+  background: #FFFFFF;
+  border-color: #2563EB;
+  color: #2563EB;
 }
 
 @keyframes gallery-title {

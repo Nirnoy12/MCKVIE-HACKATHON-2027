@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowLeft, ArrowRight, HandHeart, ExternalLink, FileText,
-  Check, ShieldCheck, Clock3, Sparkles,
+  Check, ShieldCheck, Clock3, Sparkles, Copy,
 } from 'lucide-react';
 import { ASSETS } from '../assets';
 
@@ -12,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* Change this to your real Google Form link once ready. */
 const GOOGLE_FORM_URL = 'https://forms.gle/REPLACE_WITH_ACTUAL_FORM_LINK';
+const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
 
 interface TierInfo {
   name: string;
@@ -49,7 +50,7 @@ const TRUST_SIGNALS = [
    ============================================================ */
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
 
-const PREMIUM_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'; // expo-out — slow start blends into a soft settle
+const PREMIUM_EASE = 'expo.out'; // slow settle into rest — GSAP built-in expo-out ease
 
 const Reveal: React.FC<{
   children: React.ReactNode;
@@ -81,8 +82,8 @@ const Reveal: React.FC<{
           scale: 1,
           opacity: 1,
           filter: 'blur(0px)',
-          duration: 0.9,
-          delay: delay * 0.08,
+          duration: 1.08,
+          delay: delay * 0.095,
           ease: PREMIUM_EASE,
           scrollTrigger: {
             trigger: el,
@@ -111,20 +112,20 @@ const handleCardSpot = (e: React.MouseEvent<HTMLDivElement>) => {
 };
 
 const spotlightGlow =
-  'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100';
+  'pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[380ms] group-hover:opacity-100';
 const spotlightStyle = {
-  background: 'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,250,240,0.65), rgba(183,102,72,0.07) 46%, transparent 72%)',
+  background: 'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.9), rgba(37,99,235,0.05) 48%, transparent 74%)',
 };
 
 const GLASS =
-  'relative overflow-hidden rounded-2xl border border-[#A96D58]/20 bg-[#F7F2E9]/82 backdrop-blur-xl shadow-[0_18px_48px_-30px_rgba(81,66,57,0.38),inset_0_1px_0_rgba(255,255,255,0.78)] transition-[border-color,box-shadow,background-color,transform] duration-300 hover:border-[#A96D58]/35 hover:bg-[#F7F2E9]/92 hover:shadow-[0_24px_52px_-28px_rgba(81,66,57,0.4),inset_0_1px_0_rgba(255,255,255,0.9)]';
+  'relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/95 backdrop-blur-xl shadow-[0_2px_5px_-1px_rgba(15,23,42,0.05),0_14px_32px_-10px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF,inset_0_-1px_0_rgba(15,23,42,0.04)] transition-[border-color,box-shadow,background-color,transform] duration-[380ms] hover:border-[#2563EB]/40 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_26px_54px_-14px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF]';
 
-/** Clay-morphism icon badge — soft puffy dual-shadow surface instead of a flat tint. */
+/** Clay-morphism icon badge — soft puffy dual-shadow surface in the Platinum × Obsidian palette. */
 const CLAY =
-  'bg-gradient-to-br from-[#F7F2E9] to-[#EDE2D1] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.7),inset_-2px_-2px_5px_rgba(183,101,73,0.18),3px_4px_10px_-2px_rgba(81,66,57,0.22)]';
+  'bg-gradient-to-br from-white to-[#EEF1F6] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(15,23,42,0.08),3px_4px_10px_-2px_rgba(15,23,42,0.12)]';
 
-/** Expanding ripple from the click point — attached to primary buttons via onMouseDown. */
-const addRipple = (e: React.MouseEvent<HTMLElement>) => {
+/** Polarity-aware pond ripple from the click point — slowed ~18% for a calmer feel. */
+const addRipple = (e: React.MouseEvent<HTMLElement>, tone: 'light' | 'dark' = 'dark') => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const el = e.currentTarget;
   const rect = el.getBoundingClientRect();
@@ -137,12 +138,12 @@ const addRipple = (e: React.MouseEvent<HTMLElement>) => {
     width: `${size}px`,
     height: `${size}px`,
     borderRadius: '9999px',
-    background: 'rgba(255,255,255,0.4)',
+    background: tone === 'light' ? 'rgba(37, 99, 235, 0.14)' : 'rgba(255, 255, 255, 0.34)',
     pointerEvents: 'none',
     transform: 'scale(0)',
     opacity: '1',
     zIndex: '0',
-    transition: 'transform 0.65s cubic-bezier(0.16,1,0.3,1), opacity 0.65s ease-out',
+    transition: 'transform 0.78s cubic-bezier(0.16,1,0.3,1), opacity 0.78s ease-out',
   } as CSSStyleDeclaration);
   const computed = window.getComputedStyle(el);
   if (computed.position === 'static') el.style.position = 'relative';
@@ -152,13 +153,13 @@ const addRipple = (e: React.MouseEvent<HTMLElement>) => {
     span.style.transform = 'scale(1)';
     span.style.opacity = '0';
   });
-  window.setTimeout(() => span.remove(), 680);
+  window.setTimeout(() => span.remove(), 820);
 };
 
-/** Magnetic wrapper — pulls the button gently toward the cursor within a small radius. */
+/** Magnetic wrapper — pulls gently toward cursor with weighted aluminum glide. */
 const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; className?: string }> = ({
   children,
-  strength = 12,
+  strength = 10,
   className = '',
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -166,8 +167,8 @@ const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; classNa
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
-    const y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+    const x = gsap.quickTo(el, 'x', { duration: 0.48, ease: 'power3.out' });
+    const y = gsap.quickTo(el, 'y', { duration: 0.48, ease: 'power3.out' });
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       const relX = e.clientX - (r.left + r.width / 2);
@@ -194,41 +195,153 @@ const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; classNa
   );
 };
 
-/** Button → Progress — for the one button that navigates elsewhere in-app (Contact the team). */
-const ProgressLink: React.FC<{ to: string; className?: string; children: React.ReactNode }> = ({
-  to,
-  className = '',
-  children,
-}) => {
+/** Button → Progress + Loading Shimmer — for in-app navigation (Contact the team). */
+const ProgressLink: React.FC<{
+  to: string;
+  className?: string;
+  tone?: 'light' | 'dark';
+  children: React.ReactNode;
+}> = ({ to, className = '', tone = 'light', children }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const fillRef = useRef<HTMLSpanElement>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     if (loading) return;
-    addRipple(e);
+    addRipple(e, tone);
     setLoading(true);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || !fillRef.current) {
       navigate(to);
       return;
     }
+    if (lineRef.current) {
+      gsap.fromTo(lineRef.current, { width: '0%' }, { width: '100%', duration: 0.74, ease: 'power2.inOut' });
+    }
     gsap.fromTo(
       fillRef.current,
       { width: '0%' },
-      { width: '100%', duration: 0.6, ease: 'power2.inOut', onComplete: () => navigate(to) }
+      { width: '100%', duration: 0.74, ease: 'power2.inOut', onComplete: () => navigate(to) }
     );
   };
 
   return (
-    <button type="button" onClick={handleClick} className={`relative overflow-hidden ${className}`}>
-      <span ref={fillRef} className="absolute inset-y-0 left-0 bg-white/20 z-[1]" style={{ width: 0 }} aria-hidden="true" />
-      <span className="relative z-[2] inline-flex items-center justify-center gap-1.5">
+    <button type="button" onClick={handleClick} className={`shimmer-btn relative overflow-hidden ${className}`}>
+      <span
+        ref={fillRef}
+        className={`absolute inset-y-0 left-0 z-[1] ${tone === 'dark' ? 'bg-white/15' : 'bg-[#2563EB]/10'}`}
+        style={{ width: 0 }}
+        aria-hidden="true"
+      />
+      <span
+        ref={lineRef}
+        className={`absolute bottom-0 left-0 h-[2px] z-[2] ${tone === 'dark' ? 'bg-[#F59E0B]' : 'bg-[#2563EB]'}`}
+        style={{ width: 0 }}
+        aria-hidden="true"
+      />
+      <span className="relative z-[3] inline-flex items-center justify-center gap-1.5">
         {loading ? (
           <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />
         ) : (
           children
+        )}
+      </span>
+    </button>
+  );
+};
+
+/* ============================================================
+   HOLD TO CONFIRM — tactile press-and-hold action button for
+   launching the external sponsorship submission form. Includes
+   a smooth Cobalt/Amber fill bar and confirmed flash.
+   ============================================================ */
+const HoldConfirmButton: React.FC<{
+  href: string;
+  label: string;
+  confirmLabel?: string;
+  holdMs?: number;
+}> = ({ href, label, confirmLabel = 'Opening form…', holdMs = 850 }) => {
+  const [holding, setHolding] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const fillRef = useRef<HTMLSpanElement>(null);
+  const tweenRef = useRef<gsap.core.Tween | null>(null);
+
+  const cancelHold = () => {
+    if (confirmed) return;
+    setHolding(false);
+    tweenRef.current?.kill();
+    if (fillRef.current) {
+      gsap.to(fillRef.current, { width: '0%', duration: 0.3, ease: 'power2.out' });
+    }
+  };
+
+  const completeHold = () => {
+    setHolding(false);
+    setConfirmed(true);
+    window.open(href, '_blank', 'noopener,noreferrer');
+    window.setTimeout(() => {
+      setConfirmed(false);
+      if (fillRef.current) gsap.set(fillRef.current, { width: '0%' });
+    }, 1800);
+  };
+
+  const startHold = () => {
+    if (confirmed) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      completeHold();
+      return;
+    }
+    setHolding(true);
+    tweenRef.current?.kill();
+    if (fillRef.current) {
+      tweenRef.current = gsap.fromTo(
+        fillRef.current,
+        { width: '0%' },
+        { width: '100%', duration: holdMs / 1000, ease: 'power1.inOut', onComplete: completeHold }
+      );
+    }
+  };
+
+  useEffect(() => () => { tweenRef.current?.kill(); }, []);
+
+  return (
+    <button
+      type="button"
+      onPointerDown={startHold}
+      onPointerUp={cancelHold}
+      onPointerLeave={cancelHold}
+      onPointerCancel={cancelHold}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+          e.preventDefault();
+          startHold();
+        }
+      }}
+      onKeyUp={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') cancelHold();
+      }}
+      className={`shimmer-btn relative btn btn--hot w-full justify-center overflow-hidden select-none touch-none transition-transform duration-200 ${
+        holding ? 'scale-[0.97]' : ''
+      } ${confirmed ? '!bg-[#0D9488] !border-[#0D9488]/60' : ''}`}
+      aria-label={`${label}. Hold briefly to confirm and open in a new tab.`}
+    >
+      <span
+        ref={fillRef}
+        className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#2563EB]/70 to-[#38BDF8]/55 z-[1]"
+        style={{ width: 0 }}
+        aria-hidden="true"
+      />
+      <span className="relative z-[2] inline-flex items-center justify-center gap-2">
+        {confirmed ? (
+          <>
+            <Check className="w-4 h-4 text-white" strokeWidth={2.5} /> {confirmLabel}
+          </>
+        ) : (
+          <>
+            {holding ? 'Keep holding…' : label} <ExternalLink className="w-4 h-4" />
+          </>
         )}
       </span>
     </button>
@@ -242,6 +355,42 @@ export const SponsorNextSteps: React.FC = () => {
   const progressBarRef = useRef<HTMLDivElement>(null);
   const [progressVisible, setProgressVisible] = useState(false);
   const blobsRef = useRef<HTMLDivElement>(null);
+  const mascotRef = useRef<HTMLDivElement>(null);
+  const [emailCopied, setEmailCopied] = useState(false);
+  const [checkedItems, setCheckedItems] = useState<boolean[]>(() => PREP_CHECKLIST.map(() => false));
+
+  const readyCount = checkedItems.filter(Boolean).length;
+  const toggleCheck = (index: number) => {
+    setCheckedItems((prev) => prev.map((val, i) => (i === index ? !val : val)));
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(GENERAL_EMAIL);
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 1700);
+    } catch {
+      setEmailCopied(false);
+    }
+  };
+
+  // Subtle scroll-linked parallax drift on the side mascot card.
+  useEffect(() => {
+    const el = mascotRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { y: 14 },
+        {
+          y: -14,
+          ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+        }
+      );
+    });
+    return () => ctx.revert();
+  }, []);
 
   // Progress bar fills in sync with the bidirectional reveal, same spirit as the Home page's scroll-linked timeline.
   useEffect(() => {
@@ -284,7 +433,7 @@ export const SponsorNextSteps: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip pt-28 pb-24 bg-[#EDE2D1]">
+    <div className="relative min-h-screen overflow-x-clip pt-28 pb-24 bg-gradient-to-b from-[#F6F7F9] via-[#F1F3F7] to-[#F6F7F9]">
       {/* Shared keyframes: the rotating conic-gradient border on the tier-summary card. */}
       <style>{`
         @property --angle {
@@ -297,34 +446,57 @@ export const SponsorNextSteps: React.FC = () => {
         }
         .gradient-border {
           position: relative;
-          padding: 2px;
+          padding: 1.5px;
+          overflow: hidden;
         }
         .gradient-border::before {
           content: '';
           position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          background: conic-gradient(from var(--angle), #B76549, #E8D5B7, #D9A878, #B76549);
-          animation: border-spin 7s linear infinite;
+          inset: -25%;
+          background: conic-gradient(
+            from var(--angle),
+            #DCE1EA 0deg,
+            #DCE1EA 235deg,
+            rgba(37, 99, 235, 0.35) 280deg,
+            #2563EB 315deg,
+            #0F172A 338deg,
+            #DCE1EA 360deg
+          );
+          animation: border-spin 10s linear infinite;
           z-index: 0;
         }
         .gradient-border > * {
           position: relative;
           z-index: 1;
         }
+        .shimmer-btn::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,0.28) 50%, transparent 78%);
+          transform: translateX(-120%);
+          transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+          pointer-events: none;
+          z-index: 1;
+        }
+        .shimmer-btn:hover::after {
+          transform: translateX(120%);
+        }
+        .toggle-squash:active {
+          transform: scaleX(1.03) scaleY(0.94);
+        }
       `}</style>
 
-      {/* Soft atmospheric color blobs with scroll-linked parallax drift, matching Sponsors.tsx. */}
-      <div ref={blobsRef} className="pointer-events-none fixed inset-x-0 top-0 h-screen overflow-hidden -z-10" aria-hidden="true">
-        <div data-blob className="absolute top-10 -left-20 w-[340px] h-[340px] rounded-full bg-[#B76549]/18 blur-[90px]" />
-        <div data-blob className="absolute top-40 right-[-70px] w-[400px] h-[400px] rounded-full bg-[#A96D58]/14 blur-[110px]" />
-        <div data-blob className="absolute top-96 left-1/3 w-[280px] h-[280px] rounded-full bg-[#D9C5AD]/25 blur-[80px]" />
+      {/* Subtle architectural platinum-cobalt ambient depth with scroll-linked parallax drift, matching Sponsors.tsx. */}
+      <div ref={blobsRef} className="pointer-events-none fixed inset-x-0 top-0 h-screen overflow-hidden z-0" aria-hidden="true">
+        <div data-blob className="absolute -top-10 -left-20 w-[340px] h-[340px] rounded-full bg-[#2563EB]/[0.07] blur-[95px]" />
+        <div data-blob className="absolute top-32 right-[-60px] w-[380px] h-[380px] rounded-full bg-[#64748B]/[0.06] blur-[105px]" />
+        <div data-blob className="absolute top-96 left-1/3 w-[280px] h-[280px] rounded-full bg-[#2563EB]/[0.04] blur-[85px]" />
       </div>
-
       <div className="container-x relative-z px-4 sm:px-6">
 
         <Reveal variant="left">
-          <Link to="/sponsors#tiers" className="inline-flex items-center gap-2 text-sm text-[#827367] hover:text-[#B76549] transition-colors mb-6">
+          <Link to="/sponsors#tiers" className="inline-flex items-center gap-2 text-sm text-[#525C6D] hover:text-[#2563EB] transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" /> Change sponsorship tier
           </Link>
         </Reveal>
@@ -333,31 +505,31 @@ export const SponsorNextSteps: React.FC = () => {
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 items-center mb-12">
           <Reveal variant="left">
             <p className="mono-label mono-label--hot mb-2">MCKVIE HACKATHON 2K27 · SPONSORSHIP NEXT STEPS</p>
-            <h1 className="font-['Orbitron'] text-3xl sm:text-5xl font-black text-[#514239] mb-3 tracking-tight">{info.name}</h1>
-            <p className="text-sm text-[#827367] max-w-xl">
+            <h1 className="font-['Bricolage_Grotesque'] text-3xl sm:text-5xl font-extrabold tracking-[-0.04em] text-[#0B0F19] mb-3">{info.name}</h1>
+            <p className="text-sm text-[#525C6D] max-w-xl">
               Three quick steps stand between your brand and the build floor. Here's exactly what happens next —
               no upfront payment, no commitment until your package is confirmed.
             </p>
           </Reveal>
 
           <Reveal variant="right" delay={1}>
-            <div className="gradient-border rounded-2xl">
-              <div onMouseMove={handleCardSpot} className={`group ${GLASS} !rounded-2xl !border-0 p-6`}>
+            <div className="gradient-border rounded-2xl shadow-[0_4px_14px_-2px_rgba(15,23,42,0.06),0_20px_48px_-16px_rgba(37,99,235,0.14)]">
+              <div onMouseMove={handleCardSpot} className={`group ${GLASS} !bg-white !rounded-[14.5px] !border-0 !shadow-none p-6`}>
                 <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
                 <div className="relative flex items-start justify-between mb-4">
                   <div>
-                    <p className="mono-label mb-1">Selected package</p>
-                    <p className="font-['Orbitron'] text-lg font-bold text-[#514239]">{info.name}</p>
+                    <p className="mono-label mono-label--hot mb-1">Selected package</p>
+                    <p className="font-['Bricolage_Grotesque'] text-lg font-extrabold text-[#0B0F19]">{info.name}</p>
                   </div>
                   {info.price && (
-                    <p className="font-['Orbitron'] text-2xl font-black text-gradient-hot">{info.price}</p>
+                    <p className="font-['Bricolage_Grotesque'] text-2xl font-extrabold text-[#0F172A] tabular-nums">{info.price}</p>
                   )}
                 </div>
                 {info.highlight && (
-                  <ul className="relative space-y-2 border-t border-[#D9C5AD] pt-4">
+                  <ul className="relative space-y-2 border-t border-[#E2E6EE] pt-4">
                     {info.highlight.map((h) => (
-                      <li key={h} className="flex gap-2 text-xs text-[#827367]">
-                        <Check className="w-3.5 h-3.5 text-[#B76549] shrink-0 mt-0.5" /> {h}
+                      <li key={h} className="flex gap-2 text-xs font-medium text-[#475569]">
+                        <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" strokeWidth={2.5} /> {h}
                       </li>
                     ))}
                   </ul>
@@ -374,16 +546,16 @@ export const SponsorNextSteps: React.FC = () => {
               <span className="mono-label">Progress</span>
               <span className="mono-label mono-label--hot">Step 2 of 3</span>
             </div>
-            <div className="h-1.5 rounded-full bg-[#D9C5AD] overflow-hidden">
+            <div className="h-1.5 rounded-full bg-[#E2E6EE] overflow-hidden">
               <div
-                className="h-full bg-[#B76549] rounded-full transition-[width] duration-[900ms] ease-out"
+                className="h-full bg-gradient-to-r from-[#0F172A] to-[#2563EB] rounded-full transition-[width] duration-[1150ms] ease-out"
                 style={{ width: progressVisible ? '66%' : '0%' }}
               />
             </div>
           </div>
 
           <div className="relative flex items-center justify-between mb-12 max-w-2xl">
-            <div className="absolute top-4 left-4 right-4 h-px bg-[#D9C5AD]" />
+            <div className="absolute top-4 left-4 right-4 h-px bg-[#DCE1EA]" />
             {[
               { n: '01', label: 'Select a tier', href: '/sponsors#tiers', state: 'done' },
               { n: '02', label: 'Contact the team', href: '#contact-step', state: 'active' },
@@ -393,15 +565,15 @@ export const SponsorNextSteps: React.FC = () => {
                 <span
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold font-['JetBrains_Mono'] border-2 transition-all duration-200 group-hover:scale-110 ${
                     step.state === 'active'
-                      ? 'bg-[#B76549] border-[#B76549] text-[#F7F2E9]'
+                      ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-md ring-2 ring-[#2563EB]/25'
                       : step.state === 'done'
-                      ? 'bg-[#F7F2E9] border-[#B76549] text-[#B76549]'
-                      : 'bg-[#F7F2E9] border-[#D9C5AD] text-[#827367]'
+                      ? 'bg-white border-[#2563EB] text-[#2563EB]'
+                      : 'bg-white border-[#DCE1EA] text-[#94A3B8]'
                   }`}
                 >
                   {step.state === 'done' ? <Check className="w-4 h-4" /> : step.n}
                 </span>
-                <span className={`text-[11px] font-medium whitespace-nowrap ${step.state === 'active' ? 'text-[#514239]' : 'text-[#827367]'} group-hover:text-[#B76549] transition-colors`}>
+                <span className={`text-[11px] font-medium whitespace-nowrap ${step.state === 'active' ? 'text-[#0B0F19] font-semibold' : 'text-[#525C6D]'} group-hover:text-[#2563EB] transition-colors`}>
                   {step.label}
                 </span>
               </a>
@@ -418,15 +590,15 @@ export const SponsorNextSteps: React.FC = () => {
               className={`group ${GLASS} p-7 h-full flex flex-col scroll-mt-28 hover:-translate-y-1.5`}
             >
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-              <div className={`relative w-11 h-11 rounded-xl flex items-center justify-center mb-3 ${CLAY}`}>
-                <HandHeart className="w-5 h-5 text-[#B76549]" />
-              </div>
-              <div className="relative flex items-center justify-between mb-1">
+              <div className="relative flex items-center justify-between mb-3">
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#F8FBFF] to-[#EFF6FF] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(37,99,235,0.14),3px_4px_10px_-2px_rgba(15,23,42,0.12)]">
+                  <HandHeart className="w-5 h-5 text-[#2563EB]" />
+                </div>
                 <span className="mono-label">01 / 02</span>
               </div>
               <p className="relative mono-label mono-label--hot mb-2">CONFIRM YOUR PACKAGE</p>
-              <h2 className="relative text-xl font-bold text-[#514239] mb-2">Talk to the sponsorship team</h2>
-              <p className="relative text-sm text-[#827367] mb-6 flex-1">
+              <h2 className="relative font-['Bricolage_Grotesque'] text-xl font-extrabold text-[#0F172A] mb-2">Talk to the sponsorship team</h2>
+              <p className="relative text-sm text-[#475569] mb-6 flex-1">
                 Get in touch to discuss the {info.name} and confirm the details. The committee typically responds
                 within one business day.
               </p>
@@ -435,6 +607,16 @@ export const SponsorNextSteps: React.FC = () => {
                   Contact the team <ArrowRight className="w-4 h-4" />
                 </ProgressLink>
               </Magnetic>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className={`toggle-squash relative mt-2.5 inline-flex items-center justify-center gap-1.5 text-[11px] font-['JetBrains_Mono'] transition-colors duration-300 ${
+                  emailCopied ? 'text-[#0D9488] font-semibold' : 'text-[#525C6D] hover:text-[#2563EB]'
+                }`}
+              >
+                {emailCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {emailCopied ? 'Email copied!' : `Copy ${GENERAL_EMAIL}`}
+              </button>
             </div>
           </Reveal>
 
@@ -445,35 +627,37 @@ export const SponsorNextSteps: React.FC = () => {
               className={`group ${GLASS} p-7 h-full flex flex-col scroll-mt-28 hover:-translate-y-1.5`}
             >
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-              <div className={`relative w-11 h-11 rounded-xl flex items-center justify-center mb-3 ${CLAY}`}>
-                <FileText className="w-5 h-5 text-[#B76549]" />
-              </div>
-              <div className="relative flex items-center justify-between mb-1">
+              <div className="relative flex items-center justify-between mb-3">
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#F6FEFF] to-[#ECFEFF] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(6,182,212,0.15),3px_4px_10px_-2px_rgba(15,23,42,0.12)]">
+                  <FileText className="w-5 h-5 text-[#06B6D4]" />
+                </div>
                 <span className="mono-label">02 / 02</span>
               </div>
               <p className="relative mono-label mono-label--hot mb-2">AFTER CONFIRMATION</p>
-              <h2 className="relative text-xl font-bold text-[#514239] mb-2">Submit your sponsorship details</h2>
-              <p className="relative text-sm text-[#827367] mb-6 flex-1">
-                Once the team confirms your package, use the Google Form to send your sponsorship details.
+              <h2 className="relative font-['Bricolage_Grotesque'] text-xl font-extrabold text-[#0F172A] mb-2">Submit your sponsorship details</h2>
+              <p className="relative text-sm text-[#475569] mb-6 flex-1">
+                Once the team confirms your package, hold the button below to confirm and open the Google Form.
               </p>
               <Magnetic strength={10} className="w-full">
+                <HoldConfirmButton href={GOOGLE_FORM_URL} label="Hold to open form" />
+              </Magnetic>
+              <p className="relative mono-label mt-2.5 text-center">
+                Hold 0.85s · or{' '}
                 <a
                   href={GOOGLE_FORM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onMouseDown={addRipple}
-                  className="relative btn btn--hot w-full justify-center overflow-hidden"
+                  className="text-[#2563EB] underline underline-offset-2 hover:text-[#1D4ED8] transition-colors"
                 >
-                  Open submission form <ExternalLink className="w-4 h-4" />
+                  open directly ↗
                 </a>
-              </Magnetic>
-              <p className="relative mono-label mt-2 text-center">Opens the Google Form in a new tab</p>
+              </p>
             </div>
           </Reveal>
 
-          {/* Side visual — hidden on small screens, adds warmth without being decorative filler */}
+          {/* Side visual — scroll-linked subtle drift */}
           <Reveal variant="scale" delay={3}>
-            <div className="hidden lg:flex holo-screen w-48 h-full items-center justify-center p-4">
+            <div ref={mascotRef} className="hidden lg:flex holo-screen w-48 h-full items-center justify-center p-4 will-change-transform">
               <img src={ASSETS.mascotMinionDuo} alt="Two mascots shaking hands, representing a sponsorship partnership" className="w-full h-auto" />
             </div>
           </Reveal>
@@ -486,28 +670,63 @@ export const SponsorNextSteps: React.FC = () => {
               <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-3 p-4 h-full hover:-translate-y-1.5`}>
                 <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
                 <div className={`relative w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${CLAY}`}>
-                  <t.icon className="w-4 h-4 text-[#B76549]" />
+                  <t.icon className={`w-4 h-4 ${i === 0 ? 'text-[#2563EB]' : i === 1 ? 'text-[#D97706]' : 'text-[#0D9488]'}`} />
                 </div>
                 <div className="relative">
-                  <p className="text-sm font-semibold text-[#514239]">{t.label}</p>
-                  <p className="text-xs text-[#827367] mt-0.5 leading-relaxed">{t.copy}</p>
+                  <p className="text-sm font-semibold text-[#0F172A]">{t.label}</p>
+                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">{t.copy}</p>
                 </div>
               </div>
             </Reveal>
           ))}
         </div>
 
-        {/* ================= PREP CHECKLIST ================= */}
+        {/* ================= INTERACTIVE PREP CHECKLIST ================= */}
         <Reveal variant="up" delay={4}>
-          <div onMouseMove={handleCardSpot} className="group relative overflow-hidden mt-6 rounded-xl border border-dashed border-[#D9C5AD] bg-[#F7F2E9]/60 backdrop-blur-xl p-6 transition-transform duration-300 hover:-translate-y-1.5">
+          <div onMouseMove={handleCardSpot} className="group relative overflow-hidden mt-6 rounded-2xl border border-dashed border-[#CBD5E1] bg-white/85 backdrop-blur-xl p-6 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.1)] transition-transform duration-[380ms] hover:-translate-y-1">
             <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-            <h3 className="relative mono-label mono-label--hot mb-4">// What to keep ready before you reach out</h3>
+            <div className="relative flex items-center justify-between flex-wrap gap-3 mb-3">
+              <h3 className="mono-label mono-label--hot">// What to keep ready before you reach out</h3>
+              <span className={`font-['JetBrains_Mono'] text-[11px] font-semibold tabular-nums transition-colors duration-300 ${readyCount === PREP_CHECKLIST.length ? 'text-[#0D9488]' : 'text-[#475569]'}`}>
+                {readyCount} / {PREP_CHECKLIST.length} ready
+              </span>
+            </div>
+            <div className="relative h-1 rounded-full bg-[#E2E6EE] overflow-hidden mb-5">
+              <div
+                className={`h-full rounded-full transition-[width,background-color] duration-700 ease-out ${readyCount === PREP_CHECKLIST.length ? 'bg-[#0D9488]' : 'bg-[#2563EB]'}`}
+                style={{ width: `${(readyCount / PREP_CHECKLIST.length) * 100}%` }}
+              />
+            </div>
             <ul className="relative grid sm:grid-cols-2 gap-x-8 gap-y-3">
-              {PREP_CHECKLIST.map((item) => (
-                <li key={item} className="flex gap-2 text-sm text-[#514239] leading-relaxed">
-                  <Check className="w-4 h-4 text-[#B76549] shrink-0 mt-0.5" /> {item}
-                </li>
-              ))}
+              {PREP_CHECKLIST.map((item, idx) => {
+                const done = checkedItems[idx];
+                return (
+                  <li key={item}>
+                    <button
+                      type="button"
+                      onClick={() => toggleCheck(idx)}
+                      className="toggle-squash flex items-start gap-2.5 text-left w-full group/item transition-transform duration-200"
+                    >
+                      <span
+                        className={`mt-0.5 w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                          done
+                            ? 'bg-[#2563EB] border-[#2563EB] text-white scale-110'
+                            : 'bg-white border-[#CBD5E1] text-transparent group-hover/item:border-[#2563EB]/60'
+                        }`}
+                      >
+                        <Check className="w-3 h-3" strokeWidth={3} />
+                      </span>
+                      <span
+                        className={`text-sm leading-relaxed transition-colors duration-300 ${
+                          done ? 'text-[#94A3B8] line-through' : 'text-[#0F172A]'
+                        }`}
+                      >
+                        {item}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </Reveal>

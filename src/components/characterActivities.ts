@@ -44,6 +44,11 @@ export const STATES: Record<string, State> = {
   adjust: { r: [-0.2, 1.48, 0.38] },
   ponder: { tilt: 0.14, r: [-0.06, 1.18, 0.43] },
   yawn: { nod: -0.25, lean: -0.1, r: [-0.05, 1.3, 0.46], l: [0.45, 1.5, 0] },
+  sitIdle: { sit: true, l: desk, r: [-0.2, 0.92, 0.42] },
+  look: {},
+  calling: { prop: 'phone', tilt: -0.1, r: [-0.43, 1.48, 0.14] },
+  phoneCheck: { prop: 'phone', nod: 0.3, r: [-0.1, 1.05, 0.45] },
+  thumbs: { r: [-0.36, 1.08, 0.5] },
   waving: { r: (t) => [-0.54 + 0.09 * sin(t * 7), 1.45, 0.15] },
 };
 
@@ -104,7 +109,7 @@ function buildProps() {
   return {
     mug: mesh(cyl(0.07, 0.06, 0.13), 0xf7f2e9), cup: mesh(cyl(0.055, 0.04, 0.08), 0x8fb0a8),
     pen: mesh(cyl(0.012, 0.012, 0.18), 0x2f4a6b), pad: mesh(box(0.24, 0.07, 0.1), 0x2b2b2e),
-    pizza, book, phones, bellL: bell(), bellR: bell(),
+    pizza, book, phones, phone: mesh(box(0.1, 0.18, 0.025), 0x22242a), bellL: bell(), bellR: bell(),
   };
 }
 
@@ -312,7 +317,7 @@ export function createActor(source: THREE.Object3D) {
     Object.entries(props).forEach(([key, o]) => {
       o.visible = !hideProps && (state.prop === key || (state.prop === 'bells' && key.startsWith('bell')));
     });
-    [props.mug, props.cup, props.pizza, props.pen].forEach((o) => o.position.copy(right).add(v([0, 0.03, 0.05])));
+    [props.mug, props.cup, props.pizza, props.pen, props.phone].forEach((o) => o.position.copy(right).add(v([0, 0.03, 0.05])));
     props.book.position.copy(left).lerp(right, 0.5);
     props.pad.position.copy(props.book.position);
     props.bellL.position.copy(left);

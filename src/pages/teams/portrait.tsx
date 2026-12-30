@@ -1,10 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const HalftoneReveal = React.lazy(() => import('../../components/reactbits/HalftoneReveal'));
-
-
-const PAPER = '#f3ecdf';
-const INK = '#a2543d';
+const PAPER = '#EEF1F6';
+const INK = '#0F172A';
 const CELL = 5;
 // The live effect uncovers its source under the cursor, so that lettering stays in the theme rather than black.
 
@@ -18,8 +15,8 @@ export const placeholder = (initials: string, fill = '#000000') =>
     </svg>`
   )}`;
 
-/** Where the halftone dots of an image fall in a w x h box, as [x, y, radius]. The swarm lands on these. */
-export const halftone = (image: HTMLImageElement, w: number, h: number) => {
+/** Where the halftone dots of an image fall in a w x h box, as [x, y, radius]. */
+const halftone = (image: HTMLImageElement, w: number, h: number) => {
   const dots: [number, number, number][] = [];
   const sample = document.createElement('canvas');
   const cols = (sample.width = Math.ceil(w / CELL));
@@ -44,6 +41,10 @@ export const halftone = (image: HTMLImageElement, w: number, h: number) => {
   return dots;
 };
 
+// Reuse the print samples for the transition. No second readback, image
+// request or animation loop is needed for the moving portraits.
+export const impressions = new WeakMap<HTMLCanvasElement, Float32Array>();
+
 /** One static halftone print on a 2D canvas, so ten cards cost no WebGL contexts. */
 const drawDots = (canvas: HTMLCanvasElement, image: HTMLImageElement) => {
   const { clientWidth: w, clientHeight: h } = canvas;
@@ -58,11 +59,25 @@ const drawDots = (canvas: HTMLCanvasElement, image: HTMLImageElement) => {
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = INK;
-  for (const [x, y, r] of halftone(image, w, h)) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+  ctx.beginPath();
+  const dots = halftone(image, w, h);
+  const stage = canvas.closest('.crew-stage');
+  if (stage && dots.length) {
+    const print = new Float32Array(1100 * 3);
+    for (let i = 0; i < 1100; i++) {
+      const [x,y,r] = dots[Math.floor(i*dots.length/1100)];
+      print[3*i] = x/w - .5;
+      print[3*i+1] = y/h - .5;
+      print[3*i+2] = r / (CELL*.72);
+    }
+    impressions.set(canvas, print);
+    stage.dispatchEvent(new Event('printready'));
   }
+  for (const [x, y, r] of dots) {
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+  }
+  ctx.fill();
 };
 
 export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo, initials }) => {
@@ -73,16 +88,6 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
   const canvas = useRef<HTMLCanvasElement>(null);
   const portrait = useRef<HTMLDivElement>(null);
   const pointerFrame = useRef(0);
-  const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [burst, setBurst] = useState(false);
-
-  const triggerBurst = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (burstTimer.current) clearTimeout(burstTimer.current);
-    setBurst(true);
-    burstTimer.current = setTimeout(() => setBurst(false), 1200);
-  };
-
   const moveReveal = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse') return;
     const x = event.clientX;
@@ -92,15 +97,14 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
       const element = portrait.current;
       if (!element) return;
       const bounds = element.getBoundingClientRect();
-      element.style.setProperty('--reveal-x', `${x - bounds.left}px`);
-      element.style.setProperty('--reveal-y', `${y - bounds.top}px`);
+      element.style.setProperty('--reveal-x', `${(x - bounds.left) * element.clientWidth / bounds.width}px`);
+      element.style.setProperty('--reveal-y', `${(y - bounds.top) * element.clientHeight / bounds.height}px`);
       pointerFrame.current = 0;
     });
   };
 
   useEffect(() => () => {
     cancelAnimationFrame(pointerFrame.current);
-    if (burstTimer.current) clearTimeout(burstTimer.current);
   }, []);
 
 
@@ -108,7 +112,14 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
     const el = canvas.current;
     if (!el) return;
     const source = new Image();
-    const paint = () => source.complete && source.naturalWidth && drawDots(el, source);
+    let width = 0;
+    let height = 0;
+    const paint = () => {
+      if (!source.naturalWidth || (width === el.clientWidth && height === el.clientHeight)) return;
+      width = el.clientWidth;
+      height = el.clientHeight;
+      drawDots(el, source);
+    };
     source.onload = paint;
     source.onerror = () => setBroken(src);
     const resize = new ResizeObserver(paint);
@@ -117,8 +128,10 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
       observer.disconnect();
       source.src = src;
       resize.observe(el);
-    }, { rootMargin: '350px' });
-    observer.observe(el);
+    }, { rootMargin: '1550px' });
+    // A print can still be entirely masked when its dots are needed.
+    // Observe the unmasked spread, not the revealed part of the portrait.
+    observer.observe(el.closest('.album-row') ?? el);
     return () => {
       source.onload = source.onerror = null;
       observer.disconnect();
@@ -131,30 +144,9 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
       ref={portrait}
       className="crew-portrait relative w-full h-full"
       onPointerMove={moveReveal}
-      onPointerDown={triggerBurst}
     >
       <canvas ref={canvas} className="absolute inset-0 w-full h-full" aria-hidden="true" />
       {image && <img className="portrait-reveal" src={image} alt="" loading="lazy" decoding="async" />}
-      {burst && (
-        <React.Suspense fallback={null}>
-          <HalftoneReveal
-            src={src}
-            fit="cover"
-            mode="mono"
-            shape="dot"
-            cellSize={CELL}
-            angle={45}
-            inkColor={INK}
-            paperColor={PAPER}
-            revealRadius={90}
-            linger={0.45}
-            intro
-            wander={false}
-            clickBurst
-            className="!absolute inset-0 halftone-live"
-          />
-        </React.Suspense>
-      )}
       {!image && <span className="crew-pending">Photo pending</span>}
     </div>
   );

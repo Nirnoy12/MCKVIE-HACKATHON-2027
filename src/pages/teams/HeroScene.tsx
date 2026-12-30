@@ -122,10 +122,14 @@ const Mascot: React.FC<MascotProps> = ({ still, resting, onReady, poke, mood }) 
     };
   }, [gl]);
 
-  useFrame((_, frameDelta) => {
+  useFrame(({ viewport, setDpr }, frameDelta) => {
     // The second frame: the first one is on screen and its shaders are compiled.
     if (++frames.current === 2) onReady?.();
     if (still) return;
+    // CSS shrinks the hero to the margin. Avoid shading a hero-sized buffer there.
+    const dock = mood?.current.dock ?? 0;
+    if (dock > 0.92 && viewport.dpr > 0.75) setDpr(0.75);
+    if (dock < 0.8 && viewport.dpr < 1) setDpr(Math.min(1.5, Math.max(1, devicePixelRatio)));
     // Own clock: the canvas clock restarts at zero each time the hero scrolls back into view,
     // which turned stored times into huge bounces that threw the mascot off screen.
     const delta = Math.min(frameDelta, 1 / 30);
@@ -144,7 +148,6 @@ const Mascot: React.FC<MascotProps> = ({ still, resting, onReady, poke, mood }) 
     // Follows the cursor; looks around on its own once the cursor has been quiet.
     const idle = t - pointer.current.at > 3;
     // Docked beside a chapter title, it looks down and left, at the cards.
-    const dock = mood?.current.dock ?? 0;
     const wander = { x: Math.sin(t * 0.55) * 0.6 * (1 - dock * 0.7) - 0.55 * dock, y: Math.sin(t * 0.37) * 0.3 + 0.4 * dock };
     const aim = resting ? { x: 0, y: 0 } : idle ? wander : pointer.current;
     const eyeEase = 1 - Math.exp(-delta * 16);
@@ -216,8 +219,8 @@ const HeroScene: React.FC<HeroProps> = ({ still, resting, onReady, mood }) => {
           gl={{ alpha: true, antialias: true }}
         >
           <Studio />
-          <directionalLight position={[3, 4, 5]} intensity={1.6} color="#fff1df" />
-          <directionalLight position={[-4, 1, -2]} intensity={1.2} color="#ffb99a" />
+          <directionalLight position={[3, 4, 5]} intensity={1.6} color="#f8fbff" />
+          <directionalLight position={[-4, 1, -2]} intensity={1.2} color="#bae6fd" />
           <Suspense fallback={null}>
             <Mascot still={still} resting={resting} onReady={onReady} poke={poke} mood={mood} />
           </Suspense>
