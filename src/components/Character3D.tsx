@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
 import { createPet } from './characterPet';
-import { createActor } from './characterActivities';
+import { createActor, STATES } from './characterActivities';
 import {
   createRopeRig,
   createSaberRig,
@@ -16,6 +16,7 @@ import { evaluateLowerStages } from './characterLowerStages';
 const MODEL_URL = `${import.meta.env.BASE_URL}character1.glb`;
 const DRACO_PATH = `${import.meta.env.BASE_URL}draco/`;
 const { damp, lerp, smoothstep } = THREE.MathUtils;
+const CALM = { yaw: 0, pitch: 0, eyes: '', mouth: 0 };
 
 export interface ScrollStageState {
   heroP: number;
@@ -150,7 +151,29 @@ export const Character3D: React.FC<Props> = ({
     add(box(0.5, 0.07, 0.36), 0x514239, 0, 0.3, -0.05);
     add(cyl(0.05, 0.08, 0.27), 0x3d3a38, 0, 0.135, -0.05);
 
-    const pet = createPet(host, anchor, camera, desk, () => actor);
+    // Bubbles and code window live in `overlay`; `follower` is a box that travels with the character
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:absolute;inset:0';
+    const follower = document.createElement('div');
+    follower.style.position = 'absolute';
+    host.append(overlay, follower);
+    const pet = createPet(overlay, follower, camera, desk, () => actor, `${import.meta.env.BASE_URL}music.mp3`);
+    const soundButton = follower.querySelector('button');
+    if (soundButton) soundButton.style.pointerEvents = 'auto';
+
+    let petVisible = true;
+    const showPet = (show: boolean) => {
+      petVisible = show;
+      overlay.style.visibility = follower.style.visibility = show ? 'visible' : 'hidden';
+    };
+    // Pass taps on the character to the pet without ever covering page buttons or links
+    const forwardTap = (e: PointerEvent) => {
+      if (!petVisible || (e.target as Element).closest?.('a,button,input,select,textarea')) return;
+      const r = follower.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      follower.dispatchEvent(new PointerEvent('pointerdown', { clientX: e.clientX, clientY: e.clientY }));
+    };
+    window.addEventListener('pointerdown', forwardTap);
 
     const clock = new THREE.Clock();
     const palmL = new THREE.Vector3();
@@ -166,6 +189,9 @@ export const Character3D: React.FC<Props> = ({
     let ctaExitP = 0;
     let w = 0;
     let h = 0;
+    let freeW = 1;
+    let deskShow = 0;
+    let deskWanted = true;
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
@@ -179,6 +205,7 @@ export const Character3D: React.FC<Props> = ({
         if (renderer.domElement.style.visibility !== 'hidden') {
           renderer.domElement.style.visibility = 'hidden';
         }
+        showPet(false);
         return;
       }
       if (renderer.domElement.style.visibility !== 'visible') {
@@ -251,24 +278,45 @@ export const Character3D: React.FC<Props> = ({
       rig.position.set(choreo.rigX, choreo.rigY, 0);
       rig.scale.setScalar(choreo.rigScale);
 
+      const boxH = choreo.rigScale * 2.25;
+      follower.style.width = `${boxH * 0.75}px`;
+      follower.style.height = `${boxH}px`;
+      follower.style.left = `${choreo.rigX - boxH * 0.375}px`;
+      follower.style.bottom = `${choreo.rigY - boxH * 0.04}px`;
+
       const inLowerStage = lowerChoreo !== null;
       const now = pet.update(clock.elapsedTime, dt, inLowerStage ? 0.5 : p);
+
+      // Taps and timed activities run only while scrolling isn't posing him
+      const atTop = !inLowerStage && p < 0.02;
+      const free = atTop || choreo.actorOverride.blend < 0.05;
+      const seatedPose = !!STATES[now.name]?.sit;
+      const pose = free && (atTop || !seatedPose) ? now.name : 'idle';
+      freeW = damp(freeW, free ? 1 : 0, 12, dt);
+      showPet(free);
+
       const sit = actor
-        ? actor.update(now.name, t, dt, now.look, still ? undefined : choreo.actorOverride)
+        ? actor.update(pose, t, dt, free ? now.look : CALM, still ? undefined : choreo.actorOverride)
         : 0;
 
-      const deskVis = 1 - choreo.deskProgress;
-      desk.visible = deskVis > 0.02 && sit > 0.02;
-      desk.scale.setScalar(Math.max(deskVis, 0.001));
+      if (atTop) deskWanted = seatedPose;
+      deskShow = damp(deskShow, deskWanted ? 1 : 0, 5, dt);
+      const deskSize = deskShow * (1 - choreo.deskProgress);
+      desk.visible = deskSize > 0.02;
+      desk.scale.setScalar(Math.max(deskSize, 0.001));
       desk.position.set(0.65 * choreo.deskProgress, -0.35 * choreo.deskProgress, -0.3 * choreo.deskProgress);
       shadow.scale.setScalar(0.68 + 0.32 * sit);
 
-      const spinWeight = inLowerStage ? 0 : 1 - smoothstep(p, 0.005, 0.08);
       const bodyYaw = lerp(-0.15, choreo.bodyYaw, choreo.actorOverride.blend);
-      body.rotation.set(0, bodyYaw + now.spin * spinWeight, 0);
-      body.position.y = now.jump * spinWeight;
+      const yaw = lerp(bodyYaw + now.spin * freeW, -1.4, now.turn * freeW);
+      body.rotation.set(now.flip * freeW, yaw, now.roll * freeW, 'YXZ');
+      // flip around the body's middle rather than the feet
+      body.position.set(0, now.pivot, 0).applyEuler(body.rotation).negate();
+      body.position.y += now.pivot + now.jump * freeW;
+      body.position.x += now.dx * freeW;
 
       rig.updateMatrixWorld(true);
+      pet.pose(pose);
       if (actor && !still) {
         actor.palms[0].getWorldPosition(palmL);
         actor.palms[1].getWorldPosition(palmR);
@@ -306,9 +354,11 @@ export const Character3D: React.FC<Props> = ({
       if (ctaExitP > 0.01) {
         canvasStyle.opacity = Math.max(0, 1 - smoothstep(ctaExitP, 0.0, 0.65)).toFixed(3);
         canvasStyle.filter = '';
+        showPet(false);
       } else if (sil > 0.01) {
         canvasStyle.opacity = lerp(1, 0.22, sil).toFixed(3);
         canvasStyle.filter = `blur(${(sil * 11).toFixed(1)}px) brightness(${lerp(1, 0.48, sil).toFixed(2)})`;
+        showPet(false);
       } else if (canvasStyle.opacity !== '' || canvasStyle.filter !== '') {
         canvasStyle.opacity = '';
         canvasStyle.filter = '';
@@ -321,7 +371,10 @@ export const Character3D: React.FC<Props> = ({
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      window.removeEventListener('pointerdown', forwardTap);
       pet.dispose();
+      overlay.remove();
+      follower.remove();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return;
