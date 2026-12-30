@@ -20,7 +20,7 @@ const EMAIL = 'nirnoychatterjee2004@gmail.com';
 
 const quickLinks = [
   { name: 'Home', path: '/' },
-  { name: 'About', path: '/#why-join' },
+  { name: 'About', path: '/about' },
   { name: 'Problems', path: '/problems' },
   { name: 'Schedule', path: '/schedule' },
   { name: 'Teams', path: '/teams' },

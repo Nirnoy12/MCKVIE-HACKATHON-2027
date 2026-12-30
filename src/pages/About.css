@@ -1,0 +1,56 @@
+.about-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 5.5rem 0.75rem 0;
+  text-align: center;
+  background: linear-gradient(#f8f9fb, #edf2fa, #f8f9fb);
+}
+
+.about-stage .bookshelf {
+  padding-top: 0;
+}
+
+.about-preface-logos {
+  --logo-size: min(26cqw, 18cqh, 7rem);
+  display: grid;
+  width: 100%;
+  gap: min(3cqh, 1rem);
+  margin-bottom: min(3cqh, 1rem);
+}
+
+.about-preface-logos[data-pair="true"] {
+  --logo-size: min(37cqw, 24cqh, 9rem);
+}
+
+.about-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  height: var(--logo-size);
+}
+
+.about-logo-row img {
+  width: var(--logo-size);
+  min-width: 0;
+  height: 100%;
+  object-fit: contain;
+}
+
+.about-logo-row .about-wide-logo {
+  width: calc(var(--logo-size) * 1.5);
+}
+
+.about-preface-logos[data-pair="true"] .about-wide-logo {
+  width: min(50cqw, 13rem);
+}
+
+@media (min-width: 640px) and (min-height: 700px) {
+  .about-stage {
+    padding-block: 7rem 2rem;
+  }
+}
