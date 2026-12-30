@@ -6,6 +6,7 @@ import {
   Building2, Sparkles, Check, ArrowRight,
   Users, School, Globe2, Clock, Mail, Phone, Crown,
   Target, Rocket, Handshake, Quote, ShieldCheck, Clock3, FileDown, Copy,
+  Gem, Award, Medal, Shield, Minus,
 } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
@@ -13,6 +14,9 @@ import { ASSETS } from '../assets';
 gsap.registerPlugin(ScrollTrigger);
 
 const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
+const BROCHURE_FILE_ID = '16Hk9du650o3gwZhAwRHccBPGCgsI9XEd';
+const BROCHURE_VIEW_URL = `https://drive.google.com/file/d/${BROCHURE_FILE_ID}/view?usp=drivesdk`;
+const BROCHURE_DOWNLOAD_URL = `https://drive.google.com/uc?export=download&id=${BROCHURE_FILE_ID}`;
 
 const CONTACTS = [
   { name: 'Debayan Ghosh', phone: '+91 6291 873010' },
@@ -661,31 +665,118 @@ const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
   return <span ref={ref}>{value}</span>;
 };
 
-/** Tier accent mapping */
-const TIER_STYLES: Record<string, { bar: string; check: string; eyebrow: string; hover: string }> = {
+const COMPARE_FEATURES: { label: string; tiers: boolean[] }[] = [
+  { label: 'Logo on front of Hackathon T-shirt', tiers: [true, true, false, false, false] },
+  { label: 'Logo above event title (posters & banners)', tiers: [true, false, false, false, false] },
+  { label: 'Free stall / booth at the venue', tiers: [true, true, true, true, false] },
+  { label: 'Seminar publicity (2 days, 350 students)*', tiers: [true, false, false, false, false] },
+  { label: "Domain-specific students' database", tiers: [true, false, false, false, false] },
+  { label: 'Placement-cell recruitment collaboration', tiers: [true, true, true, false, false] },
+  { label: 'VIP judging panel / keynote invite', tiers: [true, true, true, false, false] },
+  { label: 'Branding on certificates, lanyards & kits', tiers: [true, true, true, false, false] },
+  { label: 'Dedicated social media ad campaign', tiers: [true, true, true, false, false] },
+  { label: 'Stage acknowledgment at ceremonies', tiers: [true, true, true, true, false] },
+  { label: 'Website logo & merchandise rights', tiers: [true, true, true, true, true] },
+];
+
+/** Tier metadata for architectural hierarchy (no prices shown publicly). */
+const TIER_META: Record<
+  string,
+  {
+    index: string;
+    pill: string;
+    icon: React.FC<{ className?: string }>;
+    bar: string;
+    surface: string;
+    halo: string;
+    tick: string;
+    tileBg: string;
+    checkBg: string;
+    check: string;
+    eyebrow: string;
+    hover: string;
+    medallionBg: string;
+    medallionRing: string;
+    iconColor: string;
+    pillClass: string;
+    btnHover: string;
+  }
+> = {
   diamond: {
-    bar: 'from-[#2563EB] to-[#0EA5E9]',
+    index: '02',
+    pill: 'Presented by · T-shirt',
+    icon: Gem,
+    bar: 'from-[#0F172A] via-[#2563EB] to-[#38BDF8]',
+    surface: 'bg-[linear-gradient(155deg,#F2F7FF_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#2563EB]/15',
+    tick: 'border-[#2563EB]/45',
+    tileBg: 'border-[#DBEAFE]/80 bg-[#F8FBFF]/80 group-hover:border-[#BFDBFE]',
+    checkBg: 'bg-[#EFF6FF] text-[#2563EB]',
     check: 'text-[#2563EB]',
     eyebrow: 'text-[#2563EB]',
     hover: 'hover:border-[#2563EB]/45',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 65%, #DBEAFE 100%)',
+    medallionRing: 'ring-[#2563EB]/15',
+    iconColor: 'text-[#2563EB]',
+    pillClass: 'border-[#2563EB]/25 bg-[#EFF6FF] text-[#1D4ED8]',
+    btnHover: 'hover:!border-[#2563EB] hover:!bg-[#2563EB] hover:!text-white',
   },
   gold: {
-    bar: 'from-[#D97706] to-[#F59E0B]',
+    index: '03',
+    pill: 'Judging · Ad Campaign',
+    icon: Award,
+    bar: 'from-[#92400E] via-[#D97706] to-[#F59E0B]',
+    surface: 'bg-[linear-gradient(155deg,#FFFBF0_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#F59E0B]/15',
+    tick: 'border-[#D97706]/45',
+    tileBg: 'border-[#FDE68A]/70 bg-[#FFFDF7]/85 group-hover:border-[#FCD34D]',
+    checkBg: 'bg-[#FFFBEB] text-[#D97706]',
     check: 'text-[#D97706]',
-    eyebrow: 'text-[#D97706]',
+    eyebrow: 'text-[#B45309]',
     hover: 'hover:border-[#D97706]/50',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 65%, #FEF3C7 100%)',
+    medallionRing: 'ring-[#D97706]/15',
+    iconColor: 'text-[#D97706]',
+    pillClass: 'border-[#D97706]/25 bg-[#FFFBEB] text-[#B45309]',
+    btnHover: 'hover:!border-[#D97706] hover:!bg-[#D97706] hover:!text-white',
   },
   silver: {
-    bar: 'from-[#475569] to-[#94A3B8]',
+    index: '04',
+    pill: 'In association with',
+    icon: Medal,
+    bar: 'from-[#334155] via-[#64748B] to-[#94A3B8]',
+    surface: 'bg-[linear-gradient(155deg,#F4F6FA_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#64748B]/15',
+    tick: 'border-[#64748B]/40',
+    tileBg: 'border-[#E2E8F0] bg-[#F8FAFC]/85 group-hover:border-[#CBD5E1]',
+    checkBg: 'bg-[#F1F5F9] text-[#334155]',
     check: 'text-[#475569]',
     eyebrow: 'text-[#475569]',
     hover: 'hover:border-[#64748B]/45',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 65%, #E2E8F0 100%)',
+    medallionRing: 'ring-[#64748B]/15',
+    iconColor: 'text-[#334155]',
+    pillClass: 'border-[#CBD5E1] bg-[#F8FAFC] text-[#334155]',
+    btnHover: 'hover:!border-[#0F172A] hover:!bg-[#0F172A] hover:!text-white',
   },
   bronze: {
-    bar: 'from-[#B45309] to-[#EA580C]',
+    index: '05',
+    pill: 'Brought to you by',
+    icon: Shield,
+    bar: 'from-[#7C2D12] via-[#B45309] to-[#EA580C]',
+    surface: 'bg-[linear-gradient(155deg,#FFF7F0_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#EA580C]/10',
+    tick: 'border-[#B45309]/40',
+    tileBg: 'border-[#FED7AA]/70 bg-[#FFF9F5]/85 group-hover:border-[#FDBA74]',
+    checkBg: 'bg-[#FFF7ED] text-[#B45309]',
     check: 'text-[#B45309]',
-    eyebrow: 'text-[#B45309]',
+    eyebrow: 'text-[#9A3412]',
     hover: 'hover:border-[#B45309]/45',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #FFF7ED 65%, #FFEDD5 100%)',
+    medallionRing: 'ring-[#B45309]/15',
+    iconColor: 'text-[#B45309]',
+    pillClass: 'border-[#FDBA74]/50 bg-[#FFF7ED] text-[#9A3412]',
+    btnHover: 'hover:!border-[#B45309] hover:!bg-[#B45309] hover:!text-white',
   },
 };
 
@@ -694,72 +785,231 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
     return (
       <div
         data-tier-card="flagship"
-        className="gradient-border rounded-[26px] shadow-[0_4px_14px_-2px_rgba(15,23,42,0.06),0_20px_48px_-16px_rgba(37,99,235,0.14)] will-change-transform"
+        onMouseMove={handleCardSpot}
+        className="group relative overflow-hidden rounded-[28px] border border-[#1E293B] p-[1px] shadow-[0_18px_46px_-18px_rgba(15,23,42,0.55),0_2px_8px_rgba(15,23,42,0.18)] will-change-transform"
+        style={{
+          background: 'linear-gradient(145deg, #1E293B 0%, #0D1524 45%, #162238 100%)',
+        }}
       >
-        <div onMouseMove={handleCardSpot} className={`group ${GLASS} !bg-white !rounded-[24px] !border-0 !shadow-none p-5 sm:p-8 hover:-translate-y-0.5`}>
-          <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-          <span
-            data-tier-badge
-            className="absolute top-0 right-0 bg-[#0F172A] text-[#F59E0B] text-[10px] font-['JetBrains_Mono'] font-bold tracking-widest uppercase px-3 sm:px-4 py-1 sm:py-1.5 rounded-bl-xl rounded-tr-[24px] z-10"
-          >
-            Flagship
-          </span>
-          <div className="relative z-10 flex flex-col md:flex-row gap-5 sm:gap-6 md:items-center pt-3">
-            <div
-              data-tier-crown
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#0F172A] ring-1 ring-[#F59E0B]/35 flex items-center justify-center shrink-0 shadow-[0_8px_20px_-6px_rgba(15,23,42,0.45)] transition-transform duration-300 group-hover:scale-105"
-            >
-              <Crown className="w-6 h-6 sm:w-7 sm:h-7 text-[#F59E0B]" />
+        {/* Subtle orbiting architectural Cobalt signal line along outer rim (echoes Home countdown dial) */}
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 1200 420"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="1"
+            y="1"
+            width="1198"
+            height="418"
+            rx="27"
+            fill="none"
+            stroke="rgba(56,189,248,0.45)"
+            strokeWidth="1.5"
+            strokeDasharray="160 1100"
+            className="sponsor-rim-flow"
+          />
+        </svg>
+
+        <div className="relative overflow-hidden rounded-[27px] bg-[linear-gradient(135deg,#0B1220_0%,#111C30_52%,#0F172A_100%)] p-6 sm:p-8 lg:p-10">
+          {/* Precision architectural grid + corner crosshair ticks */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.14]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(148,163,184,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.28) 1px, transparent 1px)',
+              backgroundSize: '44px 44px',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-20 h-64 w-64 rounded-full bg-[#2563EB]/25 blur-[90px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#F59E0B]/15 blur-[85px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[420ms] group-hover:opacity-100"
+            style={{
+              background:
+                'radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(56,189,248,0.11), transparent 65%)',
+            }}
+          />
+          {/* Corner ticks */}
+          <span aria-hidden="true" className="pointer-events-none absolute top-4 left-4 h-3 w-3 border-l border-t border-[#38BDF8]/60" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-4 right-4 h-3 w-3 border-r border-t border-[#F59E0B]/60" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 h-3 w-3 border-l border-b border-[#F59E0B]/50" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-r border-b border-[#38BDF8]/50" />
+
+          {/* Header row */}
+          <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-4 sm:gap-5">
+              <div
+                data-tier-crown
+                className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl border border-[#F59E0B]/35 bg-[linear-gradient(135deg,#1E293B_0%,#0F172A_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_28px_-8px_rgba(245,158,11,0.35)] transition-transform duration-300 group-hover:scale-105"
+              >
+                <Crown className="h-7 w-7 sm:h-8 sm:w-8 text-[#F59E0B]" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.16em] text-[#38BDF8]">
+                    01 // Exclusive Flagship
+                  </span>
+                  <span
+                    data-tier-badge
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-2.5 py-0.5 font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.12em] text-[#FCD34D]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+                    Limited · 1 Slot
+                  </span>
+                </div>
+                <h3 className="mt-1.5 font-['Bricolage_Grotesque'] text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[-0.03em] text-white">
+                  {tier.name}
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm text-[#94A3B8]">
+                  Top-billing brand ownership across campus, merchandise, stage, and digital reach.
+                </p>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <span className="mono-label mono-label--hot">// Most visible package</span>
-              <h3 className="font-['Bricolage_Grotesque'] text-xl sm:text-2xl font-extrabold text-[#0B0F19] mt-1 mb-4">{tier.name}</h3>
-              <ul className="grid grid-cols-1 gap-y-2.5">
-                {tier.benefits.map((b) => (
-                  <li key={b} data-tier-benefit className="flex gap-2.5 text-sm font-semibold text-[#0B0F19] leading-relaxed items-start">
-                    <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB]" strokeWidth={2.5} />
-                    <span className="md:whitespace-nowrap">{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <Magnetic strength={10} className="w-full md:w-auto shrink-0">
-              <ProgressLink to={`/sponsors/payment/${tier.slug}`} tone="dark" className="btn btn--hot w-full md:w-auto justify-center">
-                Select Title <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+
+            <Magnetic strength={10} className="w-full sm:w-auto shrink-0">
+              <ProgressLink
+                to={`/sponsors/payment/${tier.slug}`}
+                tone="light"
+                className="btn w-full sm:w-auto justify-center rounded-full border border-white/20 bg-white px-6 py-3 text-sm font-bold text-[#0F172A] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.5),inset_0_1px_0_#FFFFFF] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/60 hover:bg-[#2563EB] hover:text-white"
+              >
+                Select Title <ArrowRight className="h-4 w-4" />
               </ProgressLink>
             </Magnetic>
+          </div>
+
+          {/* 2-column dark-glass benefit matrix */}
+          <ul className="relative z-10 mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {tier.benefits.map((b) => (
+              <li
+                key={b}
+                data-tier-benefit
+                className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-xs sm:text-[13px] font-medium leading-snug text-[#E2E8F0] backdrop-blur-sm transition-colors duration-300 hover:border-[#38BDF8]/35 hover:bg-white/[0.08]"
+              >
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                </span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* Bottom impact telemetry strip */}
+          <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {[
+                { val: '400+', lbl: 'Developers' },
+                { val: '50+', lbl: 'Colleges' },
+                { val: '200', lbl: 'Teams' },
+                { val: '12 hrs', lbl: 'Offline Floor' },
+              ].map((s) => (
+                <div key={s.lbl} className="flex items-baseline gap-1.5">
+                  <span className="font-['Bricolage_Grotesque'] text-sm sm:text-base font-extrabold text-white tabular-nums">
+                    {s.val}
+                  </span>
+                  <span className="font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#94A3B8]">
+                    {s.lbl}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <span className="font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.12em] text-[#64748B]">
+              *Seminars subject to academic schedule
+            </span>
           </div>
         </div>
       </div>
     );
   }
 
-  const style = TIER_STYLES[tier.slug] ?? TIER_STYLES.diamond;
+  const meta = TIER_META[tier.slug] ?? TIER_META.diamond;
+  const Icon = meta.icon;
+  const isOddCount = tier.benefits.length % 2 === 1;
   return (
     <article
       data-tier-card={side ?? 'rise'}
       onMouseMove={handleCardSpot}
-      className={`group ${GLASS} ${style.hover} ${compact ? 'p-5 sm:p-6' : 'p-5 sm:p-7'} h-full flex flex-col hover:-translate-y-1.5 will-change-transform`}
+      className={`group relative overflow-hidden rounded-[22px] border border-[#E2E6EE] ${meta.surface} ${meta.hover} p-4 sm:p-5 h-full flex flex-col shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_14px_30px_-12px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF] transition-[border-color,box-shadow,transform] duration-[380ms] hover:-translate-y-1 hover:shadow-[0_8px_18px_-6px_rgba(15,23,42,0.09),0_26px_48px_-14px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF] will-change-transform`}
     >
       <span
         data-tier-bar
-        className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${style.bar} opacity-85 origin-left`}
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${meta.bar} origin-left`}
         aria-hidden="true"
       />
+      {/* Soft tier-matched ambient halo behind medallion */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-10 -left-10 h-32 w-32 rounded-full blur-[44px] opacity-70 transition-opacity duration-500 group-hover:opacity-100 ${meta.halo}`}
+      />
+      {/* Subtle architectural corner ticks */}
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2.5 left-2.5 h-2 w-2 border-l border-b opacity-60 ${meta.tick}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b opacity-60 ${meta.tick}`} />
       <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-      <span className={`relative mono-label mb-2 font-semibold ${style.eyebrow}`}>
-        {compact ? '// Partnership package' : '// Premium package'}
+      {/* Subtle watermark numeral */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -top-2 right-3 font-['Bricolage_Grotesque'] text-[3.2rem] font-extrabold leading-none text-[#0F172A]/[0.04]"
+      >
+        {meta.index}
       </span>
-      <h3 className={`relative font-['Bricolage_Grotesque'] font-extrabold text-[#0B0F19] mb-4 ${compact ? 'text-base sm:text-lg' : 'text-xl'}`}>{tier.name}</h3>
-      <ul className="relative space-y-2.5 border-t border-[#E2E6EE] pt-4 sm:pt-5 flex-1">
-        {tier.benefits.map((b) => (
-          <li key={b} data-tier-benefit className="flex gap-2.5 text-sm font-semibold text-[#0B0F19] leading-relaxed items-start">
-            <Check className={`w-4 h-4 shrink-0 mt-0.5 ${style.check}`} strokeWidth={2.5} />
-            <span className="min-w-0 break-words">{b}</span>
-          </li>
-        ))}
+
+      {/* Compact single-row header: medallion + title + inline positioning pill */}
+      <div className="relative flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white ring-2 ${meta.medallionRing} shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105`}
+            style={{ background: meta.medallionBg }}
+          >
+            <Icon className={`h-[18px] w-[18px] ${meta.iconColor}`} />
+          </div>
+          <div className="min-w-0">
+            <span className={`block font-['JetBrains_Mono'] text-[9.5px] font-bold uppercase tracking-[0.14em] leading-none ${meta.eyebrow}`}>
+              {meta.index} // {compact ? 'Partner tier' : 'Core tier'}
+            </span>
+            <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-[21px] font-extrabold text-[#0B0F19] leading-tight mt-0.5 truncate">
+              {tier.name}
+            </h3>
+          </div>
+        </div>
+        <span className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.06em] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] ${meta.pillClass}`}>
+          {meta.pill}
+        </span>
+      </div>
+
+      {/* Compact 2-column sculpted benefit matrix (all content preserved, ~40% less height) */}
+      <ul className="relative border-t border-[#E2E6EE]/90 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 flex-1 content-start">
+        {tier.benefits.map((b, idx) => {
+          const spanFull = isOddCount && idx === tier.benefits.length - 1;
+          return (
+            <li
+              key={b}
+              data-tier-benefit
+              className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[12px] font-medium text-[#1E293B] leading-snug transition-colors duration-200 group-hover:text-[#0B0F19] ${meta.tileBg} ${
+                spanFull ? 'sm:col-span-2' : ''
+              }`}
+            >
+              <span className={`mt-[1px] flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full ${meta.checkBg}`}>
+                <Check className="h-2.5 w-2.5" strokeWidth={3} />
+              </span>
+              <span className="min-w-0 break-words">{b}</span>
+            </li>
+          );
+        })}
       </ul>
-      <ProgressLink to={`/sponsors/payment/${tier.slug}`} className="relative btn btn--ghost w-full justify-center mt-6">
+
+      <ProgressLink
+        to={`/sponsors/payment/${tier.slug}`}
+        className={`relative btn btn--ghost !py-2.5 !text-[13px] w-full justify-center mt-4 transition-all duration-300 ${meta.btnHover}`}
+      >
         Select {tier.name.replace(' Package', '')} <ArrowRight className="w-3.5 h-3.5" />
       </ProgressLink>
     </article>
@@ -797,6 +1047,14 @@ const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = (
     }
   };
 
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+  const isCobalt = accent.includes('2563EB');
+
   return (
     <div
       ref={cardRef}
@@ -810,34 +1068,48 @@ const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = (
           setOpen((v) => !v);
         }
       }}
-      className="group relative overflow-hidden border border-[#E2E6EE] bg-[#F8F9FB] rounded-xl p-3.5 cursor-pointer select-none transition-all duration-[380ms] hover:-translate-y-1 hover:border-[#2563EB]/40 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+      className="group relative overflow-hidden border border-[#E2E6EE] bg-[#F8FAFC]/80 rounded-xl p-3.5 sm:p-4 cursor-pointer select-none shadow-[inset_0_1px_0_#FFFFFF] transition-all duration-[380ms] hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:bg-white hover:shadow-[0_8px_20px_-8px_rgba(15,23,42,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
     >
       <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-      <p className="relative text-sm font-semibold text-[#0B0F19]">{name}</p>
-      <div className="relative flex items-center justify-between gap-2 mt-1">
-        <span className="flex items-center gap-1.5 text-[12px] text-[#475569]">
-          <Phone className={`w-3 h-3 ${accent}`} /> {phone}
+      <div className="relative flex items-center gap-2.5">
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white font-['Bricolage_Grotesque'] text-xs font-extrabold shadow-[0_3px_10px_-3px_rgba(15,23,42,0.18)] ${
+            isCobalt
+              ? 'bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] text-[#1D4ED8] ring-2 ring-[#2563EB]/15'
+              : 'bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7] text-[#B45309] ring-2 ring-[#D97706]/15'
+          }`}
+          aria-hidden="true"
+        >
+          {initials}
         </span>
-        <span className="font-['JetBrains_Mono'] text-[10px] text-[#94A3B8] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          {open ? 'close' : 'actions'}
-        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-bold text-[#0B0F19] truncate leading-tight">{name}</p>
+          <div className="flex items-center justify-between gap-1.5 mt-0.5">
+            <span className="flex items-center gap-1 text-[11.5px] font-medium text-[#475569] tabular-nums">
+              <Phone className={`w-3 h-3 shrink-0 ${accent}`} /> {phone}
+            </span>
+            <span className="font-['JetBrains_Mono'] text-[9px] uppercase tracking-[0.06em] text-[#94A3B8] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              {open ? 'close' : 'tap'}
+            </span>
+          </div>
+        </div>
       </div>
       <div
         className={`relative grid grid-cols-2 gap-1.5 overflow-hidden transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right ${
-          open ? 'max-h-14 mt-2.5 opacity-100 scale-100' : 'max-h-0 mt-0 opacity-0 scale-95 pointer-events-none'
+          open ? 'max-h-12 mt-2 opacity-100 scale-100' : 'max-h-0 mt-0 opacity-0 scale-95 pointer-events-none'
         }`}
       >
         <a
           href={`tel:${phone.replace(/\s/g, '')}`}
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
+          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold py-1 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
         >
           <Phone className="w-3 h-3" /> Call
         </a>
         <button
           type="button"
           onClick={handleCopy}
-          className={`flex items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold py-1.5 transition-all duration-200 active:scale-95 ${
+          className={`flex items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold py-1 transition-all duration-200 active:scale-95 ${
             copied
               ? 'border-[#0D9488]/40 bg-[#F0FDFA] text-[#0D9488]'
               : 'border-[#DCE1EA] bg-white text-[#0B0F19] hover:border-[#2563EB]/40 hover:text-[#2563EB]'
@@ -851,19 +1123,35 @@ const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = (
   );
 };
 
-type TierFilter = 'all' | 'flagship' | 'core' | 'starter';
+type TierFilter = 'all' | 'flagship' | 'core' | 'starter' | 'compare';
 
 const TIER_TABS: { id: TierFilter; label: string }[] = [
   { id: 'all', label: 'All Packages' },
   { id: 'flagship', label: 'Flagship' },
   { id: 'core', label: 'Diamond & Gold' },
   { id: 'starter', label: 'Silver & Bronze' },
+  { id: 'compare', label: 'Compare Matrix' },
 ];
 
 export const Sponsors: React.FC = () => {
   const heroImgFloatRef = useRef<HTMLDivElement>(null);
   const blobsRef = useRef<HTMLDivElement>(null);
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
+  const [brochureDownloaded, setBrochureDownloaded] = useState(false);
+
+  // Opens the brochure preview in a new tab AND triggers direct download simultaneously.
+  const handleBrochureClick = () => {
+    const dlLink = document.createElement('a');
+    dlLink.href = BROCHURE_DOWNLOAD_URL;
+    dlLink.download = 'MCKVIE-Hackathon-2K27-Brochure.pdf';
+    dlLink.rel = 'noopener noreferrer';
+    dlLink.style.display = 'none';
+    document.body.appendChild(dlLink);
+    dlLink.click();
+    dlLink.remove();
+    setBrochureDownloaded(true);
+    window.setTimeout(() => setBrochureDownloaded(false), 2400);
+  };
   const tabBarRef = useRef<HTMLDivElement>(null);
   const tabPillRef = useRef<HTMLSpanElement>(null);
   const tiersWrapRef = useRef<HTMLDivElement>(null);
@@ -1032,6 +1320,24 @@ export const Sponsors: React.FC = () => {
           );
         }
       }
+
+      // Compare Matrix table entrance
+      const matrix = wrap.querySelector<HTMLElement>('[data-tier-card="compare"]');
+      if (matrix) {
+        gsap.fromTo(
+          matrix,
+          { y: 24, opacity: 0, filter: 'blur(4px)' },
+          { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.72, ease: 'power3.out' }
+        );
+        const rows = Array.from(matrix.querySelectorAll<HTMLElement>('[data-matrix-row]'));
+        if (rows.length) {
+          gsap.fromTo(
+            rows,
+            { y: 10, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: 'power2.out', delay: 0.12 }
+          );
+        }
+      }
     }, wrap);
 
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -1149,7 +1455,26 @@ export const Sponsors: React.FC = () => {
         .toggle-squash:active {
           transform: scaleX(1.04) scaleY(0.93);
         }
+        @keyframes sponsor-rim-dash {
+          to { stroke-dashoffset: -1260; }
+        }
+        .sponsor-rim-flow {
+          animation: sponsor-rim-dash 9s linear infinite;
+        }
       `}</style>
+
+      {/* Architectural circuit grid echoing Home.tsx HeroBackground */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[680px] z-0 opacity-60"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(15,23,42,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.035) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 20%, black 40%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 75% at 50% 20%, black 40%, transparent 100%)',
+        }}
+      />
 
       {/* Subtle architectural platinum-cobalt ambient depth with scroll-linked parallax drift. */}
       <div ref={blobsRef} className="pointer-events-none fixed inset-x-0 top-0 h-screen overflow-hidden z-0" aria-hidden="true">
@@ -1165,10 +1490,14 @@ export const Sponsors: React.FC = () => {
           <div className={`${GLASS} !rounded-[26px] border !border-[#DCE1EA] p-5 sm:p-7`}>
             <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-10 items-center">
               <Reveal variant="left" delay={1}>
-                <div className="inline-block relative mb-3">
-                  <div className="absolute inset-0 bg-[#0F172A] rounded-xl rotate-[-1deg] shadow-md" />
-                  <span className="relative block font-['JetBrains_Mono'] text-[10px] sm:text-xs font-bold tracking-widest uppercase text-white px-3.5 py-1.5 rounded-xl">
-                    Sponsor MCKVIE Hackathon 2K27
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_24px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] backdrop-blur-md mb-4">
+                  <span className="h-2 w-2 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+                  <span className="font-['JetBrains_Mono'] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0F19]">
+                    Sponsorship 2K27
+                  </span>
+                  <span className="text-[#CBD5E1]" aria-hidden="true">•</span>
+                  <span className="font-['JetBrains_Mono'] text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.08em] text-[#525C6D]">
+                    GDGoC × CSE (AI &amp; ML)
                   </span>
                 </div>
                 <h1 className="font-['Bricolage_Grotesque'] text-2xl sm:text-4xl font-extrabold tracking-[-0.04em] leading-tight mb-3">
@@ -1187,13 +1516,22 @@ export const Sponsors: React.FC = () => {
                   </Magnetic>
                   <Magnetic strength={10}>
                     <a
-                      href="https://drive.google.com/file/d/16Hk9du650o3gwZhAwRHccBPGCgsI9XEd/view?usp=drivesdk"
+                      href={BROCHURE_VIEW_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       onMouseDown={(e) => addRipple(e, 'light')}
+                      onClick={handleBrochureClick}
                       className="btn btn--ghost shimmer-btn justify-center sm:justify-start relative overflow-hidden"
                     >
-                      <FileDown className="w-4 h-4 text-[#2563EB]" /> Download Brochure
+                      {brochureDownloaded ? (
+                        <>
+                          <Check className="w-4 h-4 text-[#0D9488]" strokeWidth={2.5} /> Brochure Downloading…
+                        </>
+                      ) : (
+                        <>
+                          <FileDown className="w-4 h-4 text-[#2563EB]" /> Download Brochure
+                        </>
+                      )}
                     </a>
                   </Magnetic>
                 </div>
@@ -1222,13 +1560,20 @@ export const Sponsors: React.FC = () => {
                   </div>
                   <div
                     onMouseMove={handleCardSpot}
-                    className="group relative flex-1 min-w-0 bg-white border border-[#E2E6EE] rounded-2xl p-4 sm:p-5 overflow-hidden shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)] transition-transform duration-300 hover:-translate-y-1"
+                    className="group relative flex-1 min-w-0 overflow-hidden rounded-2xl border border-[#1E293B] bg-[linear-gradient(135deg,#0B1220_0%,#131E33_100%)] p-4 sm:p-5 shadow-[0_14px_32px_-14px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-transform duration-[380ms] hover:-translate-y-1"
                   >
-                    <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                    <p className="relative font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-[#0B0F19]">13 March</p>
-                    <p className="relative mono-label mt-0.5">Tentative date · 2027</p>
-                    <div className="relative h-px bg-[#E2E6EE] my-2" />
-                    <p className="relative text-xs sm:text-sm text-[#475569] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-2 w-2 border-l border-t border-[#38BDF8]/60" />
+                    <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b border-[#F59E0B]/60" />
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" aria-hidden="true" />
+                      <span className="font-['JetBrains_Mono'] text-[9.5px] uppercase tracking-[0.14em] text-[#38BDF8]">
+                        Event Date
+                      </span>
+                    </div>
+                    <p className="relative font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-white tabular-nums">13 March</p>
+                    <p className="relative font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#94A3B8] mt-0.5">Tentative · 2027</p>
+                    <div className="relative h-px bg-white/10 my-2.5" />
+                    <p className="relative text-xs text-[#CBD5E1] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
                   </div>
                 </div>
               </Reveal>
@@ -1257,29 +1602,47 @@ export const Sponsors: React.FC = () => {
               </div>
             </Reveal>
 
-            <div className="grid sm:grid-cols-1 gap-3.5">
-              {REASONS.map((r, i) => {
-                const tones = [
-                  { box: 'bg-gradient-to-br from-[#F8FBFF] to-[#EFF6FF] text-[#2563EB] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(37,99,235,0.14),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
-                  { box: 'bg-gradient-to-br from-[#FFFDF7] to-[#FEF3C7]/80 text-[#D97706] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(217,119,6,0.16),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
-                  { box: 'bg-gradient-to-br from-[#F6FEFC] to-[#CCFBF1]/60 text-[#0D9488] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(13,148,136,0.14),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
-                ];
-                const t = tones[i % tones.length];
-                return (
-                  <Reveal key={r.title} variant="right" delay={i}>
-                    <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-4 p-5 hover:-translate-y-1.5`}>
-                      <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                      <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${t.box}`}>
-                        <r.icon className="w-5 h-5" />
-                      </div>
+            <div className="relative pl-6 sm:pl-8">
+              {/* Vertical braided Cobalt-Amber circuit spine echoing Home.tsx Event Timeline */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[7px] top-6 bottom-6 w-[3px] rounded-full opacity-80"
+                style={{
+                  backgroundImage:
+                    'repeating-linear-gradient(180deg, #2563EB 0px, #2563EB 8px, #D97706 8px, #D97706 16px)',
+                }}
+              />
+              <div className="grid sm:grid-cols-1 gap-3.5">
+                {REASONS.map((r, i) => {
+                  const tones = [
+                    { dot: 'bg-[#2563EB]', box: 'bg-gradient-to-br from-[#F8FBFF] to-[#EFF6FF] text-[#2563EB] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(37,99,235,0.14),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
+                    { dot: 'bg-[#D97706]', box: 'bg-gradient-to-br from-[#FFFDF7] to-[#FEF3C7]/80 text-[#D97706] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(217,119,6,0.16),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
+                    { dot: 'bg-[#0D9488]', box: 'bg-gradient-to-br from-[#F6FEFC] to-[#CCFBF1]/60 text-[#0D9488] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(13,148,136,0.14),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
+                  ];
+                  const t = tones[i % tones.length];
+                  return (
+                    <Reveal key={r.title} variant="right" delay={i}>
                       <div className="relative">
-                        <h3 className="text-sm font-bold text-[#0B0F19] mb-1">{r.title}</h3>
-                        <p className="text-xs text-[#475569] leading-relaxed">{r.copy}</p>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -left-6 sm:-left-8 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-white shadow-[0_2px_8px_rgba(15,23,42,0.28)] ${t.dot}`}
+                          style={{ marginLeft: '1.5px' }}
+                        />
+                        <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-4 p-5 hover:-translate-y-1.5`}>
+                          <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+                          <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${t.box}`}>
+                            <r.icon className="w-5 h-5" />
+                          </div>
+                          <div className="relative">
+                            <h3 className="text-sm font-bold text-[#0B0F19] mb-1">{r.title}</h3>
+                            <p className="text-xs text-[#475569] leading-relaxed">{r.copy}</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </Reveal>
-                );
-              })}
+                    </Reveal>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
@@ -1399,7 +1762,7 @@ export const Sponsors: React.FC = () => {
             )}
 
             {(tierFilter === 'all' || tierFilter === 'core') && (
-              <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
+              <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
                 {midTiers.map((tier, i) => (
                   <TierCard key={tier.slug} tier={tier} side={i === 0 ? 'left' : 'right'} />
                 ))}
@@ -1407,7 +1770,7 @@ export const Sponsors: React.FC = () => {
             )}
 
             {(tierFilter === 'all' || tierFilter === 'starter') && (
-              <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
+              <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
                 {lowTiers.map((tier) => (
                   <TierCard key={tier.slug} tier={tier} compact side="rise" />
                 ))}
@@ -1419,64 +1782,241 @@ export const Sponsors: React.FC = () => {
                 <div
                   data-tier-card="custom"
                   onMouseMove={handleCardSpot}
-                  className="group relative overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/95 backdrop-blur-xl mt-5 sm:mt-6 p-5 sm:p-7 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.1)] transition-transform duration-[380ms] hover:-translate-y-1.5 will-change-transform"
+                  className="group relative overflow-hidden rounded-[22px] border border-[#DCE1EA] bg-[linear-gradient(160deg,#F8FAFC_0%,#FFFFFF_45%,#FFFFFF_100%)] backdrop-blur-xl mt-5 sm:mt-6 p-5 sm:p-6 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_14px_32px_-14px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF] transition-transform duration-[380ms] hover:-translate-y-1 will-change-transform"
+                  style={{
+                    backgroundImage: 'radial-gradient(rgba(15,23,42,0.04) 1px, transparent 1.2px)',
+                    backgroundSize: '18px 18px',
+                  }}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#2563EB] via-[#D97706] to-[#0D9488]"
+                  />
+                  <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-2 w-2 border-l border-b border-[#2563EB]/35" />
+                  <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b border-[#0D9488]/35" />
                   <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                  <div className="relative flex items-center justify-between flex-wrap gap-2 mb-5">
-                    <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-[#0B0F19]">Custom Package</h3>
-                    <span className="mono-label">// Flexible tiers</span>
-                  </div>
-                  <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                    {CUSTOM_TIERS.map((c, idx) => (
-                      <div key={c.label} data-custom-col className={`border-l-2 pl-4 ${idx === 0 ? 'border-[#2563EB]' : idx === 1 ? 'border-[#D97706]' : 'border-[#0D9488]'}`}>
-                        <p className={`text-sm font-bold mb-1 ${idx === 0 ? 'text-[#2563EB]' : idx === 1 ? 'text-[#D97706]' : 'text-[#0D9488]'}`}>{c.label}</p>
-                        <p className="text-sm font-semibold text-[#0B0F19] leading-relaxed">{c.benefit}</p>
+
+                  <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 mb-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div>
+                        <span className="block font-['JetBrains_Mono'] text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
+                          06 // Tailored scope
+                        </span>
+                        <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-[21px] font-extrabold text-[#0B0F19] leading-tight">
+                          Custom Package
+                        </h3>
                       </div>
-                    ))}
+                      <span className="inline-flex items-center rounded-full border border-[#DCE1EA] bg-white px-2.5 py-0.5 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#475569] shadow-sm">
+                        Flexible deliverables
+                      </span>
+                    </div>
+
+                    <ProgressLink
+                      to="/sponsors/payment/custom"
+                      tone="dark"
+                      className="btn btn--hot !py-2.5 !px-5 !text-[12.5px] w-full sm:w-auto justify-center shrink-0"
+                    >
+                      Configure Custom <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    </ProgressLink>
                   </div>
-                  <ProgressLink to="/sponsors/payment/custom" className="relative btn btn--ghost w-full justify-center mt-6">
-                    Select Custom Package <ArrowRight className="w-3.5 h-3.5" />
-                  </ProgressLink>
+
+                  <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    {CUSTOM_TIERS.map((c, idx) => {
+                      const accents = [
+                        { bg: 'from-[#F3F7FF] to-white', border: 'border-[#BFDBFE]/80 hover:border-[#2563EB]/60', dot: 'bg-[#2563EB]', text: 'text-[#1D4ED8]', tag: 'A' },
+                        { bg: 'from-[#FFFBF0] to-white', border: 'border-[#FDE68A]/80 hover:border-[#D97706]/60', dot: 'bg-[#D97706]', text: 'text-[#B45309]', tag: 'B' },
+                        { bg: 'from-[#F2FDFA] to-white', border: 'border-[#99F6E4]/80 hover:border-[#0D9488]/60', dot: 'bg-[#0D9488]', text: 'text-[#0F766E]', tag: 'C' },
+                      ];
+                      const a = accents[idx % accents.length];
+                      return (
+                        <div
+                          key={c.label}
+                          data-custom-col
+                          className={`relative overflow-hidden rounded-xl border ${a.border} bg-gradient-to-br ${a.bg} p-4 shadow-[inset_0_1px_0_#FFFFFF] transition-all duration-300 hover:-translate-y-0.5`}
+                        >
+                          <span aria-hidden="true" className="pointer-events-none select-none absolute -bottom-2 right-2 font-['Bricolage_Grotesque'] text-[2.4rem] font-extrabold leading-none text-[#0F172A]/[0.04]">
+                            {a.tag}
+                          </span>
+                          <div className="relative flex items-center gap-1.5 mb-1">
+                            <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} aria-hidden="true" />
+                            <p className={`font-['JetBrains_Mono'] text-[10.5px] font-bold uppercase tracking-[0.1em] ${a.text}`}>
+                              {c.label}
+                            </p>
+                          </div>
+                          <p className="relative text-[12px] font-medium text-[#1E293B] leading-snug">{c.benefit}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tierFilter === 'compare' && (
+              <div
+                data-tier-card="compare"
+                className="relative mt-7 sm:mt-9 overflow-hidden rounded-[26px] border border-[#DCE1EA] bg-white/95 backdrop-blur-xl shadow-[0_14px_38px_-16px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF]"
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[680px] border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-[#E2E6EE] bg-[#F8FAFC]">
+                        <th className="py-4 px-5 font-['JetBrains_Mono'] text-[11px] font-bold uppercase tracking-[0.12em] text-[#475569]">
+                          Deliverable
+                        </th>
+                        {TIERS.map((t, i) => (
+                          <th
+                            key={t.slug}
+                            className={`py-4 px-3 text-center font-['Bricolage_Grotesque'] text-sm font-extrabold ${
+                              i === 0 ? 'bg-[#0F172A] text-white' : 'text-[#0B0F19]'
+                            }`}
+                          >
+                            <span className="block">{t.name.replace(' Package', '')}</span>
+                            {i === 0 && (
+                              <span className="mt-0.5 inline-block font-['JetBrains_Mono'] text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F59E0B]">
+                                Flagship
+                              </span>
+                            )}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F1F5F9]">
+                      {COMPARE_FEATURES.map((row) => (
+                        <tr key={row.label} data-matrix-row className="transition-colors duration-200 hover:bg-[#F8FAFC]">
+                          <td className="py-3.5 px-5 text-[13px] font-medium text-[#1E293B]">{row.label}</td>
+                          {row.tiers.map((included, colIdx) => (
+                            <td
+                              key={colIdx}
+                              className={`py-3.5 px-3 text-center ${colIdx === 0 ? 'bg-[#0F172A]/[0.03]' : ''}`}
+                            >
+                              {included ? (
+                                <span
+                                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${
+                                    colIdx === 0
+                                      ? 'bg-[#0F172A] text-[#F59E0B]'
+                                      : colIdx === 1
+                                      ? 'bg-[#EFF6FF] text-[#2563EB]'
+                                      : colIdx === 2
+                                      ? 'bg-[#FFFBEB] text-[#D97706]'
+                                      : 'bg-[#F1F5F9] text-[#334155]'
+                                  }`}
+                                >
+                                  <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
+                                </span>
+                              ) : (
+                                <span className="inline-flex h-6 w-6 items-center justify-center text-[#CBD5E1]">
+                                  <Minus className="h-3.5 w-3.5" />
+                                </span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr className="border-t border-[#E2E6EE] bg-[#F8FAFC]/70">
+                        <td className="py-4 px-5 font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#64748B]">
+                          *Subject to academic schedule
+                        </td>
+                        {TIERS.map((t, i) => (
+                          <td key={t.slug} className={`py-4 px-2 text-center ${i === 0 ? 'bg-[#0F172A]/[0.03]' : ''}`}>
+                            <ProgressLink
+                              to={`/sponsors/payment/${t.slug}`}
+                              tone={i === 0 ? 'dark' : 'light'}
+                              className={`inline-flex items-center justify-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 ${
+                                i === 0
+                                  ? 'bg-[#0F172A] text-white hover:bg-[#2563EB]'
+                                  : 'border border-[#DCE1EA] bg-white text-[#0B0F19] hover:border-[#2563EB] hover:text-[#2563EB]'
+                              }`}
+                            >
+                              Select <ArrowRight className="h-3 w-3" />
+                            </ProgressLink>
+                          </td>
+                        ))}
+                      </tr>
+                    </tfoot>
+                  </table>
                 </div>
               </div>
             )}
           </div>
         </section>
 
-        {/* ================= CONTACT ================= */}
+        {/* ================= CONTACT — Split Obsidian & Porcelain Console ================= */}
         <Reveal variant="up">
-          <div className={`${GLASS} mt-14 sm:mt-18 p-6 sm:p-10`}>
-            <div className="grid lg:grid-cols-[1fr_1fr] gap-8 lg:gap-10 items-start">
-              <div>
-                <Mail className="w-7 h-7 text-[#2563EB] mb-4" />
-                <h2 className="font-['Bricolage_Grotesque'] text-xl sm:text-2xl font-extrabold text-[#0B0F19] mb-3">Partner with MCKVIE Hackathon 2K27</h2>
-                <p className="lead text-sm mb-6">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#DCE1EA] bg-white/95 mt-12 sm:mt-14 shadow-[0_14px_38px_-16px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF]">
+            <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
+              {/* Left machined Obsidian panel */}
+              <div className="relative overflow-hidden bg-[linear-gradient(135deg,#0B1220_0%,#111C30_58%,#0F172A_100%)] p-6 sm:p-8 flex flex-col justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-[0.12]"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(148,163,184,0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.3) 1px, transparent 1px)',
+                    backgroundSize: '36px 36px',
+                  }}
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[#2563EB]/25 blur-[65px]" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-2.5 w-2.5 border-l border-t border-[#38BDF8]/60" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-2.5 w-2.5 border-l border-b border-[#F59E0B]/50" />
+
+                <div className="relative flex items-center gap-3 mb-3.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                    <Mail className="w-4 h-4 text-[#38BDF8]" />
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+                    Secretariat Desk
+                  </span>
+                </div>
+                <h2 className="relative font-['Bricolage_Grotesque'] text-xl sm:text-2xl font-extrabold text-white tracking-[-0.02em] leading-snug mb-2.5">
+                  Partner with MCKVIE Hackathon 2K27
+                </h2>
+                <p className="relative text-[13px] text-[#CBD5E1] leading-relaxed mb-5">
                   Reach 400+ student developers from 50+ colleges. Bespoke sponsorship tiers, workshop hosting
                   and recruitment booths tailored to your objectives.
                 </p>
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                <div className="relative flex flex-wrap gap-3">
                   <Magnetic strength={10}>
                     <a
                       href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
-                      onMouseDown={(e) => addRipple(e, 'dark')}
-                      className="btn btn--hot shimmer-btn justify-center sm:justify-start relative overflow-hidden"
+                      onMouseDown={(e) => addRipple(e, 'light')}
+                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] rounded-full border border-white/20 bg-white text-[#0F172A] font-bold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/60 hover:bg-[#2563EB] hover:text-white relative overflow-hidden"
                     >
-                      <Mail className="w-4 h-4 text-[#F59E0B]" /> Email
+                      <Mail className="w-3.5 h-3.5" /> Email
                     </a>
                   </Magnetic>
                   <Magnetic strength={10}>
-                    <Link to="/contact" onMouseDown={(e) => addRipple(e, 'light')} className="btn btn--ghost shimmer-btn justify-center sm:justify-start relative overflow-hidden">
-                      Contact <ArrowRight className="w-4 h-4" />
+                    <Link
+                      to="/contact"
+                      onMouseDown={(e) => addRipple(e, 'dark')}
+                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] rounded-full border border-white/20 bg-white/[0.06] text-white font-semibold backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/50 hover:bg-white/[0.12] relative overflow-hidden"
+                    >
+                      Contact <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
                     </Link>
                   </Magnetic>
                 </div>
               </div>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {CONTACTS.map((c, i) => (
-                  <Reveal key={c.name} variant="up" delay={i}>
-                    <ContactCard name={c.name} phone={c.phone} accent={i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'} />
-                  </Reveal>
-                ))}
+
+              {/* Right crisp porcelain contact directory */}
+              <div className="relative p-6 sm:p-8 flex flex-col justify-center bg-white">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.14em] text-[#475569]">
+                    Direct Coordinators
+                  </span>
+                  <span className="font-['JetBrains_Mono'] text-[9.5px] text-[#94A3B8]">
+                    Tap card for Call / Copy
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3.5">
+                  {CONTACTS.map((c, i) => (
+                    <Reveal key={c.name} variant="up" delay={i}>
+                      <ContactCard name={c.name} phone={c.phone} accent={i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'} />
+                    </Reveal>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

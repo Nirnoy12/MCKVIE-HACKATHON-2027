@@ -485,7 +485,26 @@ export const SponsorNextSteps: React.FC = () => {
         .toggle-squash:active {
           transform: scaleX(1.03) scaleY(0.94);
         }
+        @keyframes sponsor-rim-dash {
+          to { stroke-dashoffset: -1100; }
+        }
+        .sponsor-rim-flow {
+          animation: sponsor-rim-dash 9s linear infinite;
+        }
       `}</style>
+
+      {/* Architectural circuit grid echoing Home.tsx HeroBackground */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] z-0 opacity-60"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(15,23,42,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.035) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 20%, black 40%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 75% at 50% 20%, black 40%, transparent 100%)',
+        }}
+      />
 
       {/* Subtle architectural platinum-cobalt ambient depth with scroll-linked parallax drift, matching Sponsors.tsx. */}
       <div ref={blobsRef} className="pointer-events-none fixed inset-x-0 top-0 h-screen overflow-hidden z-0" aria-hidden="true">
@@ -513,27 +532,85 @@ export const SponsorNextSteps: React.FC = () => {
           </Reveal>
 
           <Reveal variant="right" delay={1}>
-            <div className="gradient-border rounded-2xl shadow-[0_4px_14px_-2px_rgba(15,23,42,0.06),0_20px_48px_-16px_rgba(37,99,235,0.14)]">
-              <div onMouseMove={handleCardSpot} className={`group ${GLASS} !bg-white !rounded-[14.5px] !border-0 !shadow-none p-6`}>
-                <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                <div className="relative flex items-start justify-between mb-4">
+            <div
+              onMouseMove={handleCardSpot}
+              className="group relative overflow-hidden rounded-[26px] border border-[#1E293B] p-[1px] shadow-[0_18px_46px_-18px_rgba(15,23,42,0.52),0_2px_8px_rgba(15,23,42,0.16)]"
+              style={{ background: 'linear-gradient(145deg, #1E293B 0%, #0D1524 48%, #162238 100%)' }}
+            >
+              {/* Animated subtle Cobalt rim trace echoing Home countdown dial */}
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox="0 0 520 280"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1"
+                  y="1"
+                  width="518"
+                  height="278"
+                  rx="25"
+                  fill="none"
+                  stroke="rgba(56,189,248,0.48)"
+                  strokeWidth="1.5"
+                  strokeDasharray="110 990"
+                  className="sponsor-rim-flow"
+                />
+              </svg>
+              <div className="relative overflow-hidden rounded-[25px] bg-[linear-gradient(135deg,#0B1220_0%,#111C30_55%,#0F172A_100%)] p-6 sm:p-7">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-[0.14]"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(148,163,184,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.28) 1px, transparent 1px)',
+                    backgroundSize: '32px 32px',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[400ms] group-hover:opacity-100"
+                  style={{
+                    background:
+                      'radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(56,189,248,0.12), transparent 65%)',
+                  }}
+                />
+                <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 h-2.5 w-2.5 border-l border-t border-[#38BDF8]/65" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 h-2.5 w-2.5 border-r border-t border-[#F59E0B]/60" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-l border-b border-[#F59E0B]/50" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-r border-b border-[#38BDF8]/50" />
+
+                <div className="relative flex items-start justify-between gap-4 mb-5">
                   <div>
-                    <p className="mono-label mono-label--hot mb-1">Selected package</p>
-                    <p className="font-['Bricolage_Grotesque'] text-lg font-extrabold text-[#0B0F19]">{info.name}</p>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" aria-hidden="true" />
+                      <p className="font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
+                        Selected package
+                      </p>
+                    </div>
+                    <p className="font-['Bricolage_Grotesque'] text-xl font-extrabold text-white">{info.name}</p>
                   </div>
                   {info.price && (
-                    <p className="font-['Bricolage_Grotesque'] text-2xl font-extrabold text-[#0F172A] tabular-nums">{info.price}</p>
+                    <p className="font-['Bricolage_Grotesque'] text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                      {info.price}
+                    </p>
                   )}
                 </div>
                 {info.highlight && (
-                  <ul className="relative space-y-2 border-t border-[#E2E6EE] pt-4">
+                  <ul className="relative space-y-2 border-t border-white/10 pt-4">
                     {info.highlight.map((h) => (
-                      <li key={h} className="flex gap-2 text-xs font-medium text-[#475569]">
-                        <Check className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" strokeWidth={2.5} /> {h}
+                      <li key={h} className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#E2E8F0]">
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
+                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                        </span>
+                        {h}
                       </li>
                     ))}
                   </ul>
                 )}
+                <p className="relative mt-4 font-['JetBrains_Mono'] text-[9.5px] uppercase tracking-[0.12em] text-[#64748B]">
+                  No upfront payment until verbally confirmed
+                </p>
               </div>
             </div>
           </Reveal>
@@ -681,23 +758,49 @@ export const SponsorNextSteps: React.FC = () => {
           ))}
         </div>
 
-        {/* ================= INTERACTIVE PREP CHECKLIST ================= */}
+        {/* ================= INTERACTIVE PREP CHECKLIST WITH CIRCULAR RING ================= */}
         <Reveal variant="up" delay={4}>
-          <div onMouseMove={handleCardSpot} className="group relative overflow-hidden mt-6 rounded-2xl border border-dashed border-[#CBD5E1] bg-white/85 backdrop-blur-xl p-6 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.1)] transition-transform duration-[380ms] hover:-translate-y-1">
+          <div
+            onMouseMove={handleCardSpot}
+            className="group relative overflow-hidden mt-6 rounded-[24px] border border-dashed border-[#CBD5E1] bg-white/95 backdrop-blur-xl p-6 sm:p-7 shadow-[0_10px_28px_-16px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF] transition-transform duration-[380ms] hover:-translate-y-1"
+            style={{
+              backgroundImage: 'radial-gradient(rgba(15,23,42,0.04) 1px, transparent 1.2px)',
+              backgroundSize: '18px 18px',
+            }}
+          >
             <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-            <div className="relative flex items-center justify-between flex-wrap gap-3 mb-3">
-              <h3 className="mono-label mono-label--hot">// What to keep ready before you reach out</h3>
-              <span className={`font-['JetBrains_Mono'] text-[11px] font-semibold tabular-nums transition-colors duration-300 ${readyCount === PREP_CHECKLIST.length ? 'text-[#0D9488]' : 'text-[#475569]'}`}>
-                {readyCount} / {PREP_CHECKLIST.length} ready
-              </span>
+            <div className="relative flex items-center justify-between flex-wrap gap-4 mb-5">
+              <div>
+                <h3 className="mono-label mono-label--hot">// What to keep ready before you reach out</h3>
+                <p className="text-xs text-[#64748B] mt-1">Tap each item to check off your readiness before contacting the committee.</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="relative h-12 w-12 shrink-0">
+                  <svg viewBox="0 0 48 48" className="h-full w-full -rotate-90" aria-hidden="true">
+                    <circle cx="24" cy="24" r="19" fill="none" stroke="#E2E6EE" strokeWidth="3.5" />
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="19"
+                      fill="none"
+                      stroke={readyCount === PREP_CHECKLIST.length ? '#0D9488' : '#2563EB'}
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 19}
+                      strokeDashoffset={2 * Math.PI * 19 * (1 - readyCount / PREP_CHECKLIST.length)}
+                      className="transition-[stroke-dashoffset,stroke] duration-700 ease-out"
+                    />
+                  </svg>
+                  <span className="absolute inset-0 flex items-center justify-center font-['Bricolage_Grotesque'] text-xs font-extrabold text-[#0F172A] tabular-nums">
+                    {readyCount}/{PREP_CHECKLIST.length}
+                  </span>
+                </div>
+                <span className={`font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors duration-300 ${readyCount === PREP_CHECKLIST.length ? 'text-[#0D9488]' : 'text-[#475569]'}`}>
+                  {readyCount === PREP_CHECKLIST.length ? 'All set!' : 'Ready'}
+                </span>
+              </div>
             </div>
-            <div className="relative h-1 rounded-full bg-[#E2E6EE] overflow-hidden mb-5">
-              <div
-                className={`h-full rounded-full transition-[width,background-color] duration-700 ease-out ${readyCount === PREP_CHECKLIST.length ? 'bg-[#0D9488]' : 'bg-[#2563EB]'}`}
-                style={{ width: `${(readyCount / PREP_CHECKLIST.length) * 100}%` }}
-              />
-            </div>
-            <ul className="relative grid sm:grid-cols-2 gap-x-8 gap-y-3">
+            <ul className="relative grid sm:grid-cols-2 gap-3">
               {PREP_CHECKLIST.map((item, idx) => {
                 const done = checkedItems[idx];
                 return (
@@ -705,20 +808,24 @@ export const SponsorNextSteps: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleCheck(idx)}
-                      className="toggle-squash flex items-start gap-2.5 text-left w-full group/item transition-transform duration-200"
+                      className={`toggle-squash flex items-start gap-2.5 text-left w-full rounded-xl border p-3.5 group/item transition-all duration-300 ${
+                        done
+                          ? 'border-[#0D9488]/30 bg-[#F0FDFA]/60'
+                          : 'border-[#E2E6EE] bg-white hover:border-[#2563EB]/40'
+                      }`}
                     >
                       <span
                         className={`mt-0.5 w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                           done
-                            ? 'bg-[#2563EB] border-[#2563EB] text-white scale-110'
+                            ? 'bg-[#0D9488] border-[#0D9488] text-white scale-110'
                             : 'bg-white border-[#CBD5E1] text-transparent group-hover/item:border-[#2563EB]/60'
                         }`}
                       >
                         <Check className="w-3 h-3" strokeWidth={3} />
                       </span>
                       <span
-                        className={`text-sm leading-relaxed transition-colors duration-300 ${
-                          done ? 'text-[#94A3B8] line-through' : 'text-[#0F172A]'
+                        className={`text-[13px] font-medium leading-relaxed transition-colors duration-300 ${
+                          done ? 'text-[#64748B] line-through' : 'text-[#0F172A]'
                         }`}
                       >
                         {item}
