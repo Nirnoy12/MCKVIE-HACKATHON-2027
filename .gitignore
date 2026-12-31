@@ -45,3 +45,7 @@ session.txt
 opencode
 *.tmp
 *.temp
+
+# Working files, kept on this computer only
+/mascot-kit/
+/design-backups/
