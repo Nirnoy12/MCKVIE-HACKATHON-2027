@@ -1,5 +1,4 @@
 import { Github, Linkedin, Mail, MapPin, Phone, Twitter } from 'lucide-react';
-import { ASSETS } from '../assets';
 import { FooterBackgroundGradient, TextHoverEffect } from '../components/ui/hover-footer';
 import { HACKATHON_CONFIG } from '../data/mockData';
 
@@ -54,7 +53,7 @@ export function SiteFooter() {
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-3">
               <img
-                src={ASSETS.mckvieHackathonLogo}
+                src="/logo/logo-small.webp"
                 alt=""
                 className="h-12 w-12 rounded-xl object-cover"
                 loading="lazy"

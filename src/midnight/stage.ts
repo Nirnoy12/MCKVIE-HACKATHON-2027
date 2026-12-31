@@ -16,6 +16,8 @@ import { COUNTING, DAYS, PINNED, SHAPED, WORLDS } from './worlds';
  */
 const DOZING = '/mascot-half.glb';
 const AWAKE = '/mascot-full.glb';
+/** Their sizes in bytes, for servers that do not say */
+const BYTES = [2_343_388, 2_375_908];
 
 type V3 = [number, number, number];
 
@@ -330,8 +332,8 @@ export async function createStage(
     files = await Promise.all(
       [DOZING, AWAKE].map((url, i) =>
         loader.loadAsync(url, (e) => {
-          loaded[i] = e.total ? e.loaded / e.total : 0.5;
-          onProgress((loaded[0] + loaded[1]) / 2);
+          loaded[i] = Math.min(1, e.loaded / Math.max(e.total, BYTES[i]));
+          onProgress(0.06 + 0.72 * ((loaded[0] + loaded[1]) / 2));
         })
       )
     );
@@ -340,7 +342,9 @@ export async function createStage(
     throw error;
   }
 
+  onProgress(0.8);
   await Promise.race([type, new Promise((done) => setTimeout(done, 1500))]);
+  onProgress(0.83);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0, 0);
@@ -427,6 +431,7 @@ export async function createStage(
   }
   scene.add(hemi, dozing.root, awake.root);
 
+  onProgress(0.86);
   const topics = createTopics(1000);
   // The day signs, and the code sign for phones: their outlines stream up and away.
   const streams = [SIGNS.zero, SIGNS.one, SIGNS.code].map((sign, i) =>
@@ -754,6 +759,8 @@ export async function createStage(
   renderer.setRenderTarget(targets[0]);
   renderer.render(scene, camera);
 
+  onProgress(0.92);
+
   let count = 0;
   let detail = 1;
   const seen = [-1, -1];
@@ -799,10 +806,13 @@ export async function createStage(
       // Phones and tablets never load the flight.
       if (!journey && width > 860 && !matchMedia('(pointer: coarse)').matches) {
         journey = createJourney(air.texture);
+        onProgress(0.96);
         journey.update(0, 0, { x: 0, y: 0 }, width, height, 0);
-        journey.showAll();
+        // The laptop stands out of view at the start; skipped here, it would stutter when it appears.
+        const hide = journey.showAll();
         renderer.setRenderTarget(targets[0]);
         renderer.render(journey.scene, journey.camera);
+        hide();
       }
     },
     /** Go back to a resolution returned by lighten */
@@ -851,7 +861,10 @@ export async function createStage(
         renderFigure(1, next, f.seam - 0.32, 1, b);
       }
       // The headline comes in once the curtain lifts, and scrolls more slowly than he does.
-      shown = f.still ? 1 : f.curtain < 0.9 ? Math.min(1, shown + dt / 1.5) : shown;
+      // It plays again on every return to the first scene, once its place is in sight.
+      if (f.index > 0) shown = 0;
+      else if (f.still) shown = 1;
+      else if (f.curtain < 0.9 && (shown > 0 || f.seam > 0.45)) shown = Math.min(1, shown + dt / 1.5);
       uniforms.titled.value.set(f.index === 0 ? Math.max(shown, 1e-3) : 0, 0.05 * f.hold + (crossing ? 0.2 * (1 - f.seam) : 0));
       uniforms.seam.value = crossing ? f.seam : 2;
       uniforms.curtain.value = f.curtain;

@@ -7,7 +7,27 @@
 .mp .mn-bar {
   top: 14px;
   height: 56px;
-  padding-left: 20px;
+  padding-left: 8px;
+}
+.mp .mn-brand img {
+  width: 44px;
+  height: 44px;
+}
+.mp .mn-brand .mn-college {
+  width: 47px;
+  height: 40px;
+}
+.mp-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  background: #000004;
+}
+.mp-opening[data-leaving] {
+  background: none;
+  pointer-events: none;
 }
 .mp .mn-bar-link {
   padding: 0 14px;

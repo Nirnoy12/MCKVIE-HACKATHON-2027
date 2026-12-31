@@ -264,7 +264,16 @@ export function createJourney(environment: THREE.Texture) {
     say: (text: string) => tokens.say(text),
     option: (x: number, y: number) => answer.option(x, y, camera),
     /** Everything in view at once, to prepare the graphics card while the page loads */
-    showAll: () => scene.traverse((o) => (o.visible = true)),
+    /** Everything takes part in the next picture, in view or not, until the returned function is called */
+    showAll: () => {
+      const culled: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        o.visible = true;
+        if (o.frustumCulled) culled.push(o);
+        o.frustumCulled = false;
+      });
+      return () => culled.forEach((o) => (o.frustumCulled = true));
+    },
     dispose() {
       for (const c of [sign, tokens, network, answer, chip, wheel, app]) c.dispose();
       release(scene);

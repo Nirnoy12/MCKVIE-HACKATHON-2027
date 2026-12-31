@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { morph } from './morph';
+import { morph, settle } from './morph';
 import type { Stage } from './stage';
 import { APPS, shareAt, storyAt } from './story';
 import { DAYS, PINNED, SHAPED, START, TOUR, WORLDS } from './worlds';
@@ -54,7 +54,7 @@ export interface Controls {
  * Runs the page: loads the 3D stage, ties the liquid edge to the real section
  * tops, eases the mouse wheel, and reveals copy as each section arrives.
  */
-export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, picks: number[], onChoose: (option: number) => void) {
+export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, picks: number[], onChoose: (option: number) => void, onLoad: RefObject<(share: number) => void>) {
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   /** The step of About being read, and the problem on show; -1 for none */
@@ -113,6 +113,8 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
     /** The cursor is over something to read or press */
     let covered = false;
     let pace = 16;
+    /** Frames drawn unseen, before the page is entered */
+    let warm = 0;
     let frames = 0;
     let trial: { ratio: number; pace: number } | null = null;
     let settled = false;
@@ -163,6 +165,9 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
     const leaning = sections.map((s) => [...s.querySelectorAll<HTMLElement>('.mn-copy')].filter(() => !s.matches('.mn-join')));
     let tilted: HTMLElement[] = [];
     let statementSeen = -1;
+    let statementOn = false;
+    /** When the problem panel last went away */
+    let clearedAt = -100;
 
     const tick = (now: number) => {
       raf = 0;
@@ -206,6 +211,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
         tall = host.clientHeight || 1;
         stage?.resize(host.clientWidth, tall);
         dirty = false;
+        warm = 0;
       }
       const h = tall;
       const y = scrollY;
@@ -307,13 +313,15 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
         if (turnHint) turnHint.tabIndex = turns ? 0 : -1;
       }
       beats.forEach((beat, i) => {
-        const on = enteredRef.current && reach >= BEATS[i][0] && reach < BEATS[i][1];
-        if (on === beat.classList.contains('is-in')) return;
+        const was = beat.classList.contains('is-in');
+        // Once About has passed, its last step is over too. Coming back up, it starts
+        // when its place on the screen is in sight, not while it is still above the edge.
+        const seen = index <= SHAPED && (was || (index < SHAPED ? seam < 0.55 : seam > 0.56));
+        const on = enteredRef.current && seen && reach >= BEATS[i][0] && reach < BEATS[i][1];
+        if (on === was) return;
         beat.classList.toggle('is-in', on);
-        const words = beat.querySelector('.mn-morph')!;
-        if (on) morph(words, still);
-        // Play again next time, unless its letters are still settling.
-        else if (!words.querySelector('.is-loose')) words.classList.remove('is-set');
+        if (on) morph(beat, still);
+        else settle(beat);
       });
 
       // One day at a time beside its number.
@@ -324,11 +332,23 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
       }
 
       const here = index === PINNED;
-      const said = 1 - (here ? ramp(0.07, 0.12, hold) : index > PINNED ? 1 : 0);
-      if (statement && said !== statementSeen) statement.style.opacity = String((statementSeen = said));
       const on = here && arrive > 0.55 && hold < 0.995 && enteredRef.current;
       if (on !== show.hasAttribute('data-on')) {
         show.toggleAttribute('data-on', on);
+        if (!on) clearedAt = time;
+      }
+      // The statement waits until the panel has gone, and plays from either side.
+      const clear = on ? 0 : still ? 1 : ramp(0.16, 0.34, time - clearedAt);
+      const said = (1 - (here ? ramp(0.07, 0.12, hold) : index > PINNED ? 1 : 0)) * clear;
+      if (statement) {
+        if (said !== statementSeen) statement.style.opacity = String((statementSeen = said));
+        const inSight = here ? said : index === PINNED - 1 && seam < (statementOn ? 0.95 : 0.62) ? 1 : 0;
+        const speaks = enteredRef.current && inSight > (statementOn ? 0.02 : 0.2);
+        if (speaks !== statementOn) {
+          statementOn = speaks;
+          if (speaks) morph(statement, still);
+          else settle(statement, true);
+        }
       }
       // Scrolling walks through the six; pointing at a name shows it ahead of time.
       const walk = clamp(((hold - TOUR[0]) / (TOUR[1] - TOUR[0])) * 6 - 0.5, 0, 5);
@@ -360,8 +380,10 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
         el.toggleAttribute('data-choose', over >= 0);
       }
       if (word) tag.style.transform = `translate(${(((pointer.x + 1) / 2) * innerWidth + 18).toFixed(1)}px, ${(((pointer.y + 1) / 2) * innerHeight + 20).toFixed(1)}px)`;
-      // Nothing of the scene shows once the footer fills the screen.
-      if (foot > 0.02) stage?.draw({
+      // Nothing of the scene shows once the footer fills the screen, nor behind the logo:
+      // there it draws a few frames to be ready, and leaves the graphics card to the logo.
+      if (stage && !enteredRef.current) warm++;
+      if (foot > 0.02 && (enteredRef.current || warm < 4)) stage?.draw({
         index,
         seam,
         hold,
@@ -386,7 +408,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
 
       // Step the resolution down if this computer cannot keep up, and take the
       // step back when it did not help (some browsers cap the frame rate).
-      if (stage && !still && enteredRef.current && !settled && gap < 200) {
+      if (stage && !still && enteredRef.current && !settled && gap < 200 && !el.querySelector(':scope > .mn-alive')) {
         pace += (gap - pace) * 0.05;
         if (++frames > 60) {
           frames = 0;
@@ -535,18 +557,29 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
     const reveal = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (!e.isIntersecting || !enteredRef.current) return;
-          e.target.classList.add('is-in');
-          const heading = e.target.querySelector('h1, h2');
-          if (heading) morph(heading, reduced.matches);
-          reveal.unobserve(e.target);
+          if (!enteredRef.current) return;
+          // The copy comes in with its first lines; a headline plays once it is in sight
+          // itself, from above or below. Off the screen, both get ready to play again.
+          const title = e.target.matches('h1, h2');
+          const was = e.target.classList.contains('is-in');
+          if (!was && e.intersectionRatio >= (title ? 0.45 : 0.12)) {
+            e.target.classList.add('is-in');
+            if (title) morph(e.target, reduced.matches);
+          } else if (was && !e.isIntersecting) {
+            e.target.classList.remove('is-in');
+            if (title) settle(e.target, true);
+          }
         }),
-      { threshold: 0.12 }
+      { threshold: [0, 0.12, 0.45] }
     );
     const watch = () => {
       // Observing again reports what is already on screen.
       reveal.disconnect();
-      el.querySelectorAll('.mn-copy:not(.is-in, .mn-beat)').forEach((n) => reveal.observe(n));
+      el.querySelectorAll('.mn-copy:not(.mn-beat, .mn-statement)').forEach((n) => {
+        reveal.observe(n);
+        const title = n.querySelector('h1, h2');
+        if (title) reveal.observe(title);
+      });
     };
     watchRef.current = watch;
     watch();
@@ -582,8 +615,17 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
     document.addEventListener('visibilitychange', wake);
     reduced.addEventListener('change', wake);
 
+    // How much is really done: the code, every byte of the models, then each scene made ready.
+    const load = (share: number) => {
+      if (gone) return;
+      onLoad.current?.(share);
+      setProgress(share);
+    };
     import('./stage')
-      .then((m) => m.createStage(canvas, (p) => !gone && setProgress(p * 0.95)))
+      .then((m) => {
+        load(0.06);
+        return m.createStage(canvas, load);
+      })
       .then((made) => {
         if (gone) {
           made.dispose();
@@ -600,7 +642,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
       })
       .finally(() => {
         if (gone) return;
-        setProgress(1);
+        load(1);
         setReady(true);
       });
     wake();

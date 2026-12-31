@@ -5,10 +5,23 @@ const LINE = 0.16; // seconds between lines
 const FOCUS = 0.3; // seconds to fade in
 const SETTLE = 0.42; // seconds until a letter shows its real sign
 
-/** Play the effect on every `.mn-c` letter inside an element, once. */
+/** Effects under way, each with a way to finish it at once */
+const running = new WeakMap<Element, () => void>();
+const find = (el: Element) => (el.matches('.mn-morph') ? el : el.querySelector('.mn-morph'));
+
+/** The words leave: letters still changing take their real sign. `hide` makes them wait unseen for the next time. */
+export function settle(el: Element, hide = false) {
+  const block = find(el);
+  if (!block) return;
+  running.get(block)?.();
+  if (hide) block.classList.remove('is-set');
+}
+
+/** Play the effect on every `.mn-c` letter inside an element, from the start. */
 export function morph(el: Element, still: boolean) {
-  const block = el.matches('.mn-morph') ? el : el.querySelector('.mn-morph');
-  if (!block || block.classList.contains('is-set')) return;
+  const block = find(el);
+  if (!block) return;
+  settle(block);
   block.classList.add('is-set');
   if (still) return;
 
@@ -26,6 +39,17 @@ export function morph(el: Element, still: boolean) {
     l.node.classList.add('is-loose');
   });
 
+  let raf = 0;
+  const finish = () => {
+    cancelAnimationFrame(raf);
+    running.delete(block);
+    for (const l of letters) {
+      l.node.textContent = l.real;
+      l.node.style.opacity = l.node.style.width = '';
+      l.node.classList.remove('is-loose');
+    }
+  };
+  running.set(block, finish);
   const from = performance.now();
   const frame = (now: number) => {
     let busy = false;
@@ -47,12 +71,8 @@ export function morph(el: Element, still: boolean) {
       const clear = Math.min(1, t / FOCUS);
       l.node.style.opacity = clear.toFixed(2);
     }
-    if (busy) requestAnimationFrame(frame);
-    else
-      letters.forEach((l) => {
-        l.node.style.width = '';
-        l.node.classList.remove('is-loose');
-      });
+    if (busy) raf = requestAnimationFrame(frame);
+    else finish();
   };
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
 }

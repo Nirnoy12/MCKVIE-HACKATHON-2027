@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MapPin, Volume2, VolumeX } from 'lucide-react';
 import { SCHEDULE_DATA, TRACKS } from '../data/mockData';
 import { Action, Countdown, SHORT } from './shared';
+import { LogoShow } from './logo/LogoShow';
 import { SiteFooter } from './SiteFooter';
 import { createSwarm, STOPS } from './swarm';
 import './phone.css';
@@ -62,6 +63,15 @@ export default function Phone() {
   const [sound, setSound] = useState(false);
   const [beat, setBeat] = useState(0);
   const [problem, setProblem] = useState(0);
+  // The logo opens the page once a visit; a touch skips it.
+  const [opening, setOpening] = useState<'on' | 'waking' | 'skip' | 'leaving' | 'done'>(() => (sessionStorage.getItem('mckvie-seen') || location.hash ? 'done' : 'on'));
+  const wake = () => setOpening((o) => (o === 'on' ? 'waking' : o));
+  useEffect(() => {
+    if (opening !== 'leaving') return;
+    sessionStorage.setItem('mckvie-seen', '1');
+    const id = setTimeout(() => setOpening('done'), 2400);
+    return () => clearTimeout(id);
+  }, [opening]);
 
   useEffect(() => () => audio.current?.pause(), []);
   const play = (on: boolean) => {
@@ -143,12 +153,16 @@ export default function Phone() {
 
   return (
     <main className="mn mn-entered mp" ref={root}>
+      {opening !== 'done' && (
+        <div className="mp-opening" data-leaving={opening === 'leaving' || undefined} onPointerDown={() => setOpening((o) => (o === 'on' ? 'skip' : o))}>
+          <LogoShow waking={opening === 'skip' ? 'skip' : opening !== 'on'} onFormed={() => setTimeout(wake, 450)} onOpen={() => setOpening('leaving')} />
+        </div>
+      )}
       <header className="mn-bar">
         <a href="#intro" className="mn-brand">
+          <img src="/logo/logo-small.webp" width="44" height="44" alt="" />
+          <img src="/logo/college.webp" className="mn-college" width="47" height="40" alt="MCKV Institute of Engineering" />
           MCKVIE
-          <svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true">
-            <path d="m8 3-6 6 6 6M26 3l6 6-6 6M20 1l-6 16" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
         </a>
         <a href="/register" className="mn-bar-link">
           Register

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KeyEvent, type MouseEvent, type ReactNode } from 'react';
 import { MapPin, Rotate3d, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { SCHEDULE_DATA, TRACKS } from '../data/mockData';
+import { Counter } from './counter/Counter';
+import { LogoShow } from './logo/LogoShow';
 import { PageLine } from './PageLine';
 import { SiteFooter } from './SiteFooter';
 import { APPS, likeliest, OPTIONS, QUESTIONS, sentence } from './story';
@@ -176,6 +178,7 @@ function Words({ picks, onChoose, onReset }: { picks: number[]; onChoose: (i: nu
 export default function Desktop() {
   const root = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const [waking, setWaking] = useState(false);
   const [entered, setEntered] = useState(false);
   const [sound, setSound] = useState(false);
   const [picks, setPicks] = useState<number[]>([]);
@@ -188,7 +191,17 @@ export default function Desktop() {
     setMine(false);
     setPicks([]);
   };
-  const { progress, ready, step, problem, controls } = useMidnight(root, entered, picks, choose);
+  const report = useRef<(share: number) => void>(() => {});
+  const { progress, ready, step, problem, controls } = useMidnight(root, entered, picks, choose, report);
+  // The way in opens once the number stands at 100. Should it be held up, the page does not wait for it.
+  const [full, setFull] = useState(false);
+  const [counted, setCounted] = useState(false);
+  useEffect(() => {
+    if (!ready || full) return;
+    const id = setTimeout(() => setFull(true), 2500);
+    return () => clearTimeout(id);
+  }, [ready, full]);
+  const go = ready && full;
 
   // Left alone, the model writes by itself. Once the visitor chooses, it waits for them.
   useEffect(() => {
@@ -231,6 +244,10 @@ export default function Desktop() {
   };
   const enter = (withSound: boolean) => {
     if (withSound) play(true);
+    setWaking(true);
+  };
+  const open = () => {
+    if (entered) return;
     setEntered(true);
     // Linked straight to a section
     const id = location.hash.slice(1);
@@ -255,32 +272,26 @@ export default function Desktop() {
         <img src="/assets/character-solid.png" alt="" />
       </div>
 
-      <div className="mn-gate" {...inert(entered)}>
-        <svg viewBox="0 0 400 420" aria-hidden="true" style={{ '--drawn': progress } as CSSProperties}>
-          <path pathLength="1" d="M200 18C268 22 338 120 352 236c6 54-40 96-84 128M200 18C132 22 62 120 48 236c-6 54 40 96 84 128" />
-          <path pathLength="1" d="M200 92c62 0 112 58 112 128 0 66-50 116-112 116S88 286 88 220c0-70 50-128 112-128Z" />
-          <path pathLength="1" d="M194 214a48 48 0 1 1-96 0 48 48 0 0 1 96 0ZM302 214a48 48 0 1 1-96 0 48 48 0 0 1 96 0Z" />
-          <path pathLength="1" d="m132 200-14 14 14 14m28-28 14 14-14 14M240 200l-14 14 14 14m28-28 14 14-14 14" />
-          <path pathLength="1" d="M182 296h36" />
-        </svg>
-        <p className="mn-gate-name">MCKVIE Hackathon</p>
-        <div className="mn-gate-buttons">
-          <button type="button" className="mn-button" disabled={!ready} onClick={() => enter(true)}>
-            {ready ? 'Enter with sound' : `Loading ${Math.round(progress * 100)}%`}
+      <div className="mn-gate" data-waking={waking || undefined} {...inert(waking)}>
+        <LogoShow waking={waking} onOpen={open} />
+        <p className="mn-plain">MCKVIE Hackathon 2K27</p>
+        <div className="mn-gate-buttons" data-wait={!go || undefined}>
+          <button type="button" className="mn-button" disabled={!go} onClick={() => enter(true)}>
+            Enter with sound
           </button>
-          <button type="button" className="mn-quiet" disabled={!ready} onClick={() => enter(false)}>
+          <button type="button" className="mn-quiet" disabled={!go} onClick={() => enter(false)}>
             Enter without sound
           </button>
         </div>
+        {!entered && !counted && <Counter report={report} share={progress} onFull={() => setFull(true)} onLeft={() => setCounted(true)} />}
       </div>
 
       <div className="mn-page" {...inert(!entered)}>
         <header className="mn-bar">
           <a href="#intro" className="mn-brand" onClick={jump('intro')}>
+            <img src="/logo/logo-small.webp" width="48" height="48" alt="" />
+            <img src="/logo/college.webp" className="mn-college" width="52" height="44" alt="MCKV Institute of Engineering" />
             MCKVIE
-            <svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true">
-              <path d="m8 3-6 6 6 6M26 3l6 6-6 6M20 1l-6 16" fill="none" stroke="currentColor" strokeWidth="2" />
-            </svg>
           </a>
           <a href="/register" className="mn-bar-link">
             Register<span>&nbsp;your team</span>

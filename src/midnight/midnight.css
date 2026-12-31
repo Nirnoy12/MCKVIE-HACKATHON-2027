@@ -75,34 +75,57 @@
   opacity: 0;
   visibility: hidden;
 }
-.mn-gate svg {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  height: min(86vh, 760px);
-  translate: -50% -52%;
-  fill: none;
-  stroke: #8c2981;
-  stroke-width: 1;
-  stroke-linecap: round;
-  opacity: 0.75;
+.mn-logo {
+  width: min(58vh, 560px, 84vw);
+  aspect-ratio: 1;
 }
-.mn-gate path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--drawn));
-  transition: stroke-dashoffset 0.9s var(--out);
+.mn-logo img {
+  width: 100%;
+  height: 100%;
 }
-.mn-gate-name {
-  position: relative;
-  font: 400 clamp(44px, 8vw, 104px) / 1 var(--display);
-  letter-spacing: -0.015em;
+/* The logo and its flight, over everything until the page has opened */
+.mn-alive {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mn-gate[data-waking] {
+  cursor: pointer;
 }
 .mn-gate-buttons {
   position: relative;
   display: grid;
   justify-items: center;
   gap: 14px;
-  margin-top: 36px;
+  margin-top: 28px;
+  transition: opacity 0.45s, translate 0.7s var(--out);
+}
+/* The number that counts what has loaded, tight in the corner */
+.mn-count {
+  position: absolute;
+  left: clamp(8px, 1vw, 20px);
+  bottom: clamp(8px, 1vw, 20px);
+}
+.mn-count canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mn-gate-buttons[data-wait] {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 18px;
+}
+.mn-gate-buttons:not([data-wait]) {
+  transition-delay: 0.45s, 0.45s;
+}
+.mn-gate[data-waking] .mn-gate-buttons {
+  transition-delay: 0s;
+  opacity: 0;
+  translate: 0 18px;
 }
 .mn-button,
 .mn-action span {
@@ -170,19 +193,29 @@
   justify-content: space-between;
   width: min(560px, calc(100vw - 40px));
   height: 60px;
-  padding: 0 8px 0 24px;
+  padding: 0 8px 0 10px;
   border-radius: 30px;
 }
 .mn-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   min-height: 44px;
   font-size: 20px;
   letter-spacing: -0.02em;
 }
-.mn-brand svg {
-  color: var(--soft);
+.mn-brand img {
+  width: 48px;
+  height: 48px;
+}
+/* The college logo has dark lettering, so it stands on a pale lavender tile */
+.mn-brand .mn-college {
+  width: 52px;
+  height: 44px;
+  padding: 3px 4px;
+  border-radius: 12px;
+  background: #ece4f8;
+  object-fit: contain;
 }
 .mn-bar-link {
   display: flex;
@@ -546,9 +579,10 @@
   opacity: 0;
   visibility: hidden;
   translate: 0 -46%;
-  transition: opacity 0.6s, visibility 0.6s, translate 1s var(--out);
+  transition: opacity 0.18s, visibility 0.18s, translate 0.5s;
 }
 .mn-show[data-on] {
+  transition: opacity 0.6s, visibility 0.6s, translate 1s var(--out);
   opacity: 1;
   visibility: visible;
   translate: 0 -50%;
@@ -606,10 +640,10 @@
   grid-area: 1 / 1;
 }
 .mn-melt-in {
-  animation: mn-melt 0.9s both;
+  animation: mn-melt 0.7s 0.16s both;
 }
 .mn-melt-out {
-  animation: mn-melt 0.7s reverse both;
+  animation: mn-melt 0.26s reverse both;
 }
 @keyframes mn-melt {
   from {
@@ -751,9 +785,10 @@
   opacity: 0;
   visibility: hidden;
   translate: 0 28px;
-  transition: opacity 0.45s, visibility 0.45s, translate 0.8s var(--out);
+  transition: opacity 0.2s, visibility 0.2s, translate 0.4s;
 }
 .mn-day[data-on] {
+  transition: opacity 0.45s 0.18s, visibility 0.45s 0.18s, translate 0.8s 0.18s var(--out);
   opacity: 1;
   visibility: visible;
   translate: 0 0;
@@ -844,7 +879,8 @@
 .mn-footer {
   position: relative;
   z-index: 5;
-  overflow: hidden;
+  /* Its own layer and no overflow: hidden: cutting its content to round corners froze the first view of it. */
+  will-change: opacity;
   border-radius: 32px 32px 0 0;
   background: #050109;
   color: var(--fog);
@@ -952,7 +988,7 @@
   opacity: 1;
   visibility: visible;
 }
-.mn[data-flat] .mn-beat .mn-morph {
+.mn[data-flat] :is(.mn-beat, .mn-statement) .mn-morph {
   opacity: 1;
 }
 .mn[data-flat] .mn-play {
