@@ -1,22 +1,14 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, MapPin, Filter, Download, Radio } from 'lucide-react';
+import { Calendar, Filter, Download, Radio } from 'lucide-react';
 import { SCHEDULE_DATA } from '../data/mockData';
-import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
+import { ScheduleTimeline } from '../components/ScheduleTimeline';
 import { ASSETS } from '../assets';
 
 const categories = ['all', 'Ceremony', 'Hacking', 'Mentorship', 'Evaluation', 'Workshop', 'Fun'];
-
-const categoryClass = (category: string) => {
-  switch (category) {
-    case 'Ceremony': return 'chip chip--amber';
-    case 'Hacking': return 'chip chip--hot';
-    case 'Mentorship': return 'chip chip--cyan';
-    case 'Evaluation': return 'chip chip--magenta';
-    case 'Workshop': return 'chip chip--hot';
-    case 'Fun': return 'chip chip--purple';
-    default: return 'chip';
-  }
+const DAY_LABELS: Record<number, string> = {
+  0: 'Day 0 · Pre-Hackathon',
+  1: 'Day 1 · Mar 13',
 };
 
 export const Schedule: React.FC = () => {
@@ -84,7 +76,7 @@ export const Schedule: React.FC = () => {
                 className={`chip transition-all ${selectedDay === day ? '!bg-[#0F172A] !text-white !border-[#0F172A] shadow-[0_6px_16px_-4px_rgba(15,23,42,0.35)]' : 'hover:!border-[#0F172A]/40'}`}
                 aria-pressed={selectedDay === day}
               >
-                {day === 'all' ? 'All days' : day === 1 ? 'Day 1 · Mar 13' : 'Day 0 · Pre-Hackathon'}
+                {day === 'all' ? 'All days' : DAY_LABELS[day]}
               </button>
             ))}
           </div>
@@ -105,50 +97,14 @@ export const Schedule: React.FC = () => {
         </div>
 
         {/* Timeline */}
-        <div className="relative max-w-4xl mx-auto pl-8 sm:pl-12">
-          <div className="absolute left-[7px] sm:left-[11px] top-2 bottom-2 w-px bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#D97706] opacity-55" aria-hidden="true" />
+        <ScheduleTimeline items={filteredSchedule} dayLabels={DAY_LABELS} />
 
-          <div className="space-y-5">
-            {filteredSchedule.map((item, i) => {
-              const isEven = i % 2 === 0;
-              return (
-                <Reveal key={item.id} delay={(i % 3 + 1) as 1 | 2 | 3}>
-                  <article className="cyber-panel cyber-panel--flat p-5 sm:p-6">
-                    <span
-                      className={`absolute -left-[30px] sm:-left-[38px] top-8 w-3.5 h-3.5 rounded-full bg-white border-2 ${
-                        isEven
-                          ? 'border-[#2563EB] shadow-[0_0_0_4px_rgba(37,99,235,0.14)]'
-                          : 'border-[#D97706] shadow-[0_0_0_4px_rgba(217,119,6,0.16)]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`mono-label font-bold ${isEven ? 'text-[#2563EB]' : 'text-[#D97706]'}`}>DAY {item.day}</span>
-                        {item.time && <span className="chip !text-[9px]"><Clock className="w-3 h-3 text-[#475569]" /> {item.time}</span>}
-                      </div>
-                      <span className={categoryClass(item.category)}>{item.category}</span>
-                    </div>
-                    <h3 className="font-['Bricolage_Grotesque'] text-base sm:text-lg font-extrabold text-[#0B0F19] mb-2">{item.title}</h3>
-                    <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-4">{item.description}</p>
-                    {item.location && (
-                      <div className="flex items-center gap-2 pt-3 border-t border-[#E2E6EE] mono-label">
-                        <MapPin className={`w-3 h-3 ${isEven ? 'text-[#2563EB]' : 'text-[#D97706]'}`} /> {item.location}
-                      </div>
-                    )}
-                  </article>
-                </Reveal>
-              );
-            })}
+        {filteredSchedule.length === 0 && (
+          <div className="text-center py-16 cyber-panel">
+            <p className="mono-label mono-label--hot mb-2">// no matching signals</p>
+            <p className="text-sm text-[#475569]">No items found for this selection.</p>
           </div>
-
-          {filteredSchedule.length === 0 && (
-            <div className="text-center py-16 cyber-panel">
-              <p className="mono-label mono-label--hot mb-2">// no matching signals</p>
-              <p className="text-sm text-[#475569]">No items found for this selection.</p>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
