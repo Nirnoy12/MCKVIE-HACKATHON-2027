@@ -1,0 +1,85 @@
+/* The logo building itself on phones. Only transforms and opacity move. */
+.mn-form {
+  position: relative;
+  width: min(58vh, 560px, 84vw);
+  aspect-ratio: 1;
+}
+.mn-form span,
+.mn-form i {
+  position: absolute;
+  display: block;
+}
+.mn-form i {
+  inset: 0;
+  background-repeat: no-repeat;
+}
+/* Drawn from the top: a window slides down while the picture in it stays in place */
+.mn-form [data-how='draw'] {
+  overflow: hidden;
+  animation: form-window 0.95s var(--at) cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+.mn-form [data-how='draw'] i {
+  animation: form-picture 0.95s var(--at) cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+.mn-form [data-how='light'] {
+  animation: form-light 0.8s var(--at) both;
+}
+.mn-form [data-how='land'] {
+  animation: form-land 0.8s var(--at) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* The goggles switch on first */
+.mn-form b {
+  position: absolute;
+  left: 44%;
+  top: 23.5%;
+  width: 25%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(80 150 255 / 0.75), rgb(60 90 255 / 0));
+  animation: form-eyes 1.5s 0.1s linear both;
+}
+@keyframes form-window {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes form-picture {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes form-light {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes form-land {
+  from {
+    opacity: 0;
+    transform: translateY(18%) scale(1.3);
+  }
+}
+@keyframes form-eyes {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  13% {
+    opacity: 0.2;
+  }
+  20%,
+  45% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-form :is(span, i, b) {
+    animation: none !important;
+  }
+  .mn-form b {
+    display: none;
+  }
+}

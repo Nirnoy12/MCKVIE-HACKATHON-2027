@@ -5,6 +5,8 @@ import './midnight.css';
 const Desktop = lazy(() => import('./Desktop'));
 const Phone = lazy(() => import('./Phone'));
 const SMALL = '(max-width: 860px), (pointer: coarse)';
+// The phone's opening picture sets off with the page's code, not after it.
+if (matchMedia(SMALL).matches && !sessionStorage.getItem('mckvie-seen') && !location.hash) new Image().src = '/logo/layers-phone.webp';
 
 export default function Midnight() {
   const [small, setSmall] = useState(() => matchMedia(SMALL).matches);

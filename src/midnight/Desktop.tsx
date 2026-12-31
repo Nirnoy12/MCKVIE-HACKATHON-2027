@@ -5,6 +5,7 @@ import { Counter } from './counter/Counter';
 import { LogoShow } from './logo/LogoShow';
 import { PageLine } from './PageLine';
 import { SiteFooter } from './SiteFooter';
+import { createSound } from './sound';
 import { APPS, likeliest, OPTIONS, QUESTIONS, sentence } from './story';
 import { dress, useMidnight } from './useMidnight';
 import { Action, Countdown, SHORT } from './shared';
@@ -177,7 +178,7 @@ function Words({ picks, onChoose, onReset }: { picks: number[]; onChoose: (i: nu
 /** The full page, with its 3D scenes. Phones get Phone.tsx instead. */
 export default function Desktop() {
   const root = useRef<HTMLElement>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<ReturnType<typeof createSound> | null>(null);
   const [waking, setWaking] = useState(false);
   const [entered, setEntered] = useState(false);
   const [sound, setSound] = useState(false);
@@ -219,7 +220,7 @@ export default function Desktop() {
     return () => clearTimeout(id);
   }, [step, picks, mine]);
 
-  useEffect(() => () => audio.current?.pause(), []);
+  useEffect(() => () => audio.current?.dispose(), []);
 
   // Hold the page still behind the entry screen.
   useEffect(() => {
@@ -233,13 +234,9 @@ export default function Desktop() {
   }, [entered]);
 
   const play = (on: boolean) => {
-    if (on && !audio.current) {
-      audio.current = new Audio('/music.mp3');
-      audio.current.loop = true;
-      audio.current.volume = 0.35;
-    }
-    if (!on) audio.current?.pause();
-    else audio.current!.play().catch(() => setSound(false));
+    audio.current ??= createSound(false);
+    if (on) audio.current.play().catch(() => setSound(false));
+    else audio.current.stop();
     setSound(on);
   };
   const enter = (withSound: boolean) => {

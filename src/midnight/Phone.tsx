@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MapPin, Volume2, VolumeX } from 'lucide-react';
 import { SCHEDULE_DATA, TRACKS } from '../data/mockData';
 import { Action, Countdown, SHORT } from './shared';
-import { LogoShow } from './logo/LogoShow';
+import { LogoForm } from './logo/LogoForm';
+import { createSound } from './sound';
 import { SiteFooter } from './SiteFooter';
 import { createSwarm, STOPS } from './swarm';
 import './phone.css';
@@ -59,29 +60,25 @@ export default function Phone() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const track = useRef<HTMLOListElement>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const audio = useRef<ReturnType<typeof createSound> | null>(null);
   const [sound, setSound] = useState(false);
   const [beat, setBeat] = useState(0);
   const [problem, setProblem] = useState(0);
   // The logo opens the page once a visit; a touch skips it.
-  const [opening, setOpening] = useState<'on' | 'waking' | 'skip' | 'leaving' | 'done'>(() => (sessionStorage.getItem('mckvie-seen') || location.hash ? 'done' : 'on'));
-  const wake = () => setOpening((o) => (o === 'on' ? 'waking' : o));
+  const [opening, setOpening] = useState<'on' | 'leaving' | 'done'>(() => (sessionStorage.getItem('mckvie-seen') || location.hash ? 'done' : 'on'));
+  const leave = () => setOpening((o) => (o === 'on' ? 'leaving' : o));
   useEffect(() => {
     if (opening !== 'leaving') return;
     sessionStorage.setItem('mckvie-seen', '1');
-    const id = setTimeout(() => setOpening('done'), 2400);
+    const id = setTimeout(() => setOpening('done'), 700);
     return () => clearTimeout(id);
   }, [opening]);
 
-  useEffect(() => () => audio.current?.pause(), []);
+  useEffect(() => () => audio.current?.dispose(), []);
   const play = (on: boolean) => {
-    if (on && !audio.current) {
-      audio.current = new Audio('/music.mp3');
-      audio.current.loop = true;
-      audio.current.volume = 0.35;
-    }
-    if (on) audio.current!.play().catch(() => setSound(false));
-    else audio.current?.pause();
+    audio.current ??= createSound(true);
+    if (on) audio.current.play().catch(() => setSound(false));
+    else audio.current.stop();
     setSound(on);
   };
 
@@ -154,8 +151,8 @@ export default function Phone() {
   return (
     <main className="mn mn-entered mp" ref={root}>
       {opening !== 'done' && (
-        <div className="mp-opening" data-leaving={opening === 'leaving' || undefined} onPointerDown={() => setOpening((o) => (o === 'on' ? 'skip' : o))}>
-          <LogoShow waking={opening === 'skip' ? 'skip' : opening !== 'on'} onFormed={() => setTimeout(wake, 450)} onOpen={() => setOpening('leaving')} />
+        <div className="mp-opening" data-leaving={opening === 'leaving' || undefined} onPointerDown={leave}>
+          <LogoForm onDone={leave} />
         </div>
       )}
       <header className="mn-bar">
