@@ -9,6 +9,7 @@ import { SwarmOverlay } from './components/SwarmOverlay';
 import { SectionSidebar } from './components/SectionSidebar';
 import { usePageTransition, PagePixelOverlay } from './components/PagePixelTransition';
 import { Home } from './pages/Home';
+import { About } from './pages/About';
 import { Problems } from './pages/Problems';
 import { Schedule } from './pages/Schedule';
 import { Events } from './pages/Events';
@@ -35,6 +36,7 @@ const AppShell: React.FC = () => {
       <main className="flex-grow relative z-10">
         <Routes location={displayLocation}>
           <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
           <Route path="/problems" element={<Problems />} />
           <Route path="/schedule" element={<Schedule />} />
           <Route path="/events" element={<Events />} />

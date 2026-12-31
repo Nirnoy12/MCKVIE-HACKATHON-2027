@@ -46,6 +46,12 @@ function computeTimeLeft(): TimeLeft {
   };
 }
 
+const FlipClockDigit: React.FC<{ digit: string }> = ({ digit }) => (
+  <span className="home-countdown__flip-digit" aria-hidden="true">
+    {digit}
+  </span>
+);
+
 const STATS = [
   { icon: Users, value: '300+', label: 'Participants' },
   { icon: Trophy, value: '₹24k+', label: 'Prize Pool' },
@@ -137,9 +143,7 @@ export const Home: React.FC = () => {
     scrollStateRef.current.ctaExitP = p;
   }, []);
 
-  // Two-layer wrappers per card: outer = GSAP cursor parallax, inner = idle float + hover lift
-  const countdownParallaxRef = useRef<HTMLDivElement>(null);
-  const countdownFloatRef = useRef<HTMLDivElement>(null);
+  // Two-layer wrappers for the stats card: cursor parallax and idle float.
   const statsParallaxRef = useRef<HTMLDivElement>(null);
   const statsFloatRef = useRef<HTMLDivElement>(null);
 
@@ -180,16 +184,7 @@ export const Home: React.FC = () => {
           clearProps: 'transform,opacity',
         });
 
-        // Independent out-of-phase subtle floating animations for each card
-        if (countdownFloatRef.current) {
-          gsap.to(countdownFloatRef.current, {
-            y: -4.5,
-            duration: 3.9,
-            ease: 'sine.inOut',
-            yoyo: true,
-            repeat: -1,
-          });
-        }
+        // Independent subtle floating animation for the stats card.
         if (statsFloatRef.current) {
           gsap.to(statsFloatRef.current, {
             y: -5.5,
@@ -207,21 +202,7 @@ export const Home: React.FC = () => {
       return () => ctx.revert();
     }
 
-    // Card 1 (Countdown) — closer foreground plane: crisper response, slightly higher tilt
-    const cX = countdownParallaxRef.current
-      ? gsap.quickTo(countdownParallaxRef.current, 'x', { duration: 0.72, ease: 'power3.out' })
-      : null;
-    const cY = countdownParallaxRef.current
-      ? gsap.quickTo(countdownParallaxRef.current, 'y', { duration: 0.72, ease: 'power3.out' })
-      : null;
-    const cRx = countdownParallaxRef.current
-      ? gsap.quickTo(countdownParallaxRef.current, 'rotationX', { duration: 0.8, ease: 'power3.out' })
-      : null;
-    const cRy = countdownParallaxRef.current
-      ? gsap.quickTo(countdownParallaxRef.current, 'rotationY', { duration: 0.8, ease: 'power3.out' })
-      : null;
-
-    // Card 2 (Stats) — slightly deeper/lagged plane: longer inertia, distinct distance & softer angle
+    // Stats card — slightly deeper/lagged plane: longer inertia, distinct distance & softer angle
     const sX = statsParallaxRef.current
       ? gsap.quickTo(statsParallaxRef.current, 'x', { duration: 1.18, ease: 'power3.out' })
       : null;
@@ -240,12 +221,6 @@ export const Home: React.FC = () => {
       const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
       const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
 
-      // Countdown card moves smoothly with cursor (13px x 9px range, subtle 3D tilt)
-      cX?.(nx * 13);
-      cY?.(ny * 9);
-      cRy?.(nx * 3.8);
-      cRx?.(-ny * 3.2);
-
       // Stats card moves farther horizontally with gentle lag/delay & slightly distinct vertical ratio
       sX?.(nx * 19 + ny * 2.5);
       sY?.(ny * 12);
@@ -254,10 +229,6 @@ export const Home: React.FC = () => {
     };
 
     const onPointerLeave = () => {
-      cX?.(0);
-      cY?.(0);
-      cRx?.(0);
-      cRy?.(0);
       sX?.(0);
       sY?.(0);
       sRx?.(0);
@@ -431,7 +402,7 @@ export const Home: React.FC = () => {
       <div className="relative z-[20] mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pb-6 pt-28 sm:px-8 xl:px-12">
         {/* Hero Split Layout */}
         <div className="grid flex-1 grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-4">
-          {/* LEFT COLUMN: Typography, Countdown Parallax Card, CTAs, Stats Parallax Card */}
+          {/* LEFT COLUMN: Typography, Countdown HUD, CTAs, Stats Parallax Card */}
           <div
             ref={heroCopyRef}
             className="flex flex-col items-start justify-center md:col-span-7"
@@ -468,71 +439,129 @@ export const Home: React.FC = () => {
               <span className="font-semibold text-[#0B0F19]">Next-Gen AI</span> turns vision into reality — welcome to MCKVIE Hackathon 2K27.
             </p>
 
-            {/* INTERACTIVE CARD 1: STARTS + Countdown */}
-            <div
-              className="hero-reveal mt-6 w-full max-w-[468px]"
-              style={{ perspective: '950px' }}
-            >
-              <div
-                ref={countdownParallaxRef}
-                className="will-change-transform"
-                style={{ transformStyle: 'preserve-3d' }}
-              >
-                <div
-                  ref={countdownFloatRef}
-                  onMouseMove={handleCardSpot}
-                  className="group relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/96 px-6 py-5 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.06),0_14px_32px_-10px_rgba(15,23,42,0.13),0_28px_52px_-24px_rgba(37,99,235,0.12),inset_0_1px_0_#FFFFFF] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#2563EB]/45 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.09),0_26px_54px_-16px_rgba(15,23,42,0.18),0_18px_40px_-18px_rgba(37,99,235,0.2),inset_0_1px_0_#FFFFFF]"
+            {/* Circular countdown dial */}
+            <div className="hero-reveal mt-2 w-full max-w-[468px]">
+              <div className="home-countdown relative w-full">
+                <svg
+                  className="home-countdown__circuit"
+                  viewBox="0 0 480 220"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
                 >
+                  <g className="home-countdown__circuits">
+                    <path d="M0 82h74l12 12h38m-124 44h70l13-13h42M480 82h-74l-12 12h-38m124 44h-70l-13-13h-42" />
+                    <path d="M0 102h93m294 0h93M26 70h58m282 0h58M26 150h58m282 0h58" />
+                  </g>
+                  <path className="home-countdown__signal" d="M0 106h75l14-14h28m246 0h28l14 14h75" />
+                </svg>
+
+                <svg
+                  className="home-countdown__frame"
+                  viewBox="0 0 480 220"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <rect className="home-countdown__frame-track" x="8" y="8" width="464" height="204" rx="28" />
+                  <rect className="home-countdown__frame-flow" x="8" y="8" width="464" height="204" rx="28" />
+                  <rect className="home-countdown__frame-flow home-countdown__frame-flow--warm" x="15" y="15" width="450" height="190" rx="22" />
+                  <path className="home-countdown__frame-ticks" d="M36 8h32m344 0h32M472 40v22m0 96v22M36 212h32m344 0h32M8 40v22m0 96v22" />
+                </svg>
+
+                <svg
+                  className="home-countdown__dial"
+                  viewBox="0 0 480 220"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="home-countdown-bezel-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#344352" />
+                      <stop offset="50%" stopColor="#18232f" />
+                      <stop offset="100%" stopColor="#080e16" />
+                    </linearGradient>
+                    <linearGradient id="home-countdown-face-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#202c39" />
+                      <stop offset="100%" stopColor="#0d1620" />
+                    </linearGradient>
+                  </defs>
+                  <rect className="home-countdown__bezel" x="18" y="18" width="444" height="184" rx="24" />
+                  <rect className="home-countdown__face" x="26" y="26" width="428" height="168" rx="19" />
+                  <rect className="home-countdown__segment-track" x="38" y="38" width="404" height="144" rx="14" />
+                  {Array.from({ length: 60 }, (_, index) => {
+                    const side = Math.floor(index / 15);
+                    const position = (index % 15) + 0.5;
+                    const horizontalOffset = position * (392 / 15);
+                    const verticalOffset = position * (120 / 15);
+                    const points = [
+                      [44 + horizontalOffset, 40, 44 + horizontalOffset, 48],
+                      [440, 50 + verticalOffset, 432, 50 + verticalOffset],
+                      [436 - horizontalOffset, 180, 436 - horizontalOffset, 172],
+                      [40, 170 - verticalOffset, 48, 170 - verticalOffset],
+                    ][side];
+                    return (
+                      <line
+                        key={index}
+                        className={`home-countdown__segment${index < Number(timeLeft.seconds) ? ' home-countdown__segment--active' : ''}`}
+                        x1={points[0]}
+                        y1={points[1]}
+                        x2={points[2]}
+                        y2={points[3]}
+                        strokeWidth={index % 5 === 0 ? 2.4 : 1.8}
+                      />
+                    );
+                  })}
+                  <rect className="home-countdown__inner-ring" x="56" y="50" width="368" height="120" rx="12" />
+                  <g className="home-countdown__inner-flow">
+                    <rect className="home-countdown__inner-track" x="60" y="54" width="360" height="112" rx="10" />
+                  </g>
+                  <circle className="home-countdown__orbit-node" cx="60" cy="64" r="2.5" />
+                </svg>
+
+                <div className="home-countdown__content relative z-[3]">
+                  <p className="home-countdown__eyebrow">Remaining time</p>
                   <div
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{
-                      background:
-                        'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.85), rgba(37,99,235,0.06) 45%, transparent 72%)',
-                    }}
-                    aria-hidden="true"
-                  />
-
-                  <p className="relative flex items-center gap-2 font-['JetBrains_Mono'] text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#525C6D]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
-                    Starts March 13, 2027 · 10:00 AM IST
-                  </p>
-
-                  <div className="relative mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-start gap-2 sm:gap-3">
+                    className="home-countdown__readout"
+                    role="timer"
+                    aria-label={`${Number(timeLeft.days)} days, ${Number(timeLeft.hours)} hours, ${Number(timeLeft.minutes)} minutes, ${Number(timeLeft.seconds)} seconds until MCKVIE Hackathon 2K27`}
+                  >
                     {[
-                      { val: timeLeft.days, label: 'Days' },
-                      { val: timeLeft.hours, label: 'Hours' },
-                      { val: timeLeft.minutes, label: 'Minutes' },
-                      { val: timeLeft.seconds, label: 'Seconds' },
-                    ].map((unit, idx) => (
-                      <React.Fragment key={unit.label}>
-                        {idx > 0 && (
-                          <span
-                            className="pt-1 text-[22px] font-light leading-none text-[#2563EB]/45 sm:text-[26px]"
-                            aria-hidden="true"
-                          >
-                            :
-                          </span>
-                        )}
-                        <div className="flex flex-col items-start">
-                          <span
-                            className="text-[30px] font-bold leading-none tabular-nums tracking-[-0.04em] text-[#0F172A] sm:text-[36px]"
-                            style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
-                          >
-                            {unit.val}
-                          </span>
-                          <span className="mt-2 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#525C6D]">
-                            {unit.label}
+                      { val: timeLeft.days, label: 'Days', max: 100 },
+                      { val: timeLeft.hours, label: 'Hours', max: 24 },
+                      { val: timeLeft.minutes, label: 'Minutes', max: 60 },
+                      { val: timeLeft.seconds, label: 'Seconds', max: 60 },
+                    ].map((unit) => {
+                      const radius = 22;
+                      const circumference = 2 * Math.PI * radius;
+                      const progress = Math.min(Number(unit.val) / unit.max, 1);
+                      return (
+                        <div key={unit.label} className="home-countdown__unit">
+                          <svg className="home-countdown__unit-ring" viewBox="0 0 56 56" aria-hidden="true">
+                            <circle className="home-countdown__ring-track" cx="28" cy="28" r={radius} />
+                            <circle
+                              className="home-countdown__ring-progress"
+                              cx="28"
+                              cy="28"
+                              r={radius}
+                              strokeDasharray={circumference}
+                              strokeDashoffset={circumference * (1 - progress)}
+                            />
+                          </svg>
+                          <span className="home-countdown__unit-label">{unit.label}</span>
+                          <span className="home-countdown__digits" aria-hidden="true">
+                            {unit.val.split('').map((digit, digitIndex) => (
+                              <FlipClockDigit key={`${digitIndex}-${digit}`} digit={digit} />
+                            ))}
                           </span>
                         </div>
-                      </React.Fragment>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="hero-reveal mt-5 flex flex-wrap items-center gap-3.5">
+            <div className="hero-reveal mt-3 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/register"
                 className="inline-flex h-[50px] min-w-[192px] items-center justify-center gap-2 rounded-full bg-[#0F172A] px-7 text-[14px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(15,23,42,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-[0_18px_36px_-12px_rgba(37,99,235,0.5)]"
@@ -550,7 +579,7 @@ export const Home: React.FC = () => {
 
             {/* INTERACTIVE CARD 2: Stats Card */}
             <div
-              className="hero-reveal mt-6 w-full max-w-[710px]"
+              className="hero-reveal mt-4 w-full max-w-[710px]"
               style={{ perspective: '950px' }}
             >
               <div
