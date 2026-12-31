@@ -5,10 +5,12 @@ import { GRABBED, JOKES, lineFor, STORY, THROWN } from './badgeLines';
 import type { BadgeScene } from './badgeScene';
 import { profileUrl } from './profileUrl';
 
-/** Scroll while the year turns into the heading and the badges drop in, in svh. */
-const LEAD = 205;
+/** Scroll while the year turns into the heading and the badges drop in, with a short stay on the first, in svh. */
+const LEAD = 235;
 /** Scroll spent on each person, in svh. */
-const STEP = 34;
+const STEP = 30;
+/** Scroll for which the last badge stays before the page moves on, in svh. */
+const REST = 110;
 
 const smooth = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 
@@ -57,7 +59,7 @@ export const CrewBadges: React.FC<Props> = ({ members, heading, children }) => {
         box.style.setProperty('--open', text);
         box.classList.toggle('is-open', open > .6);
       }
-      scene.current?.scroll(Math.min(count - 1, Math.max(0, (y - view * LEAD / 100) / step)), open);
+      scene.current?.scroll((y - view * LEAD / 100) / step, open);
     };
     goTo.current = i => window.scrollTo({ top: top + view * LEAD / 100 + Math.min(count - 1, Math.max(0, i)) * step, behavior: 'smooth' });
     const measure = () => {
@@ -155,7 +157,7 @@ export const CrewBadges: React.FC<Props> = ({ members, heading, children }) => {
   const about = [current.name, current.role].filter(Boolean).join(', ');
 
   return (
-    <div ref={section} className="wall" style={{ height: `${100 + LEAD + STEP * (count - 1)}svh` }} role="group" aria-label="Core team members" onKeyDown={keys} onFocus={reveal}>
+    <div ref={section} className="wall" style={{ height: `${100 + LEAD + STEP * (count - 1) + REST}svh` }} role="group" aria-label="Core team members" onKeyDown={keys} onFocus={reveal}>
       <div ref={frame} className="wall__frame badges">
         {heading}
         <div className="badges__talk" aria-hidden="true" key={`${active}${left}`}>

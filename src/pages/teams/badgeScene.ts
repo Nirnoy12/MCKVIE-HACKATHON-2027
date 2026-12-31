@@ -24,6 +24,8 @@ const RIBBON = 26;
 const STRAP_W = .34;
 /** Quiet time, in ms, after which the line settles on the nearest person. */
 const SETTLE = 170;
+/** The furthest the line may trail the scroll, in people. */
+const LAG = .35;
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (x: number) => { const k = clamp(x); return k * k * (3 - 2 * k); };
@@ -312,7 +314,7 @@ export function createBadgeScene(canvas: HTMLCanvasElement, members: CrewMember[
   };
 
   let width = 1, height = 1;
-  let pos = 0, speed = 0, scrolled = 0, movedAt = 0, open = 0, wanted = 0;
+  let pos = 0, speed = 0, scrolled = 0, movedAt = 0, open = 0, wanted = 0, ended = 0;
   let alive = true, near = false, request = 0, last = 0, spare = 0, person = -1;
   let jolt = 0;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -469,7 +471,8 @@ export function createBadgeScene(canvas: HTMLCanvasElement, members: CrewMember[
     }
     const length = ropeOf(badge).length + badge.slack;
     const mine = held?.badge === badge;
-    const drag = Math.exp(-(mine ? 7 : 1.05) * STEP);
+    // At either end the swing dies down sooner, so the page never leaves mid-swing.
+    const drag = Math.exp(-(mine ? 7 : 1.05 + 5 * ended) * STEP);
     const windX = (Math.sin(time * .9 + badge.sway) * .7 + Math.sin(time * 2.1 + badge.sway * 2.3) * .3) * 2.6;
     const windZ = Math.sin(time * .7 + badge.sway * 1.6) * 2.4;
     const free = loose && loose.state !== 'hand' ? 3 : 5;
@@ -684,14 +687,21 @@ export function createBadgeScene(canvas: HTMLCanvasElement, members: CrewMember[
     const dt = last ? Math.min(.04, (now - last) / 1000) : 1 / 60;
     last = now;
     const time = now / 1000;
-    open += (wanted - open) * (1 - Math.exp(-dt * 3.4));
-    const goalFull = now - movedAt > SETTLE ? Math.round(scrolled) : linger(scrolled);
-    const ahead = goalFull - pos;
-    const reach = .8 + Math.max(0, Math.abs(ahead) - 1.5) * .3;
-    const goal = Math.abs(ahead) > reach ? pos + Math.sign(ahead) * reach : goalFull;
-    const omega = 3.4, gap = pos - goal, k = (speed + omega * gap) * dt, fall = Math.exp(-omega * dt);
-    pos = goal + (gap + k) * fall;
+    open += (wanted - open) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(wanted - open) > .3) open = wanted - Math.sign(wanted - open) * .3;
+    // The scroll itself places the line, the same way down as up. A little softness hides the steps of a wheel.
+    const exact = linger(scrolled);
+    const goalFull = now - movedAt > SETTLE ? Math.round(scrolled) : exact;
+    const omega = 9, gap = pos - goalFull, k = (speed + omega * gap) * dt, fall = Math.exp(-omega * dt);
+    pos = goalFull + (gap + k) * fall;
     speed = (speed - omega * k) * fall;
+    // That softness has a limit, and none is left once the first or last person has the stage:
+    // whatever the speed, they are in place before the page can move on.
+    const loose = LAG * (1 - ended), late = exact - pos;
+    if (ended > 0 || now - movedAt <= SETTLE) {
+      const most = loose + Math.max(0, Math.abs(late) - loose) * Math.exp(-dt * 25) * (1 - ended);
+      if (Math.abs(late) > most) pos = exact - Math.sign(late) * most;
+    }
 
     const centre = Math.round(pos);
     for (let j = -3; j <= 3; j++) {
@@ -722,7 +732,7 @@ export function createBadgeScene(canvas: HTMLCanvasElement, members: CrewMember[
       badge.slot.y += wait * wait * 9 * (FAR - badge.slot.z) / FAR;
       const { top } = ropeOf(badge);
       // Straps and cards ride with the line; only the rest of the push reaches them as a swing.
-      const carry = held?.badge === badge || badge.loose ? 0 : .9;
+      const carry = held?.badge === badge || badge.loose ? 0 : .9 + .08 * smooth(Math.abs(speed) / 7) * (1 - ended) + .1 * ended;
       const dx = badge.slot.x - t2.x, dy = badge.slot.y - t2.y, dz = badge.slot.z - t2.z;
       for (let i = 1; i < 5; i++) {
         const side = i < 3 ? (top - oldTop) * (1 - i / 3) + dy * i / 3 : dy;
@@ -806,8 +816,10 @@ export function createBadgeScene(canvas: HTMLCanvasElement, members: CrewMember[
       badges.forEach(b => { if (!Number.isNaN(b.k)) dress(b, b.k); });
       wake();
     },
-    /** `place` counts people scrolled past, `shown` runs 0 to 1 as the badges drop in. */
-    scroll(place: number, shown: number) {
+    /** `at` counts people scrolled past, beyond the last (or before the first) too; `shown` runs 0 to 1 as the badges drop in. */
+    scroll(at: number, shown: number) {
+      const place = clamp(at, 0, count - 1);
+      ended = clamp(Math.abs(at - place));
       if (place !== scrolled) movedAt = performance.now();
       scrolled = place; wanted = shown; wake();
     },
