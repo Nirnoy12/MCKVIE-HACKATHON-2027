@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { Github, Linkedin, X } from 'lucide-react';
+import { profileUrl } from './profileUrl';
 import { animate, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { CrewMember } from './crew';
 import { MemberPhoto } from './CrewCard';
@@ -25,17 +26,6 @@ const overCard = (card: DOMRect) => {
     scaleY: card.height / height,
     rotateY: -180,
   };
-};
-
-/** The URL if it points at a profile; anything empty, bare or mistyped is left out. */
-const profileUrl = (value?: string) => {
-  if (!value?.trim()) return null;
-  try {
-    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
-    return url.pathname.length > 1 ? url.href : null;
-  } catch {
-    return null;
-  }
 };
 
 interface Props {
@@ -104,7 +94,7 @@ function InkReveal({ origin, touch }: Pick<Props, 'origin'> & { touch: boolean }
         const px = x + Math.cos(angle) * distance;
         const py = y + Math.sin(angle) * distance;
         if (px < -4 || px > w + 4 || py < -4 || py > h + 4) continue;
-        ctx.strokeStyle = distance < edge ? '#FFFFFF' : lane === 3 ? '#D97706' : '#2563EB';
+        ctx.strokeStyle = distance < edge ? '#FFFFFF' : lane === 3 ? '#8FD3FF' : '#3D5FE0';
         ctx.lineWidth = (1.8 + i % 5 * 0.75) * Math.sqrt(spread);
         // Every fourth trace lands on a contact. The same contour drives
         // both ends so the circuit closes back onto the original press.

@@ -7,10 +7,10 @@ const CELL = 5;
 
 
 /** Placeholder art for members without a photo: their initials set large, printed in halftone. */
-export const placeholder = (initials: string, fill = '#000000') =>
+export const placeholder = (initials: string, fill = '#000000', paper = '#ffffff') =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="604" viewBox="0 0 560 604">
-      <rect width="560" height="604" fill="#ffffff"/>
+      <rect width="560" height="604" fill="${paper}"/>
       <text x="280" y="320" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="240" letter-spacing="-10" fill="${fill}">${initials}</text>
     </svg>`
   )}`;
@@ -41,10 +41,6 @@ const halftone = (image: HTMLImageElement, w: number, h: number) => {
   return dots;
 };
 
-// Reuse the print samples for the transition. No second readback, image
-// request or animation loop is needed for the moving portraits.
-export const impressions = new WeakMap<HTMLCanvasElement, Float32Array>();
-
 /** One static halftone print on a 2D canvas, so ten cards cost no WebGL contexts. */
 const drawDots = (canvas: HTMLCanvasElement, image: HTMLImageElement) => {
   const { clientWidth: w, clientHeight: h } = canvas;
@@ -61,18 +57,6 @@ const drawDots = (canvas: HTMLCanvasElement, image: HTMLImageElement) => {
   ctx.fillStyle = INK;
   ctx.beginPath();
   const dots = halftone(image, w, h);
-  const stage = canvas.closest('.crew-stage');
-  if (stage && dots.length) {
-    const print = new Float32Array(1100 * 3);
-    for (let i = 0; i < 1100; i++) {
-      const [x,y,r] = dots[Math.floor(i*dots.length/1100)];
-      print[3*i] = x/w - .5;
-      print[3*i+1] = y/h - .5;
-      print[3*i+2] = r / (CELL*.72);
-    }
-    impressions.set(canvas, print);
-    stage.dispatchEvent(new Event('printready'));
-  }
   for (const [x, y, r] of dots) {
     ctx.moveTo(x + r, y);
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -129,9 +113,7 @@ export const Portrait: React.FC<{ photo?: string; initials: string }> = ({ photo
       source.src = src;
       resize.observe(el);
     }, { rootMargin: '1550px' });
-    // A print can still be entirely masked when its dots are needed.
-    // Observe the unmasked spread, not the revealed part of the portrait.
-    observer.observe(el.closest('.album-row') ?? el);
+    observer.observe(el);
     return () => {
       source.onload = source.onerror = null;
       observer.disconnect();

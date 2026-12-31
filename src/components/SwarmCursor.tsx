@@ -909,6 +909,13 @@ const SwarmCursor = ({
       hovered = findTarget();
       updateAnchor(s, dt);
       setHidden(s.hideCursor && pointer.inside);
+      // Nothing to show away from a target: clear once and sleep until the pointer moves again.
+      if (s.onlyOnTargets && !hovered && presence < 0.004 && introClock >= 1) {
+        presence = 0;
+        last = 0;
+        draw();
+        return;
+      }
       stir(s, dt, ease);
       flow(s, dt);
       move(s, dt / 2, ease);
@@ -929,6 +936,7 @@ const SwarmCursor = ({
       pointer.x = x;
       pointer.y = y;
       pointer.inside = inside;
+      wake();
     };
     const onPointerDown = (event: PointerEvent) => {
       const s = settingsRef.current;

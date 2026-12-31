@@ -4,6 +4,7 @@ import { useReducedMotion } from 'motion/react';
 import { CrewMember } from './crew';
 import { CrewCard, MemberPhoto } from './CrewCard';
 import { CrewStage, Wedge } from './Chapters';
+import { CrewBadges } from './CrewBadges';
 import { useTouchDeck } from './useCinema';
 
 interface Props {
@@ -86,9 +87,11 @@ export const CrewDeck: React.FC<Props> = ({ members, openId, onOpen, animated })
     );
   }
 
-  const rows: CrewMember[][] = [];
-  for (let i = 4; i < members.length; i += 4) rows.push(members.slice(i,i+4));
   return (
-    <CrewStage groups={rows.map(row => row.map(card))}>{members.slice(0, 4).map(card)}</CrewStage>
+    <CrewStage>{heading => (
+      <CrewBadges members={members} heading={heading}>
+        {members.map(m => <li key={m.id}>{card(m)}</li>)}
+      </CrewBadges>
+    )}</CrewStage>
   );
 };
