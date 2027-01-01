@@ -6,7 +6,7 @@ import {
   Building2, Sparkles, Check, ArrowRight,
   Users, School, Globe2, Clock, Mail, Phone, Crown,
   Target, Rocket, Handshake, Quote, ShieldCheck, Clock3, FileDown, Copy,
-  Gem, Award, Medal, Shield, Minus,
+  Gem, Award, Medal, Shield, Minus, MessageCircle,
 } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
@@ -233,7 +233,7 @@ const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> 
         { clipPath: 'inset(0 100% 0 0)' },
         {
           clipPath: 'inset(0 0% 0 0)',
-          duration: 1.05,
+          duration: 1.2,
           ease: 'power2.out',
           clearProps: 'clipPath',
           scrollTrigger: {
@@ -582,8 +582,8 @@ const StaggeredLogoGrid: React.FC<{ entries: PastEntry[] }> = ({ entries }) => {
           y: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.65,
-          stagger: 0.11,
+          duration: 0.7,
+          stagger: 0.12,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
@@ -665,15 +665,23 @@ const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
 const COMPARE_FEATURES: { label: string; tiers: boolean[] }[] = [
   { label: 'Logo on front of Hackathon T-shirt', tiers: [true, true, false, false, false] },
   { label: 'Logo above event title (posters & banners)', tiers: [true, false, false, false, false] },
-  { label: 'Free stall / booth at the venue', tiers: [true, true, true, true, false] },
+  { label: 'Free stall at the venue', tiers: [true, false, false, false, false] },
   { label: 'Seminar publicity (2 days, 350 students)*', tiers: [true, false, false, false, false] },
   { label: "Domain-specific students' database", tiers: [true, false, false, false, false] },
-  { label: 'Placement-cell recruitment collaboration', tiers: [true, true, true, false, false] },
-  { label: 'VIP judging panel / keynote invite', tiers: [true, true, true, false, false] },
+  { label: 'Exclusive "Presented by" tag', tiers: [true, true, true, false, false] },
   { label: 'Branding on certificates, lanyards & kits', tiers: [true, true, true, false, false] },
   { label: 'Dedicated social media ad campaign', tiers: [true, true, true, false, false] },
+  { label: 'Placement-cell recruitment collaboration', tiers: [true, true, true, false, false] },
+  { label: 'VIP judging panel / keynote invite', tiers: [true, true, true, false, false] },
+  { label: 'Exclusive "In association with" title', tiers: [true, true, true, true, false] },
+  { label: 'Premium logo placement (larger & highlighted)', tiers: [true, true, true, true, false] },
+  { label: 'Running ads on official social handles', tiers: [true, true, true, true, false] },
+  { label: 'Promotional booth setup at the event', tiers: [true, true, true, true, false] },
   { label: 'Stage acknowledgment at ceremonies', tiers: [true, true, true, true, false] },
+  { label: '2-3 exclusive social media shoutouts', tiers: [true, true, true, true, false] },
+  { label: 'Exclusive "Brought to you by" tag', tiers: [true, true, true, true, true] },
   { label: 'Website logo & merchandise rights', tiers: [true, true, true, true, true] },
+  { label: 'Direct interaction with participants & top performers', tiers: [true, true, true, true, true] },
 ];
 
 /** Tier metadata for architectural hierarchy (no prices shown publicly). */
@@ -1010,7 +1018,8 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
 
 /* ============================================================
    ORIGIN-AWARE CONTACT CARD — clicking pops a sleek quick-action
-   bar (Call | Copy) that scales from the corner of the card.
+   bar (Call | WhatsApp | Copy) that scales from the corner of
+   the card.
    ============================================================ */
 const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = ({ name, phone, accent }) => {
   const [open, setOpen] = useState(false);
@@ -1046,6 +1055,7 @@ const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = (
     .map((w) => w[0]?.toUpperCase() ?? '')
     .join('');
   const isCobalt = accent.includes('2563EB');
+  const waNumber = phone.replace(/\D/g, '');
 
   return (
     <div
@@ -1087,21 +1097,30 @@ const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = (
         </div>
       </div>
       <div
-        className={`relative grid grid-cols-2 gap-1.5 overflow-hidden transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right ${
+        className={`relative grid grid-cols-3 gap-1.5 overflow-hidden transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right ${
           open ? 'max-h-12 mt-2 opacity-100 scale-100' : 'max-h-0 mt-0 opacity-0 scale-95 pointer-events-none'
         }`}
       >
         <a
           href={`tel:${phone.replace(/\s/g, '')}`}
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11.5px] font-semibold min-h-[38px] py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
+          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold min-h-[38px] py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
         >
           <Phone className="w-3 h-3" /> Call
+        </a>
+        <a
+          href={`https://wa.me/${waNumber}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="flex items-center justify-center gap-1 rounded-lg bg-[#25D366] text-white text-[11px] font-semibold min-h-[38px] py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#1DA851]"
+        >
+          <MessageCircle className="w-3 h-3" /> WhatsApp
         </a>
         <button
           type="button"
           onClick={handleCopy}
-          className={`flex items-center justify-center gap-1 rounded-lg border text-[11.5px] font-semibold min-h-[38px] py-1.5 transition-all duration-200 active:scale-95 ${
+          className={`flex items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold min-h-[38px] py-1.5 transition-all duration-200 active:scale-95 ${
             copied
               ? 'border-[#0D9488]/40 bg-[#F0FDFA] text-[#0D9488]'
               : 'border-[#DCE1EA] bg-white text-[#0B0F19] hover:border-[#2563EB]/40 hover:text-[#2563EB]'
@@ -1369,12 +1388,30 @@ export const Sponsors: React.FC = () => {
 
       <div className="container-x relative-z px-4 sm:px-6">
 
-        {/* ================= HERO — compact ================= */}
+        {/* ================= HERO — flagship compact console ================= */}
         <Reveal variant="scale">
-          <div className={`${GLASS} !rounded-[26px] border !border-[#DCE1EA] p-5 sm:p-7`}>
-            <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-10 items-center">
+          <div onMouseMove={handleCardSpot} className={`group ${GLASS} !rounded-[26px] border !border-[#DCE1EA] p-5 sm:p-8`}>
+            <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[46%] opacity-55"
+              style={{
+                backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1.2px)',
+                backgroundSize: '18px 18px',
+                maskImage: 'linear-gradient(to left, black 35%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to left, black 35%, transparent 100%)',
+              }}
+            />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-l border-b border-[#2563EB]/35" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 h-2.5 w-2.5 border-r border-b border-[#D97706]/35" />
+
+            <div className="relative z-10 grid lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-10 items-center">
               <Reveal variant="left" delay={1}>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_24px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] backdrop-blur-md mb-4">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white px-3.5 py-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_24px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] mb-4">
                   <span className="h-2 w-2 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
                   <span className="font-['JetBrains_Mono'] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0F19]">
                     Sponsorship 2K27
@@ -1394,7 +1431,7 @@ export const Sponsors: React.FC = () => {
                 </p>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
                   <Magnetic strength={10} className="w-full sm:w-auto">
-                    <a href="#tiers" onMouseDown={(e) => addRipple(e, 'dark')} className="btn btn--hot shimmer-btn w-full sm:w-auto justify-center relative overflow-hidden">
+                    <a href="#tiers" onMouseDown={(e) => addRipple(e, 'dark')} className="btn btn--hot shimmer-btn toggle-squash w-full sm:w-auto justify-center relative overflow-hidden">
                       <Sparkles className="w-4 h-4 text-[#F59E0B]" /> Explore packages
                     </a>
                   </Magnetic>
@@ -1405,7 +1442,7 @@ export const Sponsors: React.FC = () => {
                       rel="noopener noreferrer"
                       onMouseDown={(e) => addRipple(e, 'light')}
                       onClick={handleBrochureClick}
-                      className="btn btn--ghost shimmer-btn w-full sm:w-auto justify-center relative overflow-hidden"
+                      className="btn btn--ghost shimmer-btn toggle-squash w-full sm:w-auto justify-center relative overflow-hidden"
                     >
                       {brochureDownloaded ? (
                         <>
@@ -1419,21 +1456,13 @@ export const Sponsors: React.FC = () => {
                     </a>
                   </Magnetic>
                 </div>
-                <div className="flex flex-col gap-1.5 mt-5">
-                  {TRUST_SIGNALS.map((t, idx) => (
-                    <div key={t.label} className="flex items-center gap-2 text-xs text-[#475569]">
-                      <t.icon className={`w-3.5 h-3.5 shrink-0 ${idx === 0 ? 'text-[#2563EB]' : idx === 1 ? 'text-[#D97706]' : 'text-[#0D9488]'}`} />
-                      <span>{t.label}</span>
-                    </div>
-                  ))}
-                </div>
               </Reveal>
 
               <Reveal variant="right" delay={2}>
-                <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-3 sm:gap-3.5">
+                <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-3.5 sm:gap-4">
                   <div
                     ref={heroImgFloatRef}
-                    className="relative self-center min-[420px]:self-auto bg-white border border-[#E2E6EE] rounded-2xl overflow-hidden h-28 w-28 min-[420px]:h-32 min-[420px]:w-32 sm:h-44 sm:w-44 shrink-0 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
+                    className="relative self-center min-[420px]:self-auto rounded-2xl border border-[#E2E6EE] ring-4 ring-[#2563EB]/[0.06] bg-[linear-gradient(155deg,#FFFFFF_0%,#F1F5F9_100%)] overflow-hidden h-28 w-28 min-[420px]:h-32 min-[420px]:w-32 sm:h-44 sm:w-44 shrink-0 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF] transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
                   >
                     <img
                       src={ASSETS.mascotMinionChampion}
@@ -1442,25 +1471,73 @@ export const Sponsors: React.FC = () => {
                       loading="eager"
                     />
                   </div>
-                  <div
-                    onMouseMove={handleCardSpot}
-                    className="group relative flex-1 min-w-0 overflow-hidden rounded-2xl border border-[#1E293B] bg-[linear-gradient(135deg,#0B1220_0%,#131E33_100%)] p-4 sm:p-5 shadow-[0_14px_32px_-14px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-transform duration-[380ms] hover:-translate-y-1"
-                  >
-                    <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-2 w-2 border-l border-t border-[#38BDF8]/60" />
-                    <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b border-[#F59E0B]/60" />
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" aria-hidden="true" />
-                      <span className="font-['JetBrains_Mono'] text-[9.5px] uppercase tracking-[0.14em] text-[#38BDF8]">
-                        Event Date
-                      </span>
+                  <TiltCard max={6} className="flex-1 min-w-0">
+                    <div
+                      onMouseMove={handleCardSpot}
+                      className="relative overflow-hidden rounded-2xl border border-[#1E293B] p-[1px] shadow-[0_16px_36px_-14px_rgba(15,23,42,0.48)] transition-transform duration-[360ms] hover:-translate-y-1"
+                      style={{ background: 'linear-gradient(145deg, #1E293B 0%, #0D1524 50%, #162238 100%)' }}
+                    >
+                      <svg
+                        className="pointer-events-none absolute inset-0 hidden sm:block h-full w-full"
+                        viewBox="0 0 280 180"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="1"
+                          y="1"
+                          width="278"
+                          height="178"
+                          rx="15"
+                          fill="none"
+                          stroke="rgba(56,189,248,0.48)"
+                          strokeWidth="1.5"
+                          strokeDasharray="90 830"
+                          className="sponsor-rim-flow"
+                        />
+                      </svg>
+                      <div className="relative overflow-hidden rounded-[15px] bg-[linear-gradient(135deg,#0B1220_0%,#131E33_100%)] p-4 sm:p-5">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 opacity-[0.14]"
+                          style={{
+                            backgroundImage:
+                              'linear-gradient(to right, rgba(148,163,184,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.28) 1px, transparent 1px)',
+                            backgroundSize: '26px 26px',
+                          }}
+                        />
+                        <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-2 w-2 border-l border-t border-[#38BDF8]/65" />
+                        <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b border-[#F59E0B]/60" />
+                        <div className="relative flex items-center gap-1.5 mb-1">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" aria-hidden="true" />
+                          <span className="font-['JetBrains_Mono'] text-[9.5px] uppercase tracking-[0.14em] text-[#38BDF8]">
+                            Event Date
+                          </span>
+                        </div>
+                        <p className="relative font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-white tabular-nums">13 March</p>
+                        <p className="relative font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#94A3B8] mt-0.5">Tentative · 2027</p>
+                        <div className="relative h-px bg-white/10 my-2.5" />
+                        <p className="relative text-xs text-[#CBD5E1] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
+                      </div>
                     </div>
-                    <p className="relative font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-white tabular-nums">13 March</p>
-                    <p className="relative font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#94A3B8] mt-0.5">Tentative · 2027</p>
-                    <div className="relative h-px bg-white/10 my-2.5" />
-                    <p className="relative text-xs text-[#CBD5E1] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
-                  </div>
+                  </TiltCard>
                 </div>
               </Reveal>
+            </div>
+
+            {/* Full-width single-line trust signal bar — saves vertical space */}
+            <div className="relative z-10 mt-6 pt-4 border-t border-[#E2E6EE]/90 flex flex-col sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between gap-2.5 sm:gap-4 sm:divide-x sm:divide-[#E2E6EE]">
+              {TRUST_SIGNALS.map((t, idx) => (
+                <div
+                  key={t.label}
+                  className={`flex items-center gap-2 text-xs font-medium text-[#475569] transition-colors duration-200 hover:text-[#0B0F19] ${
+                    idx > 0 ? 'sm:pl-4' : ''
+                  }`}
+                >
+                  <t.icon className={`w-3.5 h-3.5 shrink-0 ${idx === 0 ? 'text-[#2563EB]' : idx === 1 ? 'text-[#D97706]' : 'text-[#0D9488]'}`} />
+                  <span className="whitespace-nowrap">{t.label}</span>
+                </div>
+              ))}
             </div>
           </div>
         </Reveal>
@@ -1565,40 +1642,9 @@ export const Sponsors: React.FC = () => {
           })}
         </div>
 
-        {/* ================= PAST SPONSORS — staggered one-by-one logo grid ================= */}
-        <section className="relative mt-14 sm:mt-18">
-          <SectionWatermark n="02" />
-          <Reveal variant="left">
-            <div className="relative flex items-center gap-3 mb-5 sm:mb-6">
-              <span className="chip chip--hot">Past sponsors</span>
-              <div className="h-px flex-1 bg-[#DCE1EA]" />
-            </div>
-          </Reveal>
-          <Reveal variant="up">
-            <SectionFrame>
-              <StaggeredLogoGrid entries={PAST_SPONSORS} />
-            </SectionFrame>
-          </Reveal>
-        </section>
-
-        {/* ================= PAST PARTNERS — staggered one-by-one logo grid ================= */}
-        <section className="mt-9 sm:mt-11">
-          <Reveal variant="left">
-            <div className="flex items-center gap-3 mb-5 sm:mb-6">
-              <span className="chip chip--amber">Community &amp; campus partners</span>
-              <div className="h-px flex-1 bg-[#DCE1EA]" />
-            </div>
-          </Reveal>
-          <Reveal variant="up">
-            <SectionFrame>
-              <StaggeredLogoGrid entries={PAST_PARTNERS} />
-            </SectionFrame>
-          </Reveal>
-        </section>
-
         {/* ================= SPONSORSHIP TIERS ================= */}
         <section id="tiers" className="relative mt-14 sm:mt-18 scroll-mt-24">
-          <SectionWatermark n="03" />
+          <SectionWatermark n="02" />
           <Reveal variant="up">
             <SectionHeading index="11" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
           </Reveal>
@@ -1830,6 +1876,37 @@ export const Sponsors: React.FC = () => {
           </div>
         </section>
 
+        {/* ================= PAST SPONSORS — staggered one-by-one logo grid ================= */}
+        <section className="relative mt-14 sm:mt-18">
+          <SectionWatermark n="03" />
+          <Reveal variant="left">
+            <div className="relative flex items-center gap-3 mb-5 sm:mb-6">
+              <span className="chip chip--hot">Past sponsors</span>
+              <div className="h-px flex-1 bg-[#DCE1EA]" />
+            </div>
+          </Reveal>
+          <Reveal variant="up">
+            <SectionFrame>
+              <StaggeredLogoGrid entries={PAST_SPONSORS} />
+            </SectionFrame>
+          </Reveal>
+        </section>
+
+        {/* ================= PAST PARTNERS — staggered one-by-one logo grid ================= */}
+        <section className="mt-9 sm:mt-11">
+          <Reveal variant="left">
+            <div className="flex items-center gap-3 mb-5 sm:mb-6">
+              <span className="chip chip--amber">Community &amp; campus partners</span>
+              <div className="h-px flex-1 bg-[#DCE1EA]" />
+            </div>
+          </Reveal>
+          <Reveal variant="up">
+            <SectionFrame>
+              <StaggeredLogoGrid entries={PAST_PARTNERS} />
+            </SectionFrame>
+          </Reveal>
+        </section>
+
         {/* ================= CONTACT — Split Obsidian & Porcelain Console ================= */}
         <Reveal variant="up">
           <div className="relative overflow-hidden rounded-[24px] border border-[#DCE1EA] bg-white/95 mt-12 sm:mt-14 shadow-[0_14px_38px_-16px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF]">
@@ -1900,7 +1977,7 @@ export const Sponsors: React.FC = () => {
                     Direct Coordinators
                   </span>
                   <span className="font-['JetBrains_Mono'] text-[9.5px] text-[#94A3B8]">
-                    Tap card for Call / Copy
+                    Tap card for Call / WhatsApp / Copy
                   </span>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3.5">
