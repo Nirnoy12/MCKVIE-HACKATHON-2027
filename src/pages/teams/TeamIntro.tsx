@@ -22,7 +22,7 @@ const RIM = 90;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const travel = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
-/* The look and movement follow the cursor swarm: terracotta streaks with bright heads that
+/* The look and movement follow the cursor swarm: cobalt streaks with bright heads that
    circle the mascot's outline, then split off it and settle on its surface. */
 const vertex = `
   attribute vec3 aColor;
@@ -105,8 +105,8 @@ const vertex = `
     gl_Position = vec4(screen.x / uView.x * 2.0 - 1.0, 1.0 - screen.y / uView.y * 2.0, 0.0, 1.0);
     gl_PointSize = vSize;
 
-    // The swarm's two terracottas, giving way to the mascot's own colours as each one lands.
-    vec3 swarm = mix(vec3(0.475, 0.130, 0.067), vec3(0.397, 0.153, 0.098), hash(aSeed + 9.0));
+    // The swarm's two cobalts (#2563EB, #1D4ED8, in linear light), giving way to the mascot's own colours as each one lands.
+    vec3 swarm = mix(vec3(0.019, 0.125, 0.831), vec3(0.012, 0.076, 0.687), hash(aSeed + 9.0));
     vColor = mix(swarm, aColor, landed);
     // Only some show while circling, so the ring reads as a swarm; the rest appear as they split off.
     float shown = hash(aSeed + 11.0) < 0.06 ? 0.95 : 0.0;
@@ -135,7 +135,7 @@ const fragment = `
     float stretch = vHalf / (vHalf + vRadius);
     float head = clamp((x + vHalf + vRadius) / (2.0 * (vHalf + vRadius)), 0.0, 1.0);
     cover *= mix(1.0, 0.12 + 0.88 * head * head, stretch);
-    gl_FragColor = vec4(mix(vColor, vec3(0.85, 0.35, 0.16), vLit), vAlpha * cover);
+    gl_FragColor = vec4(mix(vColor, vec3(0.040, 0.509, 0.939), vLit), vAlpha * cover);
     #include <colorspace_fragment>
   }
 `;

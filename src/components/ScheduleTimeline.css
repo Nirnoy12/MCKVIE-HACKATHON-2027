@@ -1,0 +1,378 @@
+/* Schedule timeline — scoped to the schedule page. Uses only existing MCKVIE design tokens. */
+.mckvie-timeline {
+  --mouse-x: 50%;
+  --mouse-y: 45%;
+  position: relative;
+  isolation: isolate;
+  margin-top: 2.75rem;
+  overflow-x: clip;
+}
+
+/* Original hexagonal honeycomb pattern, scaled and revealed around the pointer. */
+.mckvie-timeline__honeycomb {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(circle 400px at var(--mouse-x) var(--mouse-y), #000, transparent);
+  mask-image: radial-gradient(circle 400px at var(--mouse-x) var(--mouse-y), #000, transparent);
+}
+
+.mckvie-timeline__honeycomb svg {
+  display: block;
+}
+
+.mckvie-timeline__guide {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+  margin-bottom: 1.1rem;
+}
+
+.mckvie-timeline__guide-line {
+  margin: 0;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mckvie-timeline__guide-line b {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.mckvie-timeline__guide-hint {
+  margin: 0;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Scroll-activated progress indicator */
+.mckvie-timeline__meter {
+  position: relative;
+  z-index: 1;
+  height: 2px;
+  margin-bottom: 2.25rem;
+  background: rgba(37, 99, 235, 0.12);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.mckvie-timeline__meter-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #2563EB 0%, #D97706 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  border-radius: inherit;
+  will-change: transform;
+}
+
+.mckvie-timeline__stage-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.mckvie-timeline__route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mckvie-timeline__track {
+  stroke: rgba(37, 99, 235, 0.22);
+}
+
+.mckvie-timeline__lit {
+  filter: drop-shadow(0 0 4px rgba(37, 99, 235, 0.28));
+}
+
+.mckvie-timeline__marker-halo {
+  fill: rgba(37, 99, 235, 0.16);
+}
+
+.mckvie-timeline__marker-arrow {
+  fill: #D97706;
+  stroke: #FFFFFF;
+  stroke-width: 1;
+}
+
+.mckvie-timeline__board {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 5.25rem);
+  margin: 0;
+  padding-block: 1rem;
+  list-style: none;
+}
+
+.mckvie-timeline__stage {
+  width: min(100%, 46%);
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  transition:
+    opacity 0.65s var(--ease-reveal),
+    transform 0.65s var(--ease-reveal);
+}
+
+.mckvie-timeline__stage:nth-child(odd) {
+  align-self: flex-start;
+}
+
+.mckvie-timeline__stage:nth-child(even) {
+  align-self: flex-end;
+}
+
+.mckvie-timeline__stage[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Upcoming stages stay legible while completed/current stages take the lead. */
+.mckvie-timeline__stage-wrap[data-enhanced="true"] .mckvie-timeline__stage[data-visible="true"][data-state="upcoming"] {
+  opacity: 0.72;
+  transform: scale(0.975);
+}
+
+.mckvie-timeline__board .mckvie-timeline__card {
+  position: relative;
+  background: #FFFFFF;
+  padding: clamp(1.25rem, 2.6vw, 1.9rem);
+  border-top: 2px solid var(--line);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.3s var(--ease-enter);
+}
+
+.mckvie-timeline__stage[data-state="completed"] .mckvie-timeline__card {
+  border-top-color: var(--primary);
+}
+
+.mckvie-timeline__stage[data-state="current"] .mckvie-timeline__card {
+  border-top-color: #D97706;
+  border-color: rgba(217, 119, 6, 0.35);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.mckvie-timeline__card:hover {
+  border-color: var(--line-hot);
+  background: #FFFFFF;
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-3px);
+}
+
+.mckvie-timeline__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.mckvie-timeline__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--primary);
+  font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+
+.mckvie-timeline__badge::after {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.mckvie-timeline__stage[data-state="current"] .mckvie-timeline__badge {
+  color: #D97706;
+}
+
+.mckvie-timeline__stage[data-state="upcoming"] .mckvie-timeline__badge {
+  color: var(--muted);
+}
+
+.mckvie-timeline__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  margin-bottom: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.mckvie-timeline__day {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.09);
+  color: #1D4ED8;
+}
+
+.mckvie-timeline__date {
+  color: #B45309;
+}
+
+.mckvie-timeline__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.mckvie-timeline__title {
+  margin: 0 0 0.65rem;
+  color: #0B0F19;
+  font-family: 'Bricolage Grotesque', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.35rem, 2.4vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.mckvie-timeline__desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.mckvie-timeline__loc {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.mckvie-timeline__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 1.1rem;
+  margin: 2.5rem 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--primary);
+}
+
+.mckvie-timeline__footer span:last-child {
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  .mckvie-timeline__board {
+    gap: 2.75rem;
+  }
+
+  .mckvie-timeline__stage {
+    width: 100%;
+  }
+
+  .mckvie-timeline__stage:nth-child(odd) {
+    margin-right: 1.25rem;
+  }
+
+  .mckvie-timeline__stage:nth-child(even) {
+    margin-left: 1.25rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .mckvie-timeline {
+    margin-top: 2rem;
+  }
+
+  .mckvie-timeline__meter {
+    margin-bottom: 1.5rem;
+  }
+
+  .mckvie-timeline__board {
+    gap: 2.25rem;
+  }
+
+  .mckvie-timeline__stage:nth-child(odd),
+  .mckvie-timeline__stage:nth-child(even) {
+    margin-inline: 0;
+  }
+
+  .mckvie-timeline__card {
+    padding: 1.15rem 1.2rem;
+  }
+
+  .mckvie-timeline__title {
+    font-size: clamp(1.25rem, 5.4vw, 1.55rem);
+  }
+
+  .mckvie-timeline__desc {
+    font-size: 0.84rem;
+  }
+
+  .mckvie-timeline__footer {
+    margin-top: 2rem;
+  }
+}
+
+/* Touch / narrow devices have no hover pointer — keep a soft static honeycomb reveal. */
+@media (hover: none), (max-width: 899px) {
+  .mckvie-timeline__honeycomb {
+    -webkit-mask-image: radial-gradient(circle 520px at 50% 35%, #000, transparent);
+    mask-image: radial-gradient(circle 520px at 50% 35%, #000, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mckvie-timeline__stage,
+  .mckvie-timeline__stage-wrap[data-enhanced="true"] .mckvie-timeline__stage[data-state="upcoming"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .mckvie-timeline__meter-fill {
+    transform: scaleX(1) !important;
+  }
+
+  .mckvie-timeline__marker {
+    display: none;
+  }
+}

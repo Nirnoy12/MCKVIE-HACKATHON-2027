@@ -63,7 +63,7 @@ const Outline: React.FC<{ model: Object3D }> = ({ model }) => {
         return [((cx + Math.cos(a) * r) / size.width).toFixed(4), ((cy + Math.sin(a) * r) / size.height).toFixed(4)];
       })
       .join(' ');
-  }, [model, camera, size, gl]);
+  }, [model, camera, size.width, size.height, gl]);
   return null;
 };
 
@@ -122,14 +122,12 @@ const Mascot: React.FC<MascotProps> = ({ still, resting, onReady, poke, mood }) 
     };
   }, [gl]);
 
-  useFrame(({ viewport, setDpr }, frameDelta) => {
+  useFrame((_, frameDelta) => {
     // The second frame: the first one is on screen and its shaders are compiled.
     if (++frames.current === 2) onReady?.();
     if (still) return;
-    // CSS shrinks the hero to the margin. Avoid shading a hero-sized buffer there.
+    // The drawing buffer keeps its size while docked: resizing it froze the page mid-scroll.
     const dock = mood?.current.dock ?? 0;
-    if (dock > 0.92 && viewport.dpr > 0.75) setDpr(0.75);
-    if (dock < 0.8 && viewport.dpr < 1) setDpr(Math.min(1.5, Math.max(1, devicePixelRatio)));
     // Own clock: the canvas clock restarts at zero each time the hero scrolls back into view,
     // which turned stored times into huge bounces that threw the mascot off screen.
     const delta = Math.min(frameDelta, 1 / 30);
@@ -214,7 +212,8 @@ const HeroScene: React.FC<HeroProps> = ({ still, resting, onReady, mood }) => {
           dpr={[1, 1.5]}
           camera={HERO_CAMERA}
           // Layout size, not the on-screen box: the intro scales this canvas while it settles.
-          resize={{ offsetSize: true }}
+          // Its place on the page is not needed, so scrolling never triggers a new measurement.
+          resize={{ offsetSize: true, scroll: false }}
           frameloop={!visible ? 'never' : still ? 'demand' : 'always'}
           gl={{ alpha: true, antialias: true }}
         >

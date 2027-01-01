@@ -29,9 +29,19 @@ export default {
           DEFAULT: '#6E7785'
         }
       },
+      colors: {
+        // Dispatch Desk semantic tokens (ContactExperience design)
+        bg: '#F6F7F9',
+        surface: '#FFFFFF',
+        ink: '#0B0F19',
+        'ink-muted': '#475569',
+        'ink-subtle': '#94A3B8',
+        accent: '#2563EB',
+      },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-        mono: ['Fira Code', 'monospace'],
+        display: ['Bricolage Grotesque', 'Space Grotesk', 'sans-serif'],
+        mono: ['Fira Code', 'JetBrains Mono', 'monospace'],
       },
       animation: {
         'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',

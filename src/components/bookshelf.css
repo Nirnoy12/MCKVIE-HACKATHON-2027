@@ -1,0 +1,128 @@
+html:has(.bookshelf-reader[open], .bookshelf[data-flying="true"]) {
+  overflow: hidden;
+}
+
+.bookshelf-reader {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow-x: clip;
+  padding: 3.5rem 1rem 1rem;
+  background: transparent;
+  text-align: left;
+  overscroll-behavior: contain;
+}
+
+.bookshelf-reader[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+}
+
+.bookshelf-reader::backdrop {
+  background: rgb(15 23 42 / 76%);
+  backdrop-filter: blur(8px);
+}
+
+.bookshelf-rise {
+  --book-height: clamp(320px, 100dvh - 128px, 640px);
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--book-height);
+  max-width: 480px;
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 24%));
+}
+
+@media (min-width: 768px) {
+  .bookshelf-rise {
+    --book-height: clamp(320px, 100dvh - 128px, 740px);
+    width: calc(var(--book-height) * 1.4);
+    max-width: 100%;
+  }
+}
+
+.bookshelf-controls {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.bookshelf-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bookshelf-controls button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.bookshelf-controls button[aria-disabled="false"]:hover {
+  background: #dbeafe;
+}
+
+.bookshelf-reader p + p {
+  margin-top: 1em;
+}
+
+.bookshelf-preface {
+  container-type: size;
+  gap: min(3cqh, 1rem);
+}
+
+.bookshelf-preface p + p {
+  margin-top: 0;
+}
+
+.bookshelf-preface-title {
+  font-size: clamp(1.125rem, 6cqh, 1.875rem);
+}
+
+.bookshelf-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--secondary);
+  background: var(--surface);
+}
+
+.bookshelf-reader button:focus-visible {
+  outline-color: #60a5fa;
+}
+
+/* The site's custom cursor sits below the dialog's top layer. */
+html.has-custom-cursor .bookshelf-reader,
+html.has-custom-cursor .bookshelf-reader * {
+  cursor: auto !important;
+}
+
+html.has-custom-cursor .bookshelf-reader button,
+html.has-custom-cursor .bookshelf-reader button * {
+  cursor: pointer !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookshelf button[aria-haspopup="dialog"] {
+    transition: none;
+  }
+}

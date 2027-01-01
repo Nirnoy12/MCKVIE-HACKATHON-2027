@@ -1,11 +1,12 @@
-import React, { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Building2, Sparkles, Check, ArrowRight,
   Users, School, Globe2, Clock, Mail, Phone, Crown,
-  Target, Rocket, Handshake, Quote, ShieldCheck, Clock3, FileDown,
+  Target, Rocket, Handshake, Quote, ShieldCheck, Clock3, FileDown, Copy,
+  Gem, Award, Medal, Shield, Minus,
 } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
@@ -13,6 +14,9 @@ import { ASSETS } from '../assets';
 gsap.registerPlugin(ScrollTrigger);
 
 const GENERAL_EMAIL = 'gdgoc@mckvie.edu.in';
+const BROCHURE_FILE_ID = '16Hk9du650o3gwZhAwRHccBPGCgsI9XEd';
+const BROCHURE_VIEW_URL = `https://drive.google.com/file/d/${BROCHURE_FILE_ID}/view?usp=drivesdk`;
+const BROCHURE_DOWNLOAD_URL = `https://drive.google.com/uc?export=download&id=${BROCHURE_FILE_ID}`;
 
 const CONTACTS = [
   { name: 'Debayan Ghosh', phone: '+91 6291 873010' },
@@ -159,7 +163,8 @@ const CUSTOM_TIERS = [
 ];
 
 /* ============================================================
-   BIDIRECTIONAL SCROLL REVEAL — GSAP ScrollTrigger
+   SCROLL REVEAL — GPU-only transform + opacity (zero blur filter)
+   for locked 60-120fps on desktop and mobile.
    ============================================================ */
 type RevealVariant = 'up' | 'left' | 'right' | 'scale';
 
@@ -174,35 +179,30 @@ const Reveal: React.FC<{
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const from: gsap.TweenVars =
-      variant === 'left' ? { x: -46, opacity: 0 }
-      : variant === 'right' ? { x: 46, opacity: 0 }
-      : variant === 'scale' ? { scale: 0.93, opacity: 0 }
-      : { y: 38, opacity: 0 };
+      variant === 'left' ? { x: -32, opacity: 0 }
+      : variant === 'right' ? { x: 32, opacity: 0 }
+      : variant === 'scale' ? { scale: 0.96, opacity: 0 }
+      : { y: 26, opacity: 0 };
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        from,
-        {
-          x: 0,
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.75,
-          delay: delay * 0.07,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            end: 'bottom 10%',
-            toggleActions: 'play reverse play reverse',
-          },
-        }
-      );
+      gsap.fromTo(el, from, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.72,
+        delay: Math.min(delay, 5) * 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          once: true,
+        },
+      });
     });
     return () => ctx.revert();
   }, [variant, delay]);
@@ -214,7 +214,7 @@ const Reveal: React.FC<{
   );
 };
 
-/** Headline with a left-to-right "ink reveal" sweep, tied to bidirectional scroll trigger. */
+/** Headline with a left-to-right "ink reveal" sweep (GPU clip-path, wraps cleanly on mobile). */
 const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef<HTMLSpanElement>(null);
@@ -223,24 +223,23 @@ const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> 
     const wrap = wrapRef.current;
     const ink = inkRef.current;
     if (!wrap || !ink) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      gsap.set(ink, { width: '100%' });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(ink, { clipPath: 'inset(0 0% 0 0)' });
       return;
     }
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ink,
-        { width: '0%' },
+        { clipPath: 'inset(0 100% 0 0)' },
         {
-          width: '100%',
-          duration: 1.1,
+          clipPath: 'inset(0 0% 0 0)',
+          duration: 1.05,
           ease: 'power2.out',
+          clearProps: 'clipPath',
           scrollTrigger: {
             trigger: wrap,
-            start: 'top 85%',
-            end: 'bottom 15%',
-            toggleActions: 'play reverse play reverse',
+            start: 'top 90%',
+            once: true,
           },
         }
       );
@@ -251,15 +250,20 @@ const SweepHeading: React.FC<{ children: React.ReactNode; className?: string }> 
   return (
     <div ref={wrapRef} className={`relative inline-block ${className}`}>
       <span aria-hidden className="text-[#CBD5E1]">{children}</span>
-      <span ref={inkRef} className="absolute inset-0 overflow-hidden whitespace-nowrap text-[#0B0F19]" style={{ width: 0 }}>
+      <span ref={inkRef} className="absolute inset-0 text-[#0B0F19]">
         {children}
       </span>
     </div>
   );
 };
 
-/** Cursor-spotlight tracker */
+const IS_FINE_POINTER = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/** Cursor-spotlight tracker (desktop hover pointers only — zero cost on mobile). */
 const handleCardSpot = (e: React.MouseEvent<HTMLDivElement>) => {
+  if (e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType !== 'mouse') return;
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
   el.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -267,60 +271,353 @@ const handleCardSpot = (e: React.MouseEvent<HTMLDivElement>) => {
 };
 
 const spotlightGlow =
-  "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100";
+  "pointer-events-none absolute inset-0 hidden sm:block opacity-0 transition-opacity duration-[320ms] group-hover:opacity-100";
 const spotlightStyle = {
-  background: 'radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.85), rgba(37,99,235,0.05) 46%, transparent 72%)',
+  background: 'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.9), rgba(37,99,235,0.05) 48%, transparent 74%)',
 };
 
-/** Glass card — crisp porcelain glass with 3-layer optical shadow elevation. */
+/** Crisp porcelain card — zero expensive backdrop-blur stacking over fixed layers. */
 const GLASS =
-  'relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/96 backdrop-blur-xl shadow-[0_2px_5px_-1px_rgba(15,23,42,0.05),0_14px_32px_-10px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF,inset_0_-1px_0_rgba(15,23,42,0.04)] transition-[border-color,box-shadow,background-color,transform] duration-300 hover:border-[#2563EB]/38 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_26px_54px_-14px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF]';
+  'relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white shadow-[0_2px_5px_-1px_rgba(15,23,42,0.05),0_12px_28px_-10px_rgba(15,23,42,0.10),inset_0_1px_0_#FFFFFF] transition-[border-color,box-shadow,transform] duration-[320ms] hover:border-[#2563EB]/40 hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_22px_44px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF]';
+
+/* ============================================================
+   POND RIPPLE — polarity-aware expanding ripple from click point.
+   Dark buttons get a soft translucent white ripple; light buttons
+   get a subtle cool cobalt ripple. Slowed ~18% for a calmer feel.
+   ============================================================ */
+const addRipple = (e: React.MouseEvent<HTMLElement>, tone: 'light' | 'dark' = 'dark') => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 2.2;
+  const span = document.createElement('span');
+  Object.assign(span.style, {
+    position: 'absolute',
+    left: `${e.clientX - rect.left - size / 2}px`,
+    top: `${e.clientY - rect.top - size / 2}px`,
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: '9999px',
+    background: tone === 'light' ? 'rgba(37, 99, 235, 0.14)' : 'rgba(255, 255, 255, 0.34)',
+    pointerEvents: 'none',
+    transform: 'scale(0)',
+    opacity: '1',
+    zIndex: '0',
+    transition: 'transform 0.78s cubic-bezier(0.16,1,0.3,1), opacity 0.78s ease-out',
+  } as CSSStyleDeclaration);
+  const computed = window.getComputedStyle(el);
+  if (computed.position === 'static') el.style.position = 'relative';
+  el.style.overflow = 'hidden';
+  el.appendChild(span);
+  requestAnimationFrame(() => {
+    span.style.transform = 'scale(1)';
+    span.style.opacity = '0';
+  });
+  window.setTimeout(() => span.remove(), 820);
+};
+
+/* ============================================================
+   MAGNETIC BUTTON — weighted pull toward cursor, softened &
+   slowed ~18% so it glides like brushed aluminum.
+   ============================================================ */
+const Magnetic: React.FC<{ children: React.ReactNode; strength?: number; className?: string }> = ({
+  children,
+  strength = 10,
+  className = '',
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !IS_FINE_POINTER() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const x = gsap.quickTo(el, 'x', { duration: 0.48, ease: 'power3.out' });
+    const y = gsap.quickTo(el, 'y', { duration: 0.48, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      const relX = e.clientX - (r.left + r.width / 2);
+      const relY = e.clientY - (r.top + r.height / 2);
+      x((relX / r.width) * strength);
+      y((relY / r.height) * strength);
+    };
+    const onLeave = () => {
+      x(0);
+      y(0);
+    };
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [strength]);
+
+  return (
+    <div ref={ref} className={`inline-block ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+/* ============================================================
+   VELOCITY TILT — desktop hover pointers only (zero cost on mobile).
+   ============================================================ */
+const TiltCard: React.FC<{ children: React.ReactNode; className?: string; max?: number }> = ({
+  children,
+  className = '',
+  max = 5,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const glareRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    const glare = glareRef.current;
+    if (!el || !IS_FINE_POINTER() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.set(el, { transformPerspective: 800 });
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.56, ease: 'power3.out' });
+    const ry = gsap.quickTo(el, 'rotationY', { duration: 0.56, ease: 'power3.out' });
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      rx(-py * max);
+      ry(px * max);
+      if (glare) {
+        glare.style.setProperty('--gx', `${(px + 0.5) * 100}%`);
+        glare.style.setProperty('--gy', `${(py + 0.5) * 100}%`);
+        glare.style.opacity = '1';
+      }
+    };
+    const onLeave = () => {
+      rx(0);
+      ry(0);
+      if (glare) glare.style.opacity = '0';
+    };
+    el.addEventListener('pointermove', onMove, { passive: true });
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [max]);
+
+  return (
+    <div ref={ref} className={`relative ${className}`}>
+      {children}
+      <div
+        ref={glareRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden sm:block rounded-2xl transition-opacity duration-400"
+        style={{
+          opacity: 0,
+          background: 'radial-gradient(200px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.42), transparent 68%)',
+        }}
+      />
+    </div>
+  );
+};
+
+/* ============================================================
+   BUTTON → PROGRESS + LOADING SHIMMER — redirect buttons sweep
+   a subtle diagonal sheen on hover, then fill a smooth progress
+   bar + bottom Cobalt hairline before navigating.
+   ============================================================ */
+const ProgressLink: React.FC<{
+  to: string;
+  className?: string;
+  tone?: 'light' | 'dark';
+  children: React.ReactNode;
+}> = ({ to, className = '', tone = 'light', children }) => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const fillRef = useRef<HTMLSpanElement>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (loading) return;
+    addRipple(e, tone);
+    setLoading(true);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !fillRef.current) {
+      navigate(to);
+      return;
+    }
+    if (lineRef.current) {
+      gsap.fromTo(lineRef.current, { width: '0%' }, { width: '100%', duration: 0.74, ease: 'power2.inOut' });
+    }
+    gsap.fromTo(
+      fillRef.current,
+      { width: '0%' },
+      { width: '100%', duration: 0.74, ease: 'power2.inOut', onComplete: () => navigate(to) }
+    );
+  };
+
+  return (
+    <button type="button" onClick={handleClick} className={`shimmer-btn relative overflow-hidden ${className}`}>
+      <span
+        ref={fillRef}
+        className={`absolute inset-y-0 left-0 z-[1] ${tone === 'dark' ? 'bg-white/15' : 'bg-[#2563EB]/10'}`}
+        style={{ width: 0 }}
+        aria-hidden="true"
+      />
+      <span
+        ref={lineRef}
+        className={`absolute bottom-0 left-0 h-[2px] z-[2] ${tone === 'dark' ? 'bg-[#F59E0B]' : 'bg-[#2563EB]'}`}
+        style={{ width: 0 }}
+        aria-hidden="true"
+      />
+      <span className="relative z-[3] inline-flex items-center justify-center gap-1.5">
+        {loading ? (
+          <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />
+        ) : (
+          children
+        )}
+      </span>
+    </button>
+  );
+};
 
 /* ============================================================
    REUSABLE: recessed brushed-platinum architectural frame
+   (subtle skeuomorphic bevel + machined corner rivets)
    ============================================================ */
 const SectionFrame: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <div
-    className={`relative rounded-[26px] border border-[#DCE1EA] bg-[#EEF1F6]/85 backdrop-blur-xl p-5 sm:p-7 overflow-hidden shadow-[inset_0_2px_6px_rgba(15,23,42,0.06),0_16px_40px_-26px_rgba(15,23,42,0.12)] ${className}`}
+    className={`relative rounded-[22px] sm:rounded-[26px] border border-[#DCE1EA] bg-[#EEF1F6] p-3.5 sm:p-6 overflow-hidden shadow-[inset_0_2px_7px_rgba(15,23,42,0.06),inset_0_-1px_0_rgba(255,255,255,0.85),0_14px_32px_-22px_rgba(15,23,42,0.12)] ${className}`}
     style={{
-      backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1.4px)',
+      backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1.3px)',
       backgroundSize: '16px 16px',
     }}
   >
-    <span className="absolute top-3.5 left-3.5 w-2 h-2 rounded-full bg-[#2563EB]/55" />
-    <span className="absolute top-3.5 right-3.5 w-2 h-2 rounded-full bg-[#D97706]/55" />
-    <span className="absolute bottom-3.5 left-3.5 w-2 h-2 rounded-full bg-[#D97706]/55" />
-    <span className="absolute bottom-3.5 right-3.5 w-2 h-2 rounded-full bg-[#2563EB]/55" />
+    <span className="absolute top-3.5 left-3.5 w-2 h-2 rounded-full bg-[#2563EB]/55 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_1px_2px_rgba(15,23,42,0.25)]" />
+    <span className="absolute top-3.5 right-3.5 w-2 h-2 rounded-full bg-[#D97706]/55 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_1px_2px_rgba(15,23,42,0.25)]" />
+    <span className="absolute bottom-3.5 left-3.5 w-2 h-2 rounded-full bg-[#D97706]/55 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_1px_2px_rgba(15,23,42,0.25)]" />
+    <span className="absolute bottom-3.5 right-3.5 w-2 h-2 rounded-full bg-[#2563EB]/55 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_1px_2px_rgba(15,23,42,0.25)]" />
     <div className="relative z-10">{children}</div>
   </div>
 );
 
-/* ============================================================
-   REUSABLE: logo-only grid card
-   ============================================================ */
-const GridLogoCard: React.FC<{ entry: PastEntry }> = ({ entry }) => (
-  <div
-    onMouseMove={handleCardSpot}
-    className={`group ${GLASS} h-28 sm:h-32 flex items-center justify-center p-5 hover:-translate-y-1.5`}
+/** Large faint watermark number behind a section heading — editorial-style visual hierarchy. */
+const SectionWatermark: React.FC<{ n: string }> = ({ n }) => (
+  <span
+    aria-hidden="true"
+    className="pointer-events-none select-none absolute -top-6 sm:-top-10 left-1/2 -translate-x-1/2 font-['Bricolage_Grotesque'] font-extrabold text-[#0F172A]/[0.045] text-[6rem] sm:text-[9rem] leading-none"
   >
-    <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-    {entry.logo ? (
-      <img
-        src={entry.logo}
-        alt={`${entry.name} logo`}
-        className="relative max-h-16 sm:max-h-20 max-w-[84%] object-contain transition-transform duration-300 group-hover:scale-[1.05]"
-        style={entry.boost ? { transform: `scale(${entry.boost})` } : undefined}
-        loading="lazy"
-      />
-    ) : (
-      <span className="relative text-sm font-semibold text-[#0B0F19] text-center px-2">{entry.name}</span>
-    )}
-  </div>
+    {n}
+  </span>
 );
 
-/** Scroll-triggered count-up for the metric numbers */
+/* ============================================================
+   REUSABLE: logo-only grid card — glass surface, skeleton
+   handoff shimmer, velocity tilt + subtle partner name caption
+   on hover.
+   ============================================================ */
+const GridLogoCard: React.FC<{ entry: PastEntry; index: number }> = ({ entry, index }) => {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <TiltCard max={5}>
+      <div
+        onMouseMove={handleCardSpot}
+        className={`group ${GLASS} h-28 sm:h-32 flex flex-col items-center justify-center p-5 hover:-translate-y-1.5`}
+      >
+        <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+        <span className="pointer-events-none absolute top-2.5 right-3 font-['JetBrains_Mono'] text-[10px] font-semibold text-[#94A3B8] opacity-0 transition-opacity duration-300 group-hover:opacity-100 tabular-nums">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        {entry.logo ? (
+          <>
+            {!loaded && (
+              <div
+                className="absolute inset-4 rounded-md bg-[length:200%_100%]"
+                style={{
+                  backgroundImage: 'linear-gradient(90deg, rgba(226,230,238,0.45) 25%, rgba(255,255,255,0.92) 50%, rgba(226,230,238,0.45) 75%)',
+                  animation: 'skeleton-shimmer 1.75s ease-in-out infinite',
+                }}
+                aria-hidden="true"
+              />
+            )}
+            <img
+              src={entry.logo}
+              alt={`${entry.name} logo`}
+              onLoad={() => setLoaded(true)}
+              className={`relative max-h-14 sm:max-h-[74px] max-w-[82%] object-contain transition-all duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.05] ${loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.95]'}`}
+              style={entry.boost ? { transform: `scale(${entry.boost})` } : undefined}
+              loading="lazy"
+            />
+          </>
+        ) : (
+          <span className="relative text-sm font-semibold text-[#0B0F19] text-center px-2">{entry.name}</span>
+        )}
+        <span className="pointer-events-none absolute inset-x-2.5 bottom-2 truncate text-center text-[10px] font-medium text-[#475569] opacity-0 translate-y-1.5 transition-all duration-[380ms] ease-out group-hover:opacity-100 group-hover:translate-y-0">
+          {entry.name}
+        </span>
+      </div>
+    </TiltCard>
+  );
+};
+
+/* ============================================================
+   STAGGERED LOGO GRID — one single ScrollTrigger coordinates
+   every card so Past Sponsors & Partners appear cleanly
+   one by one in a calm, deliberate wave.
+   ============================================================ */
+const StaggeredLogoGrid: React.FC<{ entries: PastEntry[] }> = ({ entries }) => {
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const items = Array.from(grid.querySelectorAll<HTMLElement>('[data-logo-item]'));
+    if (!items.length) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        items,
+        { y: 24, scale: 0.96, opacity: 0 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.11,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: grid,
+            start: 'top 90%',
+            once: true,
+          },
+        }
+      );
+    }, grid);
+    return () => ctx.revert();
+  }, [entries]);
+
+  return (
+    <div ref={gridRef} className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
+      {entries.map((entry, i) => (
+        <div key={entry.id} data-logo-item>
+          <GridLogoCard entry={entry} index={i} />
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/**
+ * Count-up for the metric numbers — fires once when the number scrolls into view.
+ * Deliberately uses its own IntersectionObserver instead of ScrollTrigger: ScrollTrigger
+ * caches trigger positions at creation time, and images/logos loading further down the
+ * page can shift things enough that the cached position goes stale, making the count
+ * appear to "already be done" by the time it's visible. IntersectionObserver re-checks
+ * the real, current position on every scroll tick, so it isn't affected by that at all.
+ */
 const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -333,125 +630,662 @@ const CountUpStat: React.FC<{ value: string }> = ({ value }) => {
     }
     const [, prefix, numStr, suffix] = match;
     const target = parseInt(numStr, 10);
-    const counter = { val: 0 };
     el.textContent = `${prefix}0${suffix}`;
 
-    const ctx = gsap.context(() => {
-      gsap.to(counter, {
-        val: target,
-        duration: 1.6,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 90%',
-          toggleActions: 'play none none none',
-        },
-        onUpdate: () => {
-          el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
-        },
-      });
-    });
-    return () => ctx.revert();
+    let played = false;
+    let tween: gsap.core.Tween | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || played) return;
+        played = true;
+        const counter = { val: 0 };
+        tween = gsap.to(counter, {
+          val: target,
+          duration: 1.95,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
+          },
+        });
+        observer.disconnect();
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      tween?.kill();
+    };
   }, [value]);
 
-  return (
-    <p ref={ref} className="relative font-['Bricolage_Grotesque'] text-2xl sm:text-3xl font-extrabold text-[#0B0F19]">
-      {value}
-    </p>
-  );
+  return <span ref={ref}>{value}</span>;
 };
 
-/** Tier accent mapping */
-const TIER_STYLES: Record<string, { bar: string; check: string; eyebrow: string; hover: string }> = {
+const COMPARE_FEATURES: { label: string; tiers: boolean[] }[] = [
+  { label: 'Logo on front of Hackathon T-shirt', tiers: [true, true, false, false, false] },
+  { label: 'Logo above event title (posters & banners)', tiers: [true, false, false, false, false] },
+  { label: 'Free stall / booth at the venue', tiers: [true, true, true, true, false] },
+  { label: 'Seminar publicity (2 days, 350 students)*', tiers: [true, false, false, false, false] },
+  { label: "Domain-specific students' database", tiers: [true, false, false, false, false] },
+  { label: 'Placement-cell recruitment collaboration', tiers: [true, true, true, false, false] },
+  { label: 'VIP judging panel / keynote invite', tiers: [true, true, true, false, false] },
+  { label: 'Branding on certificates, lanyards & kits', tiers: [true, true, true, false, false] },
+  { label: 'Dedicated social media ad campaign', tiers: [true, true, true, false, false] },
+  { label: 'Stage acknowledgment at ceremonies', tiers: [true, true, true, true, false] },
+  { label: 'Website logo & merchandise rights', tiers: [true, true, true, true, true] },
+];
+
+/** Tier metadata for architectural hierarchy (no prices shown publicly). */
+const TIER_META: Record<
+  string,
+  {
+    index: string;
+    pill: string;
+    icon: React.FC<{ className?: string }>;
+    bar: string;
+    surface: string;
+    halo: string;
+    tick: string;
+    tileBg: string;
+    checkBg: string;
+    check: string;
+    eyebrow: string;
+    hover: string;
+    medallionBg: string;
+    medallionRing: string;
+    iconColor: string;
+    pillClass: string;
+    btnHover: string;
+  }
+> = {
   diamond: {
-    bar: 'from-[#2563EB] to-[#0EA5E9]',
+    index: '02',
+    pill: 'Presented by · T-shirt',
+    icon: Gem,
+    bar: 'from-[#0F172A] via-[#2563EB] to-[#38BDF8]',
+    surface: 'bg-[linear-gradient(155deg,#F2F7FF_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#2563EB]/15',
+    tick: 'border-[#2563EB]/45',
+    tileBg: 'border-[#DBEAFE]/80 bg-[#F8FBFF]/80 group-hover:border-[#BFDBFE]',
+    checkBg: 'bg-[#EFF6FF] text-[#2563EB]',
     check: 'text-[#2563EB]',
     eyebrow: 'text-[#2563EB]',
     hover: 'hover:border-[#2563EB]/45',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 65%, #DBEAFE 100%)',
+    medallionRing: 'ring-[#2563EB]/15',
+    iconColor: 'text-[#2563EB]',
+    pillClass: 'border-[#2563EB]/25 bg-[#EFF6FF] text-[#1D4ED8]',
+    btnHover: 'hover:!border-[#2563EB] hover:!bg-[#2563EB] hover:!text-white',
   },
   gold: {
-    bar: 'from-[#D97706] to-[#F59E0B]',
+    index: '03',
+    pill: 'Judging · Ad Campaign',
+    icon: Award,
+    bar: 'from-[#92400E] via-[#D97706] to-[#F59E0B]',
+    surface: 'bg-[linear-gradient(155deg,#FFFBF0_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#F59E0B]/15',
+    tick: 'border-[#D97706]/45',
+    tileBg: 'border-[#FDE68A]/70 bg-[#FFFDF7]/85 group-hover:border-[#FCD34D]',
+    checkBg: 'bg-[#FFFBEB] text-[#D97706]',
     check: 'text-[#D97706]',
-    eyebrow: 'text-[#D97706]',
+    eyebrow: 'text-[#B45309]',
     hover: 'hover:border-[#D97706]/50',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 65%, #FEF3C7 100%)',
+    medallionRing: 'ring-[#D97706]/15',
+    iconColor: 'text-[#D97706]',
+    pillClass: 'border-[#D97706]/25 bg-[#FFFBEB] text-[#B45309]',
+    btnHover: 'hover:!border-[#D97706] hover:!bg-[#D97706] hover:!text-white',
   },
   silver: {
-    bar: 'from-[#475569] to-[#94A3B8]',
+    index: '04',
+    pill: 'In association with',
+    icon: Medal,
+    bar: 'from-[#334155] via-[#64748B] to-[#94A3B8]',
+    surface: 'bg-[linear-gradient(155deg,#F4F6FA_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#64748B]/15',
+    tick: 'border-[#64748B]/40',
+    tileBg: 'border-[#E2E8F0] bg-[#F8FAFC]/85 group-hover:border-[#CBD5E1]',
+    checkBg: 'bg-[#F1F5F9] text-[#334155]',
     check: 'text-[#475569]',
     eyebrow: 'text-[#475569]',
     hover: 'hover:border-[#64748B]/45',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 65%, #E2E8F0 100%)',
+    medallionRing: 'ring-[#64748B]/15',
+    iconColor: 'text-[#334155]',
+    pillClass: 'border-[#CBD5E1] bg-[#F8FAFC] text-[#334155]',
+    btnHover: 'hover:!border-[#0F172A] hover:!bg-[#0F172A] hover:!text-white',
   },
   bronze: {
-    bar: 'from-[#B45309] to-[#EA580C]',
+    index: '05',
+    pill: 'Brought to you by',
+    icon: Shield,
+    bar: 'from-[#7C2D12] via-[#B45309] to-[#EA580C]',
+    surface: 'bg-[linear-gradient(155deg,#FFF7F0_0%,#FFFFFF_48%,#FFFFFF_100%)]',
+    halo: 'bg-[#EA580C]/10',
+    tick: 'border-[#B45309]/40',
+    tileBg: 'border-[#FED7AA]/70 bg-[#FFF9F5]/85 group-hover:border-[#FDBA74]',
+    checkBg: 'bg-[#FFF7ED] text-[#B45309]',
     check: 'text-[#B45309]',
-    eyebrow: 'text-[#B45309]',
+    eyebrow: 'text-[#9A3412]',
     hover: 'hover:border-[#B45309]/45',
+    medallionBg: 'linear-gradient(135deg, #FFFFFF 0%, #FFF7ED 65%, #FFEDD5 100%)',
+    medallionRing: 'ring-[#B45309]/15',
+    iconColor: 'text-[#B45309]',
+    pillClass: 'border-[#FDBA74]/50 bg-[#FFF7ED] text-[#9A3412]',
+    btnHover: 'hover:!border-[#B45309] hover:!bg-[#B45309] hover:!text-white',
   },
 };
 
-const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean }> = ({ tier, flagship, compact }) => {
+const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean; side?: 'left' | 'right' | 'rise' }> = ({ tier, flagship, compact, side }) => {
   if (flagship) {
     return (
-      <div onMouseMove={handleCardSpot} className={`group ${GLASS} !rounded-[26px] border-2 !border-[#0F172A]/25 p-5 sm:p-8 hover:-translate-y-1.5`}>
-        <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#F59E0B]" aria-hidden="true" />
-        <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-        <span className="absolute top-0 right-0 bg-[#0F172A] text-[#F59E0B] text-[10px] font-['JetBrains_Mono'] font-bold tracking-widest uppercase px-3 sm:px-4 py-1 sm:py-1.5 rounded-bl-xl rounded-tr-[22px] z-10">
-          Flagship
-        </span>
-        <div className="relative z-10 flex flex-col md:flex-row gap-5 sm:gap-6 md:items-center pt-3">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#0F172A] ring-1 ring-[#F59E0B]/35 flex items-center justify-center shrink-0 shadow-[0_8px_20px_-6px_rgba(15,23,42,0.45)] transition-transform duration-300 group-hover:scale-105">
-            <Crown className="w-6 h-6 sm:w-7 sm:h-7 text-[#F59E0B]" />
+      <div
+        data-tier-card="flagship"
+        onMouseMove={handleCardSpot}
+        className="group relative overflow-hidden rounded-[24px] sm:rounded-[28px] border border-[#1E293B] p-[1px] shadow-[0_16px_40px_-18px_rgba(15,23,42,0.52),0_2px_8px_rgba(15,23,42,0.16)]"
+        style={{
+          background: 'linear-gradient(145deg, #1E293B 0%, #0D1524 45%, #162238 100%)',
+        }}
+      >
+        {/* Subtle orbiting architectural Cobalt signal line along outer rim (hidden on mobile for 60fps) */}
+        <svg
+          className="pointer-events-none absolute inset-0 hidden sm:block h-full w-full"
+          viewBox="0 0 1200 420"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="1"
+            y="1"
+            width="1198"
+            height="418"
+            rx="27"
+            fill="none"
+            stroke="rgba(56,189,248,0.45)"
+            strokeWidth="1.5"
+            strokeDasharray="160 1100"
+            className="sponsor-rim-flow"
+          />
+        </svg>
+
+        <div className="relative overflow-hidden rounded-[23px] sm:rounded-[27px] bg-[linear-gradient(135deg,#0B1220_0%,#111C30_52%,#0F172A_100%)] p-5 sm:p-8 lg:p-10">
+          {/* Precision architectural grid + lightweight radial glows (zero GPU blur cost) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.14]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(148,163,184,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.28) 1px, transparent 1px)',
+              backgroundSize: '44px 44px',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 92% 8%, rgba(37,99,235,0.24), transparent 44%), radial-gradient(circle at 6% 96%, rgba(245,158,11,0.14), transparent 40%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden sm:block opacity-0 transition-opacity duration-[360ms] group-hover:opacity-100"
+            style={{
+              background:
+                'radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(56,189,248,0.11), transparent 65%)',
+            }}
+          />
+          {/* Corner ticks */}
+          <span aria-hidden="true" className="pointer-events-none absolute top-4 left-4 h-3 w-3 border-l border-t border-[#38BDF8]/60" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-4 right-4 h-3 w-3 border-r border-t border-[#F59E0B]/60" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 h-3 w-3 border-l border-b border-[#F59E0B]/50" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-r border-b border-[#38BDF8]/50" />
+
+          {/* Header row */}
+          <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-4 sm:gap-5">
+              <div
+                data-tier-crown
+                className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl border border-[#F59E0B]/35 bg-[linear-gradient(135deg,#1E293B_0%,#0F172A_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_28px_-8px_rgba(245,158,11,0.35)] transition-transform duration-300 group-hover:scale-105"
+              >
+                <Crown className="h-7 w-7 sm:h-8 sm:w-8 text-[#F59E0B]" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.16em] text-[#38BDF8]">
+                    01 // Exclusive Flagship
+                  </span>
+                  <span
+                    data-tier-badge
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-2.5 py-0.5 font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.12em] text-[#FCD34D]"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+                    Limited · 1 Slot
+                  </span>
+                </div>
+                <h3 className="mt-1.5 font-['Bricolage_Grotesque'] text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[-0.03em] text-white">
+                  {tier.name}
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm text-[#94A3B8]">
+                  Top-billing brand ownership across campus, merchandise, stage, and digital reach.
+                </p>
+              </div>
+            </div>
+
+            <Magnetic strength={10} className="w-full sm:w-auto shrink-0">
+              <ProgressLink
+                to={`/sponsors/payment/${tier.slug}`}
+                tone="light"
+                className="btn w-full sm:w-auto justify-center rounded-full border border-white/20 bg-white px-6 py-3 text-sm font-bold text-[#0F172A] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.5),inset_0_1px_0_#FFFFFF] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/60 hover:bg-[#2563EB] hover:text-white"
+              >
+                Select Title <ArrowRight className="h-4 w-4" />
+              </ProgressLink>
+            </Magnetic>
           </div>
-          <div className="flex-1 min-w-0">
-            <span className="mono-label mono-label--hot">// Most visible package</span>
-            <h3 className="font-['Bricolage_Grotesque'] text-xl sm:text-2xl font-extrabold text-[#0B0F19] mt-1 mb-4">{tier.name}</h3>
-            <ul className="grid grid-cols-1 gap-y-2.5">
-              {tier.benefits.map((b, idx) => (
-                <li key={b} className="flex gap-2.5 text-sm font-semibold text-[#0B0F19] leading-relaxed items-start">
-                  <Check className={`w-4 h-4 shrink-0 mt-0.5 ${idx % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'}`} strokeWidth={2.5} />
-                  <span className="md:whitespace-nowrap">{b}</span>
-                </li>
+
+          {/* 2-column dark-glass benefit matrix */}
+          <ul className="relative z-10 mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {tier.benefits.map((b) => (
+              <li
+                key={b}
+                data-tier-benefit
+                className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 sm:py-3 text-xs sm:text-[13px] font-medium leading-snug text-[#E2E8F0] transition-colors duration-200 hover:border-[#38BDF8]/35 hover:bg-white/[0.09]"
+              >
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                </span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* Bottom impact telemetry strip */}
+          <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {[
+                { val: '400+', lbl: 'Developers' },
+                { val: '50+', lbl: 'Colleges' },
+                { val: '200', lbl: 'Teams' },
+                { val: '12 hrs', lbl: 'Offline Floor' },
+              ].map((s) => (
+                <div key={s.lbl} className="flex items-baseline gap-1.5">
+                  <span className="font-['Bricolage_Grotesque'] text-sm sm:text-base font-extrabold text-white tabular-nums">
+                    {s.val}
+                  </span>
+                  <span className="font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#94A3B8]">
+                    {s.lbl}
+                  </span>
+                </div>
               ))}
-            </ul>
+            </div>
+            <span className="font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.12em] text-[#64748B]">
+              *Seminars subject to academic schedule
+            </span>
           </div>
-          <Link to={`/sponsors/payment/${tier.slug}`} className="btn btn--hot w-full md:w-auto justify-center shrink-0 transition-transform duration-200 hover:scale-105 active:scale-95" data-magnetic>
-            Select Title <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
-          </Link>
         </div>
       </div>
     );
   }
 
-  const style = TIER_STYLES[tier.slug] ?? TIER_STYLES.diamond;
+  const meta = TIER_META[tier.slug] ?? TIER_META.diamond;
+  const Icon = meta.icon;
+  const isOddCount = tier.benefits.length % 2 === 1;
   return (
     <article
+      data-tier-card={side ?? 'rise'}
       onMouseMove={handleCardSpot}
-      className={`group ${GLASS} ${style.hover} ${compact ? 'p-5 sm:p-6' : 'p-5 sm:p-7'} h-full flex flex-col hover:-translate-y-1.5`}
+      className={`group relative overflow-hidden rounded-[20px] sm:rounded-[22px] border border-[#E2E6EE] ${meta.surface} ${meta.hover} p-4 sm:p-5 h-full flex flex-col shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_12px_26px_-12px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF] transition-[border-color,box-shadow,transform] duration-[320ms] hover:-translate-y-1 hover:shadow-[0_8px_18px_-6px_rgba(15,23,42,0.09),0_22px_40px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF]`}
     >
-      <span className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${style.bar} opacity-85`} aria-hidden="true" />
+      <span
+        data-tier-bar
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${meta.bar} origin-left`}
+        aria-hidden="true"
+      />
+      {/* Subtle architectural corner ticks */}
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2.5 left-2.5 h-2 w-2 border-l border-b opacity-60 ${meta.tick}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b opacity-60 ${meta.tick}`} />
       <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-      <span className={`relative mono-label mb-2 font-semibold ${style.eyebrow}`}>
-        {compact ? '// Partnership package' : '// Premium package'}
+      {/* Subtle watermark numeral */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute -top-2 right-3 font-['Bricolage_Grotesque'] text-[3.2rem] font-extrabold leading-none text-[#0F172A]/[0.04]"
+      >
+        {meta.index}
       </span>
-      <h3 className={`relative font-['Bricolage_Grotesque'] font-extrabold text-[#0B0F19] mb-4 ${compact ? 'text-base sm:text-lg' : 'text-xl'}`}>{tier.name}</h3>
-      <ul className="relative space-y-2.5 border-t border-[#E2E6EE] pt-4 sm:pt-5 flex-1">
-        {tier.benefits.map((b) => (
-          <li key={b} className="flex gap-2.5 text-sm font-semibold text-[#0B0F19] leading-relaxed items-start">
-            <Check className={`w-4 h-4 shrink-0 mt-0.5 ${style.check}`} strokeWidth={2.5} />
-            <span className="min-w-0 break-words">{b}</span>
-          </li>
-        ))}
+
+      {/* Compact single-row header: medallion + title + inline positioning pill */}
+      <div className="relative flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white ring-2 ${meta.medallionRing} shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105`}
+            style={{ background: meta.medallionBg }}
+          >
+            <Icon className={`h-[18px] w-[18px] ${meta.iconColor}`} />
+          </div>
+          <div className="min-w-0">
+            <span className={`block font-['JetBrains_Mono'] text-[9.5px] font-bold uppercase tracking-[0.14em] leading-none ${meta.eyebrow}`}>
+              {meta.index} // {compact ? 'Partner tier' : 'Core tier'}
+            </span>
+            <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-[21px] font-extrabold text-[#0B0F19] leading-tight mt-0.5 truncate">
+              {tier.name}
+            </h3>
+          </div>
+        </div>
+        <span className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.06em] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] ${meta.pillClass}`}>
+          {meta.pill}
+        </span>
+      </div>
+
+      {/* Compact 2-column sculpted benefit matrix (all content preserved, ~40% less height) */}
+      <ul className="relative border-t border-[#E2E6EE]/90 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 flex-1 content-start">
+        {tier.benefits.map((b, idx) => {
+          const spanFull = isOddCount && idx === tier.benefits.length - 1;
+          return (
+            <li
+              key={b}
+              data-tier-benefit
+              className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[12px] font-medium text-[#1E293B] leading-snug transition-colors duration-200 group-hover:text-[#0B0F19] ${meta.tileBg} ${
+                spanFull ? 'sm:col-span-2' : ''
+              }`}
+            >
+              <span className={`mt-[1px] flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full ${meta.checkBg}`}>
+                <Check className="h-2.5 w-2.5" strokeWidth={3} />
+              </span>
+              <span className="min-w-0 break-words">{b}</span>
+            </li>
+          );
+        })}
       </ul>
-      <Link to={`/sponsors/payment/${tier.slug}`} className="relative btn btn--ghost w-full justify-center mt-6">
+
+      <ProgressLink
+        to={`/sponsors/payment/${tier.slug}`}
+        className={`relative btn btn--ghost !py-2.5 !text-[13px] w-full justify-center mt-4 transition-all duration-300 ${meta.btnHover}`}
+      >
         Select {tier.name.replace(' Package', '')} <ArrowRight className="w-3.5 h-3.5" />
-      </Link>
+      </ProgressLink>
     </article>
   );
 };
 
+/* ============================================================
+   ORIGIN-AWARE CONTACT CARD — clicking pops a sleek quick-action
+   bar (Call | Copy) that scales from the corner of the card.
+   ============================================================ */
+const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = ({ name, phone, accent }) => {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: PointerEvent) => {
+      if (cardRef.current && !cardRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutside);
+    return () => document.removeEventListener('pointerdown', onOutside);
+  }, [open]);
+
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(phone);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+  const isCobalt = accent.includes('2563EB');
+
+  return (
+    <div
+      ref={cardRef}
+      onMouseMove={handleCardSpot}
+      onClick={() => setOpen((v) => !v)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setOpen((v) => !v);
+        }
+      }}
+      className="group relative overflow-hidden border border-[#E2E6EE] bg-[#F8FAFC]/80 rounded-xl p-3.5 sm:p-4 cursor-pointer select-none shadow-[inset_0_1px_0_#FFFFFF] transition-all duration-[380ms] hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:bg-white hover:shadow-[0_8px_20px_-8px_rgba(15,23,42,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+    >
+      <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+      <div className="relative flex items-center gap-2.5">
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white font-['Bricolage_Grotesque'] text-xs font-extrabold shadow-[0_3px_10px_-3px_rgba(15,23,42,0.18)] ${
+            isCobalt
+              ? 'bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] text-[#1D4ED8] ring-2 ring-[#2563EB]/15'
+              : 'bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7] text-[#B45309] ring-2 ring-[#D97706]/15'
+          }`}
+          aria-hidden="true"
+        >
+          {initials}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-bold text-[#0B0F19] truncate leading-tight">{name}</p>
+          <div className="flex items-center justify-between gap-1.5 mt-0.5">
+            <span className="flex items-center gap-1 text-[11.5px] font-medium text-[#475569] tabular-nums">
+              <Phone className={`w-3 h-3 shrink-0 ${accent}`} /> {phone}
+            </span>
+            <span className="font-['JetBrains_Mono'] text-[9px] uppercase tracking-[0.06em] text-[#94A3B8] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              {open ? 'close' : 'tap'}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div
+        className={`relative grid grid-cols-2 gap-1.5 overflow-hidden transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-right ${
+          open ? 'max-h-12 mt-2 opacity-100 scale-100' : 'max-h-0 mt-0 opacity-0 scale-95 pointer-events-none'
+        }`}
+      >
+        <a
+          href={`tel:${phone.replace(/\s/g, '')}`}
+          onClick={(e) => e.stopPropagation()}
+          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11.5px] font-semibold min-h-[38px] py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
+        >
+          <Phone className="w-3 h-3" /> Call
+        </a>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className={`flex items-center justify-center gap-1 rounded-lg border text-[11.5px] font-semibold min-h-[38px] py-1.5 transition-all duration-200 active:scale-95 ${
+            copied
+              ? 'border-[#0D9488]/40 bg-[#F0FDFA] text-[#0D9488]'
+              : 'border-[#DCE1EA] bg-white text-[#0B0F19] hover:border-[#2563EB]/40 hover:text-[#2563EB]'
+          }`}
+        >
+          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+type TierFilter = 'all' | 'flagship' | 'core' | 'starter' | 'compare';
+
+const TIER_TABS: { id: TierFilter; label: string }[] = [
+  { id: 'all', label: 'All Packages' },
+  { id: 'flagship', label: 'Flagship' },
+  { id: 'core', label: 'Diamond & Gold' },
+  { id: 'starter', label: 'Silver & Bronze' },
+  { id: 'compare', label: 'Compare Matrix' },
+];
+
 export const Sponsors: React.FC = () => {
   const heroImgFloatRef = useRef<HTMLDivElement>(null);
+  const [tierFilter, setTierFilter] = useState<TierFilter>('all');
+  const [brochureDownloaded, setBrochureDownloaded] = useState(false);
 
+  // Opens the brochure preview in a new tab AND triggers direct download simultaneously.
+  const handleBrochureClick = () => {
+    const dlLink = document.createElement('a');
+    dlLink.href = BROCHURE_DOWNLOAD_URL;
+    dlLink.download = 'MCKVIE-Hackathon-2K27-Brochure.pdf';
+    dlLink.rel = 'noopener noreferrer';
+    dlLink.style.display = 'none';
+    document.body.appendChild(dlLink);
+    dlLink.click();
+    dlLink.remove();
+    setBrochureDownloaded(true);
+    window.setTimeout(() => setBrochureDownloaded(false), 2400);
+  };
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  const tabPillRef = useRef<HTMLSpanElement>(null);
+  const tiersWrapRef = useRef<HTMLDivElement>(null);
+
+  // Tab Pill Glide — smoothly slides the Obsidian pill under the active tab.
+  useLayoutEffect(() => {
+    const bar = tabBarRef.current;
+    const pill = tabPillRef.current;
+    if (!bar || !pill) return;
+    const syncPill = () => {
+      const activeBtn = bar.querySelector<HTMLButtonElement>(`[data-tab="${tierFilter}"]`);
+      if (!activeBtn) return;
+      pill.style.width = `${activeBtn.offsetWidth}px`;
+      pill.style.height = `${activeBtn.offsetHeight}px`;
+      pill.style.transform = `translate(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px)`;
+    };
+    syncPill();
+    window.addEventListener('resize', syncPill);
+    return () => window.removeEventListener('resize', syncPill);
+  }, [tierFilter]);
+
+  // Choreographed GPU-only scroll entrance for Sponsorship Tiers (zero blur filter for 60fps).
+  useEffect(() => {
+    const wrap = tiersWrapRef.current;
+    if (!wrap) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      const flagship = wrap.querySelector<HTMLElement>('[data-tier-card="flagship"]');
+      if (flagship) {
+        const crown = flagship.querySelector<HTMLElement>('[data-tier-crown]');
+        const benefits = Array.from(flagship.querySelectorAll<HTMLElement>('[data-tier-benefit]'));
+
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: flagship, start: 'top 92%', once: true },
+        });
+        tl.fromTo(
+          flagship,
+          { y: 28, scale: 0.97, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.72, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+        if (crown) {
+          tl.fromTo(crown, { scale: 0.82, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.56, ease: 'back.out(1.4)', clearProps: 'transform' }, '-=0.48');
+        }
+        if (benefits.length) {
+          tl.fromTo(
+            benefits,
+            { y: 10, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.44, stagger: 0.045, ease: 'power2.out', clearProps: 'transform,opacity' },
+            '-=0.45'
+          );
+        }
+      }
+
+      const directional = Array.from(wrap.querySelectorAll<HTMLElement>('[data-tier-card="left"], [data-tier-card="right"]'));
+      directional.forEach((card) => {
+        const isLeft = card.dataset.tierCard === 'left';
+        const bar = card.querySelector<HTMLElement>('[data-tier-bar]');
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: card, start: 'top 92%', once: true },
+        });
+        tl.fromTo(
+          card,
+          { x: isLeft ? -26 : 26, y: 18, opacity: 0 },
+          { x: 0, y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+        if (bar) {
+          tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power2.out', clearProps: 'transform' }, '-=0.45');
+        }
+      });
+
+      const rising = Array.from(wrap.querySelectorAll<HTMLElement>('[data-tier-card="rise"]'));
+      if (rising.length) {
+        gsap.fromTo(
+          rising,
+          { y: 26, scale: 0.98, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.68,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: rising[0], start: 'top 92%', once: true },
+          }
+        );
+        rising.forEach((card, idx) => {
+          const bar = card.querySelector<HTMLElement>('[data-tier-bar]');
+          if (bar) {
+            gsap.fromTo(
+              bar,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                duration: 0.62,
+                delay: 0.14 + idx * 0.12,
+                ease: 'power2.out',
+                clearProps: 'transform',
+                scrollTrigger: { trigger: rising[0], start: 'top 92%', once: true },
+              }
+            );
+          }
+        });
+      }
+
+      const custom = wrap.querySelector<HTMLElement>('[data-tier-card="custom"]');
+      if (custom) {
+        const cols = Array.from(custom.querySelectorAll<HTMLElement>('[data-custom-col]'));
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: custom, start: 'top 92%', once: true },
+        });
+        tl.fromTo(
+          custom,
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.68, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+        if (cols.length) {
+          tl.fromTo(
+            cols,
+            { y: 12, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.48, stagger: 0.09, ease: 'power2.out', clearProps: 'transform,opacity' },
+            '-=0.4'
+          );
+        }
+      }
+
+      const matrix = wrap.querySelector<HTMLElement>('[data-tier-card="compare"]');
+      if (matrix) {
+        gsap.fromTo(
+          matrix,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.52, ease: 'power3.out', clearProps: 'transform,opacity' }
+        );
+      }
+    }, wrap);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [tierFilter]);
+
+  // Mascot: a calm pop-in on page load, then a gentle idle float loop (desktop only).
   useEffect(() => {
     const el = heroImgFloatRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -459,16 +1293,18 @@ export const Sponsors: React.FC = () => {
     let floatTween: gsap.core.Tween | undefined;
     const entrance = gsap.fromTo(
       el,
-      { scale: 0.55, rotate: -14, opacity: 0 },
+      { scale: 0.72, rotate: -8, opacity: 0 },
       {
         scale: 1,
         rotate: 0,
         opacity: 1,
-        duration: 0.95,
-        delay: 0.2,
-        ease: 'back.out(1.6)',
+        duration: 0.9,
+        delay: 0.12,
+        ease: 'back.out(1.4)',
         onComplete: () => {
-          floatTween = gsap.to(el, { y: -6, duration: 4.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+          if (IS_FINE_POINTER()) {
+            floatTween = gsap.to(el, { y: -5, duration: 5.3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+          }
         },
       }
     );
@@ -485,11 +1321,51 @@ export const Sponsors: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-clip pt-24 sm:pt-28 pb-16 sm:pb-20 bg-gradient-to-b from-[#F8F9FB] via-[#F1F3F7] to-[#F8F9FB]">
-      {/* Dual-polarity atmospheric ambient glow behind hero */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-24 -left-20 w-[340px] h-[340px] rounded-full bg-[#2563EB]/8 blur-[95px]" />
-        <div className="absolute top-12 right-[-60px] w-[360px] h-[360px] rounded-full bg-[#F59E0B]/8 blur-[100px]" />
-      </div>
+      {/* Shared keyframes: lightweight skeleton shimmer + shimmer sweep + rim dash. */}
+      <style>{`
+        @keyframes skeleton-shimmer {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+        .shimmer-btn::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,0.28) 50%, transparent 78%);
+          transform: translateX(-120%);
+          transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+          pointer-events: none;
+          z-index: 1;
+        }
+        .shimmer-btn:hover::after {
+          transform: translateX(120%);
+        }
+        .toggle-squash:active {
+          transform: scaleX(1.04) scaleY(0.93);
+        }
+        @keyframes sponsor-rim-dash {
+          to { stroke-dashoffset: -1260; }
+        }
+        .sponsor-rim-flow {
+          animation: sponsor-rim-dash 10s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .sponsor-rim-flow { animation: none; }
+        }
+      `}</style>
+
+      {/* Lightweight architectural circuit grid + static radial ambient tint (zero blur recompute!) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[680px] z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 46% 52% at 12% 16%, rgba(37,99,235,0.08), transparent 70%), radial-gradient(ellipse 44% 50% at 88% 24%, rgba(100,116,139,0.07), transparent 72%), linear-gradient(to right, rgba(15,23,42,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.03) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 100% 100%, 48px 48px, 48px 48px',
+          maskImage: 'radial-gradient(ellipse 85% 80% at 50% 18%, black 40%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 18%, black 40%, transparent 100%)',
+        }}
+      />
 
       <div className="container-x relative-z px-4 sm:px-6">
 
@@ -498,13 +1374,17 @@ export const Sponsors: React.FC = () => {
           <div className={`${GLASS} !rounded-[26px] border !border-[#DCE1EA] p-5 sm:p-7`}>
             <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-10 items-center">
               <Reveal variant="left" delay={1}>
-                <div className="inline-block relative mb-3">
-                  <div className="absolute inset-0 bg-[#0F172A] rounded-xl rotate-[-1deg] shadow-md" />
-                  <span className="relative block font-['JetBrains_Mono'] text-[10px] sm:text-xs font-bold tracking-widest uppercase text-white px-3.5 py-1.5 rounded-xl">
-                    Sponsor MCKVIE Hackathon 2K27
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_24px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] backdrop-blur-md mb-4">
+                  <span className="h-2 w-2 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+                  <span className="font-['JetBrains_Mono'] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0F19]">
+                    Sponsorship 2K27
+                  </span>
+                  <span className="text-[#CBD5E1]" aria-hidden="true">•</span>
+                  <span className="font-['JetBrains_Mono'] text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.08em] text-[#525C6D]">
+                    GDGoC × CSE (AI &amp; ML)
                   </span>
                 </div>
-                <h1 className="font-['Bricolage_Grotesque'] text-2xl sm:text-4xl font-extrabold tracking-[-0.04em] leading-tight mb-3">
+                <h1 className="font-['Bricolage_Grotesque'] text-[1.75rem] leading-[1.12] sm:text-4xl font-extrabold tracking-[-0.04em] sm:leading-tight mb-3">
                   <SweepHeading>Put your brand</SweepHeading>{' '}
                   <span className="text-gradient-hot">in the spotlight.</span>
                 </h1>
@@ -513,17 +1393,31 @@ export const Sponsors: React.FC = () => {
                   CSE (AI &amp; ML), bringing together aspiring developers from 50+ colleges.
                 </p>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
-                  <a href="#tiers" className="btn btn--hot justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95" data-magnetic>
-                    <Sparkles className="w-4 h-4 text-[#F59E0B]" /> Explore packages
-                  </a>
-                  <a
-                    href="https://drive.google.com/file/d/16Hk9du650o3gwZhAwRHccBPGCgsI9XEd/view?usp=drivesdk"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--ghost justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95"
-                  >
-                    <FileDown className="w-4 h-4 text-[#2563EB]" /> Download Brochure
-                  </a>
+                  <Magnetic strength={10} className="w-full sm:w-auto">
+                    <a href="#tiers" onMouseDown={(e) => addRipple(e, 'dark')} className="btn btn--hot shimmer-btn w-full sm:w-auto justify-center relative overflow-hidden">
+                      <Sparkles className="w-4 h-4 text-[#F59E0B]" /> Explore packages
+                    </a>
+                  </Magnetic>
+                  <Magnetic strength={10} className="w-full sm:w-auto">
+                    <a
+                      href={BROCHURE_VIEW_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseDown={(e) => addRipple(e, 'light')}
+                      onClick={handleBrochureClick}
+                      className="btn btn--ghost shimmer-btn w-full sm:w-auto justify-center relative overflow-hidden"
+                    >
+                      {brochureDownloaded ? (
+                        <>
+                          <Check className="w-4 h-4 text-[#0D9488]" strokeWidth={2.5} /> Brochure Downloading…
+                        </>
+                      ) : (
+                        <>
+                          <FileDown className="w-4 h-4 text-[#2563EB]" /> Download Brochure
+                        </>
+                      )}
+                    </a>
+                  </Magnetic>
                 </div>
                 <div className="flex flex-col gap-1.5 mt-5">
                   {TRUST_SIGNALS.map((t, idx) => (
@@ -536,10 +1430,10 @@ export const Sponsors: React.FC = () => {
               </Reveal>
 
               <Reveal variant="right" delay={2}>
-                <div className="flex items-center gap-2.5 sm:gap-3.5">
+                <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-3 sm:gap-3.5">
                   <div
                     ref={heroImgFloatRef}
-                    className="relative bg-white border border-[#E2E6EE] rounded-2xl overflow-hidden h-32 w-32 sm:h-44 sm:w-44 shrink-0 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
+                    className="relative self-center min-[420px]:self-auto bg-white border border-[#E2E6EE] rounded-2xl overflow-hidden h-28 w-28 min-[420px]:h-32 min-[420px]:w-32 sm:h-44 sm:w-44 shrink-0 shadow-[0_6px_16px_-4px_rgba(15,23,42,0.12)] transition-transform duration-300 hover:scale-[1.04] hover:rotate-1"
                   >
                     <img
                       src={ASSETS.mascotMinionChampion}
@@ -550,13 +1444,20 @@ export const Sponsors: React.FC = () => {
                   </div>
                   <div
                     onMouseMove={handleCardSpot}
-                    className="group relative flex-1 min-w-0 bg-white border border-[#E2E6EE] rounded-2xl p-4 sm:p-5 overflow-hidden shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)] transition-transform duration-300 hover:-translate-y-1"
+                    className="group relative flex-1 min-w-0 overflow-hidden rounded-2xl border border-[#1E293B] bg-[linear-gradient(135deg,#0B1220_0%,#131E33_100%)] p-4 sm:p-5 shadow-[0_14px_32px_-14px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-transform duration-[380ms] hover:-translate-y-1"
                   >
-                    <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                    <p className="relative font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-[#0B0F19]">13 March</p>
-                    <p className="relative mono-label mt-0.5">Tentative date · 2027</p>
-                    <div className="relative h-px bg-[#E2E6EE] my-2" />
-                    <p className="relative text-xs sm:text-sm text-[#475569] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-2 w-2 border-l border-t border-[#38BDF8]/60" />
+                    <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b border-[#F59E0B]/60" />
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" aria-hidden="true" />
+                      <span className="font-['JetBrains_Mono'] text-[9.5px] uppercase tracking-[0.14em] text-[#38BDF8]">
+                        Event Date
+                      </span>
+                    </div>
+                    <p className="relative font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-white tabular-nums">13 March</p>
+                    <p className="relative font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#94A3B8] mt-0.5">Tentative · 2027</p>
+                    <div className="relative h-px bg-white/10 my-2.5" />
+                    <p className="relative text-xs text-[#CBD5E1] leading-relaxed">MCKV Institute of Engineering, Liluah, Howrah</p>
                   </div>
                 </div>
               </Reveal>
@@ -565,8 +1466,9 @@ export const Sponsors: React.FC = () => {
         </Reveal>
 
         {/* ================= WHY SPONSOR ================= */}
-        <section className="mt-10 sm:mt-14">
-          <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-7 lg:gap-10 items-start">
+        <section className="relative mt-12 sm:mt-16">
+          <SectionWatermark n="01" />
+          <div className="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-7 lg:gap-10 items-start">
             <Reveal variant="left">
               <span className="mono-label mono-label--hot">// Why sponsor us</span>
               <h2 className="font-['Bricolage_Grotesque'] text-xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0B0F19] mt-3 leading-snug">
@@ -584,77 +1486,102 @@ export const Sponsors: React.FC = () => {
               </div>
             </Reveal>
 
-            <div className="grid sm:grid-cols-1 gap-3.5">
-              {REASONS.map((r, i) => {
-                const tones = [
-                  { box: 'bg-[#EFF6FF] border-blue-200/80 text-[#2563EB]' },
-                  { box: 'bg-[#FFFBEB] border-amber-200/80 text-[#D97706]' },
-                  { box: 'bg-[#F0FDFA] border-teal-200/80 text-[#0D9488]' },
-                ];
-                const t = tones[i % tones.length];
-                return (
-                  <Reveal key={r.title} variant="right" delay={i}>
-                    <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-4 p-5 hover:-translate-y-1.5`}>
-                      <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                      <div className={`relative w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 shadow-xs ${t.box}`}>
-                        <r.icon className="w-5 h-5" />
-                      </div>
+            <div className="relative pl-5 sm:pl-8">
+              {/* Vertical braided Cobalt-Amber circuit spine echoing Home.tsx Event Timeline */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[7px] top-6 bottom-6 w-[3px] rounded-full opacity-80"
+                style={{
+                  backgroundImage:
+                    'repeating-linear-gradient(180deg, #2563EB 0px, #2563EB 8px, #D97706 8px, #D97706 16px)',
+                }}
+              />
+              <div className="grid sm:grid-cols-1 gap-3.5">
+                {REASONS.map((r, i) => {
+                  const tones = [
+                    { dot: 'bg-[#2563EB]', box: 'bg-gradient-to-br from-[#F8FBFF] to-[#EFF6FF] text-[#2563EB] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(37,99,235,0.14),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
+                    { dot: 'bg-[#D97706]', box: 'bg-gradient-to-br from-[#FFFDF7] to-[#FEF3C7]/80 text-[#D97706] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(217,119,6,0.16),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
+                    { dot: 'bg-[#0D9488]', box: 'bg-gradient-to-br from-[#F6FEFC] to-[#CCFBF1]/60 text-[#0D9488] shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(13,148,136,0.14),3px_4px_10px_-2px_rgba(15,23,42,0.12)]' },
+                  ];
+                  const t = tones[i % tones.length];
+                  return (
+                    <Reveal key={r.title} variant="right" delay={i}>
                       <div className="relative">
-                        <h3 className="text-sm font-bold text-[#0B0F19] mb-1">{r.title}</h3>
-                        <p className="text-xs text-[#475569] leading-relaxed">{r.copy}</p>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -left-5 sm:-left-8 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-white shadow-[0_2px_8px_rgba(15,23,42,0.28)] ${t.dot}`}
+                          style={{ marginLeft: '1.5px' }}
+                        />
+                        <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-4 p-5 hover:-translate-y-1.5`}>
+                          <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+                          <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${t.box}`}>
+                            <r.icon className="w-5 h-5" />
+                          </div>
+                          <div className="relative">
+                            <h3 className="text-sm font-bold text-[#0B0F19] mb-1">{r.title}</h3>
+                            <p className="text-xs text-[#475569] leading-relaxed">{r.copy}</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </Reveal>
-                );
-              })}
+                    </Reveal>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ================= METRICS ================= */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mt-10 sm:mt-14">
+        {/* ================= METRICS — bento-style, first tile larger ================= */}
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 sm:gap-4 mt-10 sm:mt-14">
           {METRICS.map((m, i) => {
-            const mTones = ['text-[#2563EB]', 'text-[#D97706]', 'text-[#0D9488]', 'text-[#4F46E5]', 'text-[#D97706]'];
+            const mTones = [
+              { text: 'text-[#2563EB]', badge: 'from-[#F8FBFF] to-[#EFF6FF] text-[#2563EB]' },
+              { text: 'text-[#D97706]', badge: 'from-[#FFFDF7] to-[#FEF3C7]/80 text-[#D97706]' },
+              { text: 'text-[#0D9488]', badge: 'from-[#F6FEFC] to-[#CCFBF1]/60 text-[#0D9488]' },
+              { text: 'text-[#4F46E5]', badge: 'from-[#F7F8FF] to-[#E0E7FF]/70 text-[#4F46E5]' },
+              { text: 'text-[#D97706]', badge: 'from-[#FFFDF7] to-[#FEF3C7]/80 text-[#D97706]' },
+            ];
             const mTone = mTones[i % mTones.length];
             return (
-              <Reveal key={m.label} variant="up" delay={i}>
-                <div onMouseMove={handleCardSpot} className={`group ${GLASS} h-full p-4 sm:p-5 hover:-translate-y-1.5`}>
-                  <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                  <div className="relative flex items-center justify-between mb-3 sm:mb-4">
-                    <m.icon className={`w-[18px] h-[18px] ${mTone}`} />
-                    <span className="mono-label tabular-nums">0{i + 1}</span>
+              <Reveal key={m.label} variant="up" delay={i} className={i === 0 ? 'col-span-2 sm:col-span-2' : 'col-span-1'}>
+                <TiltCard max={5} className="h-full">
+                  <div onMouseMove={handleCardSpot} className={`group ${GLASS} h-full p-4 sm:p-5 hover:-translate-y-1.5`}>
+                    <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+                    <div className="relative flex items-center justify-between mb-3 sm:mb-4">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center bg-gradient-to-br ${mTone.badge} shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.95),inset_-2px_-2px_5px_rgba(15,23,42,0.08),2px_3px_8px_-2px_rgba(15,23,42,0.12)]`}>
+                        <m.icon className={i === 0 ? 'w-[20px] h-[20px]' : 'w-[16px] h-[16px]'} />
+                      </div>
+                      <span className="mono-label tabular-nums">0{i + 1}</span>
+                    </div>
+                    <p className={`relative font-['Bricolage_Grotesque'] font-extrabold text-[#0B0F19] ${i === 0 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>
+                      <CountUpStat value={m.stat} />
+                    </p>
+                    <p className={`relative text-xs font-semibold mt-1 mb-1 ${mTone.text}`}>{m.label}</p>
+                    {m.note && <p className="relative mono-label">{m.note}</p>}
                   </div>
-                  <CountUpStat value={m.stat} />
-                  <p className={`relative text-xs font-semibold mt-1 mb-1 ${mTone}`}>{m.label}</p>
-                  {m.note && <p className="relative mono-label">{m.note}</p>}
-                </div>
+                </TiltCard>
               </Reveal>
             );
           })}
         </div>
 
-        {/* ================= PAST SPONSORS — 3-per-row logo grid ================= */}
-        <section className="mt-12 sm:mt-16">
+        {/* ================= PAST SPONSORS — staggered one-by-one logo grid ================= */}
+        <section className="relative mt-14 sm:mt-18">
+          <SectionWatermark n="02" />
           <Reveal variant="left">
-            <div className="flex items-center gap-3 mb-5 sm:mb-6">
+            <div className="relative flex items-center gap-3 mb-5 sm:mb-6">
               <span className="chip chip--hot">Past sponsors</span>
               <div className="h-px flex-1 bg-[#DCE1EA]" />
             </div>
           </Reveal>
           <Reveal variant="up">
             <SectionFrame>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
-                {PAST_SPONSORS.map((entry, i) => (
-                  <Reveal key={entry.id} variant="up" delay={i}>
-                    <GridLogoCard entry={entry} />
-                  </Reveal>
-                ))}
-              </div>
+              <StaggeredLogoGrid entries={PAST_SPONSORS} />
             </SectionFrame>
           </Reveal>
         </section>
 
-        {/* ================= PAST PARTNERS — 3-per-row logo grid ================= */}
+        {/* ================= PAST PARTNERS — staggered one-by-one logo grid ================= */}
         <section className="mt-9 sm:mt-11">
           <Reveal variant="left">
             <div className="flex items-center gap-3 mb-5 sm:mb-6">
@@ -664,104 +1591,325 @@ export const Sponsors: React.FC = () => {
           </Reveal>
           <Reveal variant="up">
             <SectionFrame>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
-                {PAST_PARTNERS.map((entry, i) => (
-                  <Reveal key={entry.id} variant="up" delay={i}>
-                    <GridLogoCard entry={entry} />
-                  </Reveal>
-                ))}
-              </div>
+              <StaggeredLogoGrid entries={PAST_PARTNERS} />
             </SectionFrame>
           </Reveal>
         </section>
 
         {/* ================= SPONSORSHIP TIERS ================= */}
-        <section id="tiers" className="mt-12 sm:mt-16 scroll-mt-24">
+        <section id="tiers" className="relative mt-14 sm:mt-18 scroll-mt-24">
+          <SectionWatermark n="03" />
           <Reveal variant="up">
             <SectionHeading index="11" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
           </Reveal>
 
-          <Reveal variant="scale" delay={0} className="mt-7 sm:mt-9">
-            <TierCard tier={titleTier} flagship />
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
-            {midTiers.map((tier, i) => (
-              <Reveal key={tier.slug} variant={i === 0 ? 'left' : 'right'} delay={i + 1}>
-                <TierCard tier={tier} />
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mt-5 sm:mt-6">
-            {lowTiers.map((tier, i) => (
-              <Reveal key={tier.slug} variant={i === 0 ? 'left' : 'right'} delay={i + 3}>
-                <TierCard tier={tier} compact />
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal variant="up" delay={5}>
-            <div onMouseMove={handleCardSpot} className={`group relative overflow-hidden rounded-2xl border border-dashed border-[#CBD5E1] bg-white/90 backdrop-blur-xl mt-5 sm:mt-6 p-5 sm:p-7 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.1)] transition-transform duration-300 hover:-translate-y-1.5`}>
-              <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-              <div className="relative flex items-center justify-between flex-wrap gap-2 mb-5">
-                <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-xl font-extrabold text-[#0B0F19]">Custom Package</h3>
-                <span className="mono-label">// Flexible tiers</span>
-              </div>
-              <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-                {CUSTOM_TIERS.map((c, idx) => (
-                  <div key={c.label} className={`border-l-2 pl-4 ${idx === 0 ? 'border-[#2563EB]' : idx === 1 ? 'border-[#D97706]' : 'border-[#0D9488]'}`}>
-                    <p className={`text-sm font-bold mb-1 ${idx === 0 ? 'text-[#2563EB]' : idx === 1 ? 'text-[#D97706]' : 'text-[#0D9488]'}`}>{c.label}</p>
-                    <p className="text-sm font-semibold text-[#0B0F19] leading-relaxed">{c.benefit}</p>
-                  </div>
-                ))}
-              </div>
-              <Link to="/sponsors/payment/custom" className="relative btn btn--ghost w-full justify-center mt-6">
-                Select Custom Package <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+          {/* Tab Pill Glide + Toggle Squash filter */}
+          <Reveal variant="up" delay={1} className="flex justify-center mt-6">
+            <div
+              ref={tabBarRef}
+              role="tablist"
+              aria-label="Filter sponsorship packages"
+              className="relative inline-flex flex-wrap justify-center items-center gap-0.5 rounded-2xl sm:rounded-full border border-[#DCE1EA] bg-white p-1 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),inset_0_1px_0_#FFFFFF] max-w-full"
+            >
+              <span
+                ref={tabPillRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 rounded-full bg-[#0F172A] shadow-[0_4px_12px_-3px_rgba(15,23,42,0.35)] transition-[transform,width,height] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ width: 0, height: 0 }}
+              />
+              {TIER_TABS.map((tab) => {
+                const active = tierFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    data-tab={tab.id}
+                    aria-selected={active}
+                    onClick={() => setTierFilter(tab.id)}
+                    className={`toggle-squash relative z-10 rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold transition-colors duration-250 ${
+                      active ? 'text-white' : 'text-[#475569] hover:text-[#0B0F19]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
           </Reveal>
+
+          <div ref={tiersWrapRef}>
+            {(tierFilter === 'all' || tierFilter === 'flagship') && (
+              <div className="relative mt-7 sm:mt-9">
+                <TierCard tier={titleTier} flagship />
+              </div>
+            )}
+
+            {(tierFilter === 'all' || tierFilter === 'core') && (
+              <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
+                {midTiers.map((tier, i) => (
+                  <TierCard key={tier.slug} tier={tier} side={i === 0 ? 'left' : 'right'} />
+                ))}
+              </div>
+            )}
+
+            {(tierFilter === 'all' || tierFilter === 'starter') && (
+              <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
+                {lowTiers.map((tier) => (
+                  <TierCard key={tier.slug} tier={tier} compact side="rise" />
+                ))}
+              </div>
+            )}
+
+            {tierFilter === 'all' && (
+              <div className="relative">
+                <div
+                  data-tier-card="custom"
+                  onMouseMove={handleCardSpot}
+                  className="group relative overflow-hidden rounded-[20px] sm:rounded-[22px] border border-[#DCE1EA] bg-[linear-gradient(160deg,#F8FAFC_0%,#FFFFFF_45%,#FFFFFF_100%)] mt-5 sm:mt-6 p-4 sm:p-6 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.05),0_12px_28px_-14px_rgba(15,23,42,0.11),inset_0_1px_0_#FFFFFF] transition-transform duration-[320ms] hover:-translate-y-1"
+                  style={{
+                    backgroundImage: 'radial-gradient(rgba(15,23,42,0.04) 1px, transparent 1.2px)',
+                    backgroundSize: '18px 18px',
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#2563EB] via-[#D97706] to-[#0D9488]"
+                  />
+                  <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-2 w-2 border-l border-b border-[#2563EB]/35" />
+                  <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-2 w-2 border-r border-b border-[#0D9488]/35" />
+                  <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
+
+                  <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 mb-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div>
+                        <span className="block font-['JetBrains_Mono'] text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
+                          06 // Tailored scope
+                        </span>
+                        <h3 className="font-['Bricolage_Grotesque'] text-lg sm:text-[21px] font-extrabold text-[#0B0F19] leading-tight">
+                          Custom Package
+                        </h3>
+                      </div>
+                      <span className="inline-flex items-center rounded-full border border-[#DCE1EA] bg-white px-2.5 py-0.5 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#475569] shadow-sm">
+                        Flexible deliverables
+                      </span>
+                    </div>
+
+                    <ProgressLink
+                      to="/sponsors/payment/custom"
+                      tone="dark"
+                      className="btn btn--hot !py-2.5 !px-5 !text-[12.5px] w-full sm:w-auto justify-center shrink-0"
+                    >
+                      Configure Custom <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    </ProgressLink>
+                  </div>
+
+                  <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    {CUSTOM_TIERS.map((c, idx) => {
+                      const accents = [
+                        { bg: 'from-[#F3F7FF] to-white', border: 'border-[#BFDBFE]/80 hover:border-[#2563EB]/60', dot: 'bg-[#2563EB]', text: 'text-[#1D4ED8]', tag: 'A' },
+                        { bg: 'from-[#FFFBF0] to-white', border: 'border-[#FDE68A]/80 hover:border-[#D97706]/60', dot: 'bg-[#D97706]', text: 'text-[#B45309]', tag: 'B' },
+                        { bg: 'from-[#F2FDFA] to-white', border: 'border-[#99F6E4]/80 hover:border-[#0D9488]/60', dot: 'bg-[#0D9488]', text: 'text-[#0F766E]', tag: 'C' },
+                      ];
+                      const a = accents[idx % accents.length];
+                      return (
+                        <div
+                          key={c.label}
+                          data-custom-col
+                          className={`relative overflow-hidden rounded-xl border ${a.border} bg-gradient-to-br ${a.bg} p-4 shadow-[inset_0_1px_0_#FFFFFF] transition-all duration-300 hover:-translate-y-0.5`}
+                        >
+                          <span aria-hidden="true" className="pointer-events-none select-none absolute -bottom-2 right-2 font-['Bricolage_Grotesque'] text-[2.4rem] font-extrabold leading-none text-[#0F172A]/[0.04]">
+                            {a.tag}
+                          </span>
+                          <div className="relative flex items-center gap-1.5 mb-1">
+                            <span className={`h-1.5 w-1.5 rounded-full ${a.dot}`} aria-hidden="true" />
+                            <p className={`font-['JetBrains_Mono'] text-[10.5px] font-bold uppercase tracking-[0.1em] ${a.text}`}>
+                              {c.label}
+                            </p>
+                          </div>
+                          <p className="relative text-[12px] font-medium text-[#1E293B] leading-snug">{c.benefit}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tierFilter === 'compare' && (
+              <div
+                data-tier-card="compare"
+                className="relative mt-6 sm:mt-8 overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#DCE1EA] bg-white shadow-[0_12px_32px_-16px_rgba(15,23,42,0.13),inset_0_1px_0_#FFFFFF]"
+              >
+                <p className="sm:hidden border-b border-[#E2E6EE] bg-[#F8FAFC] px-4 py-2 text-center font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#64748B]">
+                  Swipe horizontally to compare tiers →
+                </p>
+                <div className="overflow-x-auto [-webkit-overflow-scrolling:touch]">
+                  <table className="w-full min-w-[660px] border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-[#E2E6EE] bg-[#F8FAFC]">
+                        <th className="sticky left-0 z-10 bg-[#F8FAFC] py-3.5 sm:py-4 px-4 sm:px-5 font-['JetBrains_Mono'] text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-[#475569] shadow-[2px_0_6px_-4px_rgba(15,23,42,0.15)]">
+                          Deliverable
+                        </th>
+                        {TIERS.map((t, i) => (
+                          <th
+                            key={t.slug}
+                            className={`py-4 px-3 text-center font-['Bricolage_Grotesque'] text-sm font-extrabold ${
+                              i === 0 ? 'bg-[#0F172A] text-white' : 'text-[#0B0F19]'
+                            }`}
+                          >
+                            <span className="block">{t.name.replace(' Package', '')}</span>
+                            {i === 0 && (
+                              <span className="mt-0.5 inline-block font-['JetBrains_Mono'] text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F59E0B]">
+                                Flagship
+                              </span>
+                            )}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F1F5F9]">
+                      {COMPARE_FEATURES.map((row) => (
+                        <tr key={row.label} data-matrix-row className="group/row transition-colors duration-200 hover:bg-[#F8FAFC]">
+                          <td className="sticky left-0 z-10 bg-white group-hover/row:bg-[#F8FAFC] py-3 sm:py-3.5 px-4 sm:px-5 text-[12px] sm:text-[13px] font-medium text-[#1E293B] shadow-[2px_0_6px_-4px_rgba(15,23,42,0.12)]">{row.label}</td>
+                          {row.tiers.map((included, colIdx) => (
+                            <td
+                              key={colIdx}
+                              className={`py-3.5 px-3 text-center ${colIdx === 0 ? 'bg-[#0F172A]/[0.03]' : ''}`}
+                            >
+                              {included ? (
+                                <span
+                                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${
+                                    colIdx === 0
+                                      ? 'bg-[#0F172A] text-[#F59E0B]'
+                                      : colIdx === 1
+                                      ? 'bg-[#EFF6FF] text-[#2563EB]'
+                                      : colIdx === 2
+                                      ? 'bg-[#FFFBEB] text-[#D97706]'
+                                      : 'bg-[#F1F5F9] text-[#334155]'
+                                  }`}
+                                >
+                                  <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
+                                </span>
+                              ) : (
+                                <span className="inline-flex h-6 w-6 items-center justify-center text-[#CBD5E1]">
+                                  <Minus className="h-3.5 w-3.5" />
+                                </span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr className="border-t border-[#E2E6EE] bg-[#F8FAFC]/70">
+                        <td className="py-4 px-5 font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#64748B]">
+                          *Subject to academic schedule
+                        </td>
+                        {TIERS.map((t, i) => (
+                          <td key={t.slug} className={`py-4 px-2 text-center ${i === 0 ? 'bg-[#0F172A]/[0.03]' : ''}`}>
+                            <ProgressLink
+                              to={`/sponsors/payment/${t.slug}`}
+                              tone={i === 0 ? 'dark' : 'light'}
+                              className={`inline-flex items-center justify-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 ${
+                                i === 0
+                                  ? 'bg-[#0F172A] text-white hover:bg-[#2563EB]'
+                                  : 'border border-[#DCE1EA] bg-white text-[#0B0F19] hover:border-[#2563EB] hover:text-[#2563EB]'
+                              }`}
+                            >
+                              Select <ArrowRight className="h-3 w-3" />
+                            </ProgressLink>
+                          </td>
+                        ))}
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
         </section>
 
-        {/* ================= CONTACT ================= */}
+        {/* ================= CONTACT — Split Obsidian & Porcelain Console ================= */}
         <Reveal variant="up">
-          <div className={`${GLASS} mt-12 sm:mt-16 p-6 sm:p-10`}>
-            <div className="grid lg:grid-cols-[1fr_1fr] gap-8 lg:gap-10 items-start">
-              <div>
-                <Mail className="w-7 h-7 text-[#2563EB] mb-4" />
-                <h2 className="font-['Bricolage_Grotesque'] text-xl sm:text-2xl font-extrabold text-[#0B0F19] mb-3">Partner with MCKVIE Hackathon 2K27</h2>
-                <p className="lead text-sm mb-6">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#DCE1EA] bg-white/95 mt-12 sm:mt-14 shadow-[0_14px_38px_-16px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF]">
+            <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
+              {/* Left machined Obsidian panel */}
+              <div className="relative overflow-hidden bg-[linear-gradient(135deg,#0B1220_0%,#111C30_58%,#0F172A_100%)] p-6 sm:p-8 flex flex-col justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-[0.12]"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(148,163,184,0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.3) 1px, transparent 1px)',
+                    backgroundSize: '36px 36px',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background: 'radial-gradient(circle at 92% 8%, rgba(37,99,235,0.24), transparent 48%)',
+                  }}
+                />
+                <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-2.5 w-2.5 border-l border-t border-[#38BDF8]/60" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-2.5 w-2.5 border-l border-b border-[#F59E0B]/50" />
+
+                <div className="relative flex items-center gap-3 mb-3.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                    <Mail className="w-4 h-4 text-[#38BDF8]" />
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
+                    Secretariat Desk
+                  </span>
+                </div>
+                <h2 className="relative font-['Bricolage_Grotesque'] text-xl sm:text-2xl font-extrabold text-white tracking-[-0.02em] leading-snug mb-2.5">
+                  Partner with MCKVIE Hackathon 2K27
+                </h2>
+                <p className="relative text-[13px] text-[#CBD5E1] leading-relaxed mb-5">
                   Reach 400+ student developers from 50+ colleges. Bespoke sponsorship tiers, workshop hosting
                   and recruitment booths tailored to your objectives.
                 </p>
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-                  <a
-                    href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
-                    className="btn btn--hot justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95"
-                    data-magnetic
-                  >
-                    <Mail className="w-4 h-4 text-[#F59E0B]" /> Email
-                  </a>
-                  <Link to="/contact" className="btn btn--ghost justify-center sm:justify-start transition-transform duration-200 hover:scale-105 active:scale-95">
-                    Contact <ArrowRight className="w-4 h-4" />
-                  </Link>
+                <div className="relative flex flex-col min-[420px]:flex-row flex-wrap gap-2.5 sm:gap-3">
+                  <Magnetic strength={10} className="w-full min-[420px]:w-auto">
+                    <a
+                      href={`mailto:${GENERAL_EMAIL}?subject=Sponsorship%20Inquiry%20-%20MCKVIE%20Hackathon%202K27`}
+                      onMouseDown={(e) => addRipple(e, 'light')}
+                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] w-full min-[420px]:w-auto justify-center rounded-full border border-white/20 bg-white text-[#0F172A] font-bold shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/60 hover:bg-[#2563EB] hover:text-white relative overflow-hidden"
+                    >
+                      <Mail className="w-3.5 h-3.5" /> Email
+                    </a>
+                  </Magnetic>
+                  <Magnetic strength={10} className="w-full min-[420px]:w-auto">
+                    <Link
+                      to="/contact"
+                      onMouseDown={(e) => addRipple(e, 'dark')}
+                      className="btn shimmer-btn !py-2.5 !px-5 !text-[13px] w-full min-[420px]:w-auto justify-center rounded-full border border-white/20 bg-white/[0.06] text-white font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/50 hover:bg-white/[0.12] relative overflow-hidden"
+                    >
+                      Contact <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    </Link>
+                  </Magnetic>
                 </div>
               </div>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {CONTACTS.map((c, i) => (
-                  <Reveal key={c.name} variant="up" delay={i}>
-                    <div onMouseMove={handleCardSpot} className="group relative overflow-hidden border border-[#E2E6EE] bg-[#F8F9FB] rounded-xl p-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#2563EB]/40">
-                      <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                      <p className="relative text-sm font-semibold text-[#0B0F19]">{c.name}</p>
-                      <a
-                        href={`tel:${c.phone.replace(/\s/g, '')}`}
-                        className="relative flex items-center gap-1.5 text-[12px] text-[#475569] mt-1 hover:text-[#2563EB] transition-colors"
-                      >
-                        <Phone className={`w-3 h-3 ${i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'}`} /> {c.phone}
-                      </a>
-                    </div>
-                  </Reveal>
-                ))}
+
+              {/* Right crisp porcelain contact directory */}
+              <div className="relative p-6 sm:p-8 flex flex-col justify-center bg-white">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.14em] text-[#475569]">
+                    Direct Coordinators
+                  </span>
+                  <span className="font-['JetBrains_Mono'] text-[9.5px] text-[#94A3B8]">
+                    Tap card for Call / Copy
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3.5">
+                  {CONTACTS.map((c, i) => (
+                    <Reveal key={c.name} variant="up" delay={i}>
+                      <ContactCard name={c.name} phone={c.phone} accent={i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'} />
+                    </Reveal>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

@@ -1,11 +1,13 @@
 import React, { useRef } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
 import { Mail } from 'lucide-react';
-import { Wedge, swell } from './Chapters';
+import { Wedge } from './Chapters';
 
 const EMAIL = 'nirnoychatterjee2004@gmail.com';
 const MAIL = `mailto:${EMAIL}?subject=Mentor%20or%20Judge%20Interest%20-%20MCKVIE%20Hackathon%202K27`;
 const LINES = ['Want to join as', 'a mentor or judge?'];
+
+const rise = (v: number) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 
 interface Props {
   cinema: boolean;
@@ -14,14 +16,21 @@ interface Props {
   slot: React.RefObject<HTMLDivElement>;
 }
 
-/** The last cut: terracotta, the mascot comes back to full size, and the page hands over to the footer. */
+const glide = [.22, 1, .36, 1] as const;
+
+/** The last cut: two blades and the night panel sweep up to one angle, the mascot lands, the invitation opens. */
 export const Finale: React.FC<Props> = ({ cinema, marker, slot }) => {
-  const { scrollYProgress } = useScroll({ target: marker, offset: ['start end', 'start 0.15'] });
-  const enter = useSpring(scrollYProgress, { stiffness: 48, damping: 20, mass: 0.8 });
-  const first = useTransform(enter, [0.25, 0.8], ['110%', '0%']);
-  const second = useTransform(enter, [0.4, 0.95], ['110%', '0%']);
-  const rest = useTransform(enter, [0.65, 1], [0, 1]);
-  const bladeNear = useTransform(enter, (v) => -10 * swell(v));
+  const { scrollYProgress } = useScroll({ target: marker, offset: ['start end', 'start 0.35'] });
+  const enter = useSpring(scrollYProgress, { stiffness: 70, damping: 22, mass: 0.7 });
+  // Each blade leads the next, and they close up as they settle.
+  const near = useTransform(enter, v => .12 + .88 * rise(v));
+  const mid = useTransform(enter, v => `${(-.55 - 2.6 * Math.sin(Math.PI * Math.min(1, v))).toFixed(3)}vw`);
+  const far = useTransform(enter, v => `${(-1.1 - 5.6 * Math.sin(Math.PI * Math.min(1, v))).toFixed(3)}vw`);
+  // The words play on their own clock once they are in view, so they never stop half-way.
+  const copy = useRef<HTMLDivElement>(null);
+  const seen = useInView(copy, { amount: .35 });
+  const shown = !cinema || seen;
+  const step = (i: number) => ({ duration: cinema ? .95 : 0, delay: shown && cinema ? .08 + i * .1 : 0, ease: glide });
 
   // The button leans a little towards the cursor.
   const lean = { x: useSpring(useMotionValue(0), { stiffness: 200, damping: 15 }), y: useSpring(useMotionValue(0), { stiffness: 200, damping: 15 }) };
@@ -32,22 +41,23 @@ export const Finale: React.FC<Props> = ({ cinema, marker, slot }) => {
       <div ref={marker} />
       <section className="finale" aria-labelledby="finale-title">
         {cinema && (
-          <motion.div className="chapter__blade chapter__blade--far" style={{ y: bladeNear }} aria-hidden="true">
-            <Wedge enter={enter} />
-          </motion.div>
+          <>
+            <motion.div className="finale__blade finale__blade--far" style={{ y: far }} aria-hidden="true"><Wedge scale={near} /></motion.div>
+            <motion.div className="finale__blade" style={{ y: mid }} aria-hidden="true"><Wedge scale={near} /></motion.div>
+          </>
         )}
-        <Wedge enter={cinema ? enter : undefined} className={cinema ? 'wedge--surface' : 'wedge--calm'} />
+        <Wedge scale={cinema ? near : undefined} className={cinema ? 'wedge--surface' : 'wedge--calm'} />
         <div className="finale__surface">
           <div className="container-x finale__grid">
-            <div>
+            <div ref={copy}>
               <h2 id="finale-title" className="finale__title" aria-label={LINES.join(' ')}>
                 {LINES.map((line, i) => (
                   <span key={line} className="finale__mask" aria-hidden="true">
-                    <motion.span style={cinema ? { y: i ? second : first } : undefined}>{line}</motion.span>
+                    <motion.span initial={false} animate={{ y: shown ? '0%' : '112%', rotate: shown ? 0 : 3 }} transition={step(i)}>{line}</motion.span>
                   </span>
                 ))}
               </h2>
-              <motion.div style={cinema ? { opacity: rest } : undefined}>
+              <motion.div initial={false} animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 26 }} transition={step(2.4)}>
                 <p className="finale__lead">Senior engineers, tech leads and founders are welcome.</p>
                 <motion.a
                   ref={button}

@@ -12,12 +12,12 @@ export const initials = (name: string) => {
 export const MemberPhoto = ({ member, lazy = false }: { member: CrewMember; lazy?: boolean }) => (
   <img
     className={member.demo ? 'member-photo' : 'member-photo member-photo--initials'}
-    src={member.image || placeholder(initials(member.name))}
+    src={member.image || placeholder(initials(member.name), '#E6EEFF', '#1E2F70')}
     loading={lazy ? 'lazy' : 'eager'}
     alt=""
     draggable={false}
     onError={event => {
-      if (!event.currentTarget.src.startsWith('data:')) event.currentTarget.src = placeholder(initials(member.name));
+      if (!event.currentTarget.src.startsWith('data:')) event.currentTarget.src = placeholder(initials(member.name), '#E6EEFF', '#1E2F70');
     }}
   />
 );
