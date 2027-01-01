@@ -102,6 +102,14 @@ export const Navbar: React.FC = () => {
                 loading="eager"
               />
             </div>
+            <div className="relative rounded-xl bg-[#F4F6FA] p-1 shadow-xs ring-1 ring-[#0F172A]/10 transition-transform duration-200 group-hover:scale-105">
+              <img
+                src="/assets/mckvie%20logo.jpg"
+                alt="MCKV Institute of Engineering logo"
+                className="h-8 w-8 sm:h-9 sm:w-9 object-contain"
+                loading="eager"
+              />
+            </div>
             <div className="hidden sm:flex flex-col leading-none">
               <span
                 className="text-[14.5px] font-extrabold tracking-[-0.03em] text-[#0B0F19] flex items-center gap-1.5"
