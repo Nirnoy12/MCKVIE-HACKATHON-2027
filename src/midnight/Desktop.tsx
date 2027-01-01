@@ -452,6 +452,7 @@ export default function Desktop() {
           <Action href="/register">Register your team</Action>
         </Section>
         <SiteFooter
+          live
           onTop={() => {
             history.replaceState(null, '', '#intro');
             controls.current.go('intro');

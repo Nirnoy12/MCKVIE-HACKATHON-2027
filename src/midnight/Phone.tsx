@@ -267,7 +267,7 @@ export default function Phone() {
           <Action href="/register">Register your team</Action>
         </div>
       </Section>
-      <SiteFooter />
+      <SiteFooter onTop={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })} />
     </main>
   );
 }

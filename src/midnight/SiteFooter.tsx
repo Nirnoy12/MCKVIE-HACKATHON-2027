@@ -48,36 +48,40 @@ const link = 'inline-block py-1 transition-colors hover:text-[#FF8FBF]';
 const out = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 /**
- * The mascot sitting on the M, on big screens only. Press him and he takes you back to the
- * top; hold him and he can be set on any other letter (see rider.ts). The page's 3D stage
- * draws him into the canvas (see useMidnight); until it does, he is a picture.
+ * The mascot sitting on the M. Press him and he takes you back to the top. On big screens
+ * (`live`) the page's 3D stage draws him into the canvas (see useMidnight), and he can be
+ * held and set on any other letter (see rider.ts). On phones he is a still picture.
  */
-function Seat({ seat, onPress }: { seat: RefObject<HTMLButtonElement>; onPress: () => void }) {
+function Seat({ live, seat, onPress }: { live?: boolean; seat: RefObject<HTMLButtonElement>; onPress: () => void }) {
   return (
-    <button type="button" className="mn-seat" ref={seat} onClick={onPress} onContextMenu={(e) => e.preventDefault()}>
+    <button type="button" className={live ? 'mn-seat' : 'mn-seat is-still'} ref={seat} onClick={onPress} onContextMenu={(e) => e.preventDefault()}>
       <i>
         <img src="/mascot-seat.webp" width="380" height="380" alt="" loading="lazy" draggable={false} />
-        <canvas aria-hidden="true" />
+        {live && <canvas aria-hidden="true" />}
       </i>
       <span>
         <b>Back to top</b>
-        <small>
-          <Hand size={17} strokeWidth={1.75} aria-hidden="true" />
-          Hold me to sit on another letter
-        </small>
-        <em aria-hidden="true">Drop me on a letter</em>
+        {live && (
+          <>
+            <small>
+              <Hand size={17} strokeWidth={1.75} aria-hidden="true" />
+              Hold me to sit on another letter
+            </small>
+            <em aria-hidden="true">Drop me on a letter</em>
+          </>
+        )}
       </span>
     </button>
   );
 }
 
-/** Given `onTop`, the mascot sits on the word and calls it; without, there is only the word */
-export function SiteFooter({ onTop }: { onTop?: () => void }) {
+/** `live`: the mascot is the page's own 3D one, not a picture */
+export function SiteFooter({ live, onTop }: { live?: boolean; onTop: () => void }) {
   const seat = useRef<HTMLButtonElement>(null);
   const rider = useRef<Rider | null>(null);
   const press = () => {
     const el = seat.current!;
-    if (!onTop || rider.current?.carried() || el.dataset.off) return;
+    if (rider.current?.carried() || el.dataset.off) return;
     // He hops first, then the page goes.
     el.dataset.off = 'true';
     setTimeout(onTop, 330);
@@ -158,15 +162,15 @@ export function SiteFooter({ onTop }: { onTop?: () => void }) {
       </div>
 
       <MeltingWord
-        className={`relative z-10 mx-auto max-w-[1500px] px-3 ${onTop ? 'pt-24' : 'pt-4'}`}
+        className={`relative z-10 mx-auto max-w-[1500px] px-3 ${live ? 'pt-24' : 'pt-14 md:pt-20'}`}
         onWord={(word, still) => {
-          if (!seat.current) return;
+          if (!live || !seat.current) return;
           const mine = (rider.current = createRider(seat.current, word, still));
           word.ride(mine.step);
           return () => mine.dispose();
         }}
       >
-        {onTop && <Seat seat={seat} onPress={press} />}
+        <Seat live={live} seat={seat} onPress={press} />
       </MeltingWord>
       <FooterBackgroundGradient />
     </footer>

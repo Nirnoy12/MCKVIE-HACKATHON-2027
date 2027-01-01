@@ -1025,6 +1025,21 @@ div:has(> .mn-seat) {
 .mn-seat:hover span :is(b, em) {
   background: #ffb0d2;
 }
+/* On phones he keeps still: once the letters stand, he is there */
+.mn-seat.is-still {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[data-drawn] > .mn-seat.is-still {
+  visibility: visible;
+  animation: mn-come 0.5s 1.5s both;
+}
+.mn-seat.is-still span {
+  top: 12%;
+}
+.mn-seat.is-still b {
+  opacity: 1;
+}
 .mn-seat[data-off] i {
   animation: mn-hop 0.7s var(--out);
 }
@@ -1074,6 +1089,7 @@ div:has(> .mn-seat) {
     animation-delay: 0s;
   }
   .mn-seat[data-says] span svg,
+  [data-drawn] > .mn-seat.is-still,
   .mn-seat[data-off] i {
     animation: none;
   }
