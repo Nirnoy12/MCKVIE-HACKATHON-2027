@@ -24,8 +24,8 @@ export const Finale: React.FC<Props> = ({ cinema, marker, slot }) => {
   const enter = useSpring(scrollYProgress, { stiffness: 70, damping: 22, mass: 0.7 });
   // Each blade leads the next, and they close up as they settle.
   const near = useTransform(enter, v => .12 + .88 * rise(v));
-  const mid = useTransform(enter, v => `${(-.55 - 2.6 * Math.sin(Math.PI * Math.min(1, v))).toFixed(3)}vw`);
-  const far = useTransform(enter, v => `${(-1.1 - 5.6 * Math.sin(Math.PI * Math.min(1, v))).toFixed(3)}vw`);
+  const mid = useTransform(enter, v => `${(-.35 - 1 * Math.sin(Math.PI * Math.min(1, v))).toFixed(3)}vw`);
+  const far = useTransform(enter, v => `${(-.7 - 2.2 * Math.sin(Math.PI * Math.min(1, v))).toFixed(3)}vw`);
   // The words play on their own clock once they are in view, so they never stop half-way.
   const copy = useRef<HTMLDivElement>(null);
   const seen = useInView(copy, { amount: .35 });
