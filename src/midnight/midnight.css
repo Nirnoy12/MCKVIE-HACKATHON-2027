@@ -334,7 +334,15 @@
   border-radius: 15px;
   background: var(--bead);
   color: var(--arrow);
+  cursor: grab;
+  touch-action: none;
   transition: background 0.4s, color 0.4s;
+}
+.mn-bead[data-held] {
+  cursor: grabbing;
+}
+.mn-bead[data-held] i {
+  scale: 0.86;
 }
 /* A larger place to press than what is drawn */
 .mn-bead::after {
@@ -383,7 +391,7 @@
   opacity: 0;
 }
 .mn-line[data-away],
-.mn[data-foot] .mn-line {
+.mn[data-foot] .mn-line:not([data-pulled]) {
   opacity: 0;
   visibility: hidden;
 }
@@ -889,6 +897,186 @@
   margin: 0 0 14px;
   color: var(--moon);
   font-size: 20px;
+}
+/* He starts on the right shoulder of the M; rider.ts moves him from there */
+.mn-seat {
+  --tall: clamp(104px, 13.4cqw, 196px);
+  position: absolute;
+  z-index: 2;
+  top: 13.8%;
+  left: 17.5%;
+  width: calc(var(--tall) * 0.56);
+  height: calc(var(--tall) * 0.9);
+  margin: calc(var(--tall) * -0.72) 0 0 calc(var(--tall) * -0.28);
+  visibility: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+div:has(> .mn-seat) {
+  container-type: inline-size;
+}
+.mn-seat[data-here] {
+  visibility: visible;
+}
+.mn-seat[data-here] i {
+  animation: mn-come 0.2s;
+}
+.mn-seat[data-held] {
+  cursor: grabbing;
+}
+/* Carried, he hangs by his hood */
+.mn-seat[data-held] i {
+  transform-origin: 50% 14%;
+}
+.mn-seat i {
+  position: absolute;
+  top: calc(var(--tall) * -0.05);
+  left: 50%;
+  width: var(--tall);
+  height: var(--tall);
+  margin-left: calc(var(--tall) / -2);
+  pointer-events: none;
+  transform-origin: 50% 77%;
+}
+.mn-seat :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mn-seat[data-live] img {
+  display: none;
+}
+/* What he says: two small bubbles, one after the other */
+.mn-seat span {
+  position: absolute;
+  top: 4%;
+  left: calc(50% + var(--tall) * 0.4);
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.mn-seat span > * {
+  padding: 5px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: #ff8fbf;
+  color: #1b0726;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0;
+  transform-origin: 0 100%;
+  transition: background 0.3s;
+}
+.mn-seat span small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 15px 6px 11px;
+  border-radius: 4px 17px 17px;
+  background: #1c0a28;
+  box-shadow: inset 0 0 0 1.5px #b5367a;
+  color: #ffc9e0;
+  font-weight: 400;
+  transform-origin: 0 0;
+}
+.mn-seat span svg {
+  color: #ff8fbf;
+}
+.mn-seat span em {
+  display: none;
+}
+/* Near the right edge his words go to his other side */
+.mn-seat[data-left] span {
+  right: calc(50% + var(--tall) * 0.4);
+  left: auto;
+  justify-items: end;
+}
+.mn-seat[data-left] span > * {
+  border-radius: 16px 16px 4px;
+  transform-origin: 100% 100%;
+}
+.mn-seat[data-left] span small {
+  border-radius: 17px 4px 17px 17px;
+  transform-origin: 100% 0;
+}
+.mn-seat[data-says] span > * {
+  animation: mn-speak 0.45s 0.3s var(--out) both;
+}
+.mn-seat[data-says] span small {
+  animation-delay: 0.75s;
+}
+/* The hand shows what to do: press, and pull aside */
+.mn-seat[data-says] span svg {
+  animation: mn-pull 2.8s 1.6s ease-in-out infinite;
+}
+.mn-seat[data-held] span :is(b, small) {
+  display: none;
+}
+.mn-seat[data-held] span em {
+  display: block;
+  opacity: 1;
+}
+.mn-seat:hover span :is(b, em) {
+  background: #ffb0d2;
+}
+.mn-seat[data-off] i {
+  animation: mn-hop 0.7s var(--out);
+}
+@keyframes mn-come {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mn-pull {
+  0%,
+  100% {
+    transform: none;
+  }
+  15%,
+  25% {
+    transform: scale(0.84);
+  }
+  50%,
+  60% {
+    transform: translateX(4px) rotate(10deg) scale(0.84);
+  }
+  75% {
+    transform: translateX(4px) rotate(10deg);
+  }
+}
+@keyframes mn-speak {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mn-hop {
+  20% {
+    transform: scale(1.1, 0.84);
+  }
+  55% {
+    transform: translateY(-34%) scale(0.95, 1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-seat[data-here] i,
+  .mn-seat[data-says] span > * {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+  .mn-seat[data-says] span svg,
+  .mn-seat[data-off] i {
+    animation: none;
+  }
 }
 /* The floating controls make way for it */
 .mn[data-foot] :is(.mn-bar, .mn-sound) {

@@ -451,7 +451,12 @@ export default function Desktop() {
           <p>Come as a team of up to four, or sign up solo and find one. You choose your problem after the unveiling.</p>
           <Action href="/register">Register your team</Action>
         </Section>
-        <SiteFooter />
+        <SiteFooter
+          onTop={() => {
+            history.replaceState(null, '', '#intro');
+            controls.current.go('intro');
+          }}
+        />
         <div className="mn-tag" aria-hidden="true" />
       </div>
     </main>

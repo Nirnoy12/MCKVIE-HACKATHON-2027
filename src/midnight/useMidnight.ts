@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { morph, settle } from './morph';
+import { riding } from './rider';
 import type { Stage } from './stage';
 import { ABOUT, APPS, PROBLEMS } from './story';
 import { DAYS, PINNED, SHAPED, START, TOUR, WORLDS } from './worlds';
@@ -170,6 +171,9 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
     let statementOn = false;
     /** When the problem panel last went away */
     let clearedAt = -100;
+    let seatSeen = false;
+    let seatUp = 0;
+    let seatHeld = 0;
 
     const tick = (now: number) => {
       raf = 0;
@@ -409,6 +413,20 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
         spin,
       });
 
+      // The mascot on the footer's M, whenever he is in sight
+      if (stage && seatSeen && seat && enteredRef.current) {
+        const hello = !riding.held && seat.parentElement!.parentElement!.matches(':hover, :focus-visible');
+        seatHeld += ((riding.held ? 1 : 0) - seatHeld) * (1 - Math.exp(-dt * 11));
+        if (riding.landed) {
+          riding.landed = false;
+          cheerAt = time;
+        }
+        seatUp += ((hello && !still ? 1 : 0) - seatUp) * (1 - Math.exp(-dt * 7));
+        const box = seat.getBoundingClientRect();
+        const spot = { x: ((box.left + box.width / 2) / innerWidth) * 2 - 1, y: ((box.top + box.height * 0.4) / innerHeight) * 2 - 1 };
+        stage.sit(seat, { time, look: aim, quiet, cheer: time - cheerAt, at: spot, wave: seatUp, held: seatHeld, still });
+      }
+
       // Step the resolution down if this computer cannot keep up, and take the
       // step back when it did not help (some browsers cap the frame rate).
       if (stage && !still && enteredRef.current && !settled && gap < 200 && !el.querySelector(':scope > .mn-alive')) {
@@ -431,6 +449,14 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
       if (!raf && !gone && !document.hidden) raf = requestAnimationFrame(tick);
     };
     wakeRef.current = wake;
+
+    // He is drawn only while he can be seen.
+    const seat = el.querySelector<HTMLCanvasElement>('.mn-seat canvas');
+    const sitting = new IntersectionObserver(([e]) => {
+      seatSeen = e.isIntersecting;
+      wake();
+    });
+    if (seat) sitting.observe(seat);
 
     const resize = () => {
       dirty = true;
@@ -656,6 +682,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
       html.style.scrollBehavior = oldBehavior;
       reveal.disconnect();
       size.disconnect();
+      sitting.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', restored);
       window.removeEventListener('wheel', wheel);

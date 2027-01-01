@@ -46,6 +46,8 @@ export interface Pose {
   stretch?: number;
   /** Legs forward (positive) or back, in radians */
   legs?: [number, number];
+  /** Bend of each knee in radians; left out, it follows the leg */
+  knees?: [number, number];
   /** Hood tip, sideways */
   tip?: number;
   /** Where the hands reach, in the mascot's own space */
@@ -218,7 +220,7 @@ export function createRig(source: THREE.Object3D, JOINTS: Joints): Rig {
       if (JOINTS[11]) {
         p.legs?.forEach((swing, i) => {
           bones[7 + i * 2].rotation.set(-swing, 0, (i ? -1 : 1) * 0.04);
-          bones[8 + i * 2].rotation.x = 0.1 + Math.max(0, -swing) * 0.9 + Math.abs(swing) * 0.25;
+          bones[8 + i * 2].rotation.x = p.knees ? p.knees[i] : 0.1 + Math.max(0, -swing) * 0.9 + Math.abs(swing) * 0.25;
         });
         bones[11].rotation.set(p.nod * -0.35, 0, p.tip ?? 0);
       }

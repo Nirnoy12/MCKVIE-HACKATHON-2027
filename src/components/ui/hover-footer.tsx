@@ -1,95 +1,62 @@
 "use client";
-// Adapted from "Hover Footer" by @mdafsarx on 21st.dev.
-import { useId, useState, type PointerEvent } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { cn } from "../../lib/utils";
+// Grew out of "Hover Footer" by @mdafsarx on 21st.dev.
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useInView, useReducedMotion } from "motion/react";
+import { createMeltingWord, type MeltingWord as Word } from "./melting-word";
 
-/** Giant outlined word that draws itself, and lights up under the cursor. */
-export const TextHoverEffect = ({
-  text,
-  duration = 0.15,
-  className,
-}: {
-  text: string;
-  duration?: number;
-  className?: string;
-}) => {
+/**
+ * MCKVIE in giant outlines: {</>} draws itself and melts into the word, once for every time
+ * it comes into view. The lines light up and give way under the cursor. Children are laid over the word; `data-drawn` tells
+ * them when it is on, and `onWord` hands over the word itself; what it returns is called at the end.
+ */
+export const MeltingWord = ({ className, children, onWord }: { className?: string; children?: ReactNode; onWord?: (word: Word, still: boolean) => void | (() => void) }) => {
   const id = useId().replace(/:/g, "");
-  const still = useReducedMotion();
-  const [hovered, setHovered] = useState(false);
-  const [spot, setSpot] = useState({ cx: "50%", cy: "50%" });
-
-  const follow = (e: PointerEvent<SVGSVGElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    setSpot({
-      cx: `${((e.clientX - box.left) / box.width) * 100}%`,
-      cy: `${((e.clientY - box.top) / box.height) * 100}%`,
-    });
-  };
-  const word = {
-    x: "50%",
-    y: "50%",
-    textAnchor: "middle" as const,
-    dominantBaseline: "middle" as const,
-    className: "fill-transparent font-[helvetica] text-7xl font-bold",
-  };
+  const still = !!useReducedMotion();
+  const box = useRef<SVGSVGElement>(null);
+  const line = useRef<SVGPathElement>(null);
+  const lit = useRef<SVGPathElement>(null);
+  const glow = useRef<SVGRadialGradientElement>(null);
+  const near = useInView(box);
+  const seen = useInView(box, { amount: 0.3 });
+  const ride = useRef(onWord);
+  ride.current = onWord;
+  const [drawn, setDrawn] = useState(false);
+  // It is wiped only once it is wholly out of sight.
+  useEffect(() => {
+    if (!near) setDrawn(false);
+    else if (seen) setDrawn(true);
+  }, [near, seen]);
+  useEffect(() => {
+    if (!drawn) return;
+    const word = createMeltingWord(box.current!, line.current!, lit.current!, glow.current!, still);
+    const done = ride.current?.(word, still);
+    word.run(true);
+    return () => {
+      done?.();
+      word.run(false);
+      word.dispose();
+    };
+  }, [drawn, still]);
 
   return (
-    <svg
-      viewBox="0 0 300 76"
-      width="100%"
-      xmlns="http://www.w3.org/2000/svg"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onPointerMove={follow}
-      className={cn("block select-none uppercase", className)}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={`${id}-ink`} gradientUnits="userSpaceOnUse" x1="0" x2="300" y1="0" y2="0">
-          <stop offset="0%" stopColor="#B58CFF" />
-          <stop offset="35%" stopColor="#B5367A" />
-          <stop offset="70%" stopColor="#DE4968" />
-          <stop offset="100%" stopColor="#FE9F6D" />
-        </linearGradient>
-        <motion.radialGradient
-          id={`${id}-spot`}
-          gradientUnits="userSpaceOnUse"
-          r="22%"
-          initial={{ cx: "50%", cy: "50%" }}
-          animate={spot}
-          transition={{ duration: still ? 0 : duration, ease: "easeOut" }}
-        >
-          <stop offset="0%" stopColor="white" />
-          <stop offset="100%" stopColor="black" />
-        </motion.radialGradient>
-        <mask id={`${id}-mask`}>
-          <rect width="100%" height="100%" fill={`url(#${id}-spot)`} />
-        </mask>
-      </defs>
-      <motion.text
-        {...word}
-        stroke="#8C2981"
-        strokeOpacity={0.9}
-        strokeWidth="0.35"
-        strokeDasharray={1000}
-        initial={{ strokeDashoffset: still ? 0 : 1000 }}
-        whileInView={{ strokeDashoffset: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 4, ease: "easeInOut" }}
-      >
-        {text}
-      </motion.text>
-      <text
-        {...word}
-        stroke={`url(#${id}-ink)`}
-        strokeWidth="0.8"
-        mask={`url(#${id}-mask)`}
-        style={{ opacity: hovered ? 1 : 0, transition: "opacity 0.3s" }}
-      >
-        {text}
-      </text>
-    </svg>
+    <div className={className}>
+      <div className="relative" data-drawn={drawn || undefined}>
+        <svg ref={box} viewBox="0 0 300 76" width="100%" className="block overflow-visible" aria-hidden="true">
+          <defs>
+            <radialGradient ref={glow} id={`${id}-glow`} gradientUnits="userSpaceOnUse" r="50" cx="150" cy="37">
+              <stop offset="0%" />
+              <stop offset="45%" stopOpacity="0.75" />
+              <stop offset="100%" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* The whole area answers to the cursor, not just the lines */}
+          <rect width="300" height="76" fill="transparent" />
+          <path ref={line} className="[stroke-width:1] md:[stroke-width:0.4]" fill="none" stroke="#9A3A98" strokeLinejoin="round" />
+          <path ref={lit} fill="none" stroke={`url(#${id}-glow)`} strokeWidth="0.9" strokeLinejoin="round" style={{ opacity: 0 }} />
+        </svg>
+        {children}
+      </div>
+    </div>
   );
 };
 

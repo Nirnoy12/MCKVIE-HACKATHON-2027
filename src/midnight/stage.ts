@@ -99,6 +99,19 @@ export interface Frame {
   spin?: { x: number; y: number };
 }
 
+/** What the mascot in the footer needs to know */
+export interface SeatFrame {
+  time: number;
+  look: { x: number; y: number };
+  quiet: number;
+  cheer: number;
+  at: { x: number; y: number };
+  wave: number;
+  /** 1 while he is carried through the air */
+  held: number;
+  still?: boolean;
+}
+
 // Tone mapping runs on the figure only, so the palette behind it stays exact.
 const neutral = /* glsl */ `
   vec3 neutral(vec3 c){
@@ -754,6 +767,117 @@ export async function createStage(
     renderer.render(view.scene, view.camera);
   };
 
+  /** Seconds in which the footer's mascot goes through all he does */
+  const ROUND = 8.4;
+  // The footer's mascot: drawn off screen, then copied into a small canvas of its own.
+  const seat = makeTarget();
+  let copied = true;
+  let pixels = new Uint8Array(0);
+  /** The moment his eyes and head were last moved on */
+  let lived = -1;
+  const drawSeat = (canvas: HTMLCanvasElement, f: SeatFrame) => {
+    const side = Math.round(Math.min(400, canvas.clientWidth * Math.min(devicePixelRatio, 2)));
+    if (!copied || !side) return;
+    if (canvas.width !== side) {
+      canvas.width = canvas.height = side;
+      seat.setSize(side, side);
+      pixels = new Uint8Array(side * side * 4);
+    }
+    if (lived !== f.time) life.update({ ...f, speed: 0, dozy: false });
+    lived = f.time;
+    rigs.forEach((r) => (r.root.visible = r === awake));
+    topics.root.visible = false;
+    streams.forEach((g) => (g.group.visible = false));
+    hemi.intensity = 0.42;
+    scene.environmentIntensity = 1.15;
+    keys.forEach((k, i) => {
+      k.intensity = 2;
+      k.visible = i === 1;
+    });
+    keys[1].shadow.needsUpdate = true;
+    seen[1] = -1;
+    rimL.color.set(WORLDS[0].rim[0]);
+    rimR.color.set(WORLDS[0].rim[1]);
+    glow.uRimL.value.set(WORLDS[0].rim[0]);
+    glow.uRimR.value.set(WORLDS[0].rim[1]);
+    glow.uRim.value = 0.9;
+    clock.value = f.time;
+    camera.aspect = 1;
+    camera.clearViewOffset();
+    camera.position.set(0, 1.55, 4.72);
+    camera.lookAt(0, 1.12, 0);
+    camera.updateProjectionMatrix();
+
+    // He never sits quite still: a wave with one hand, a drum on his knees, a wave with the
+    // other. Every beat fits the round, so it goes on without a seam.
+    const go = f.still ? 0 : 1;
+    const beat = (times: number, late = 0) => go * Math.sin((f.time / ROUND) * times * 4 * Math.PI + late);
+    const round = (f.time % ROUND) / ROUND;
+    const during = (from: number, to: number) => go * ramp(from, from + 0.045, round) * (1 - ramp(to - 0.045, to, round));
+    const breath = beat(1);
+    const paddle = (k: number) => go * Math.sin(f.time * 9) * k;
+    const mix = THREE.MathUtils.lerp;
+    const happy = life.bounce;
+    const g = awake.group;
+    g.position.set(0, 0.03 * Math.abs(happy), 0);
+    g.rotation.set(0, 0.16 * life.headX + 0.05 * beat(1, 1), 0.03 * beat(1, 0.5));
+    // The hand nearer his words also greets whoever points at him.
+    const waves = [Math.max(during(0.02, 0.28), f.wave * f.wave * (3 - 2 * f.wave)), during(0.52, 0.78)];
+    const hand = (k: 1 | -1): V3 => {
+      const up = waves[k > 0 ? 0 : 1];
+      const pat = Math.max(0, beat(3, k > 0 ? 0 : Math.PI)) ** 2;
+      const lap: V3 = [0.37, 0.74 + 0.13 * pat, 0.4];
+      const high: V3 = [0.72 - 0.11 * beat(5), 1.47 - 0.03 * Math.abs(beat(5)), 0.14];
+      const at = lap.map((v, i) => v + (high[i] - v) * up);
+      // Carried, he throws both hands up.
+      const air: V3 = [0.66 + 0.07 * paddle(k), 1.5 + 0.04 * paddle(-k), 0.16];
+      air.forEach((v, i) => (at[i] += (v - at[i]) * f.held));
+      // On the way up it swings out past the sleeve.
+      return [k * (at[0] + 0.2 * Math.sin(Math.PI * up)), at[1], at[2]];
+    };
+    awake.pose({
+      lean: 0.03 + 0.02 * breath,
+      nod: 0.02 + 0.2 * life.headY + 0.1 * happy + 0.035 * beat(2),
+      turnHead: 0.4 * life.headX,
+      tilt: 0.05 * beat(1, 0.5) + 0.08 * (waves[0] - waves[1]),
+      bounce: 0,
+      stretch: 0.012 * beat(2) + 0.04 * happy,
+      // Seated they swing from the knee; in the air they hang and paddle.
+      legs: [mix(1.4 + 0.07 * beat(2), 0.3 + 0.42 * paddle(1), f.held), mix(1.4 - 0.07 * beat(2), 0.3 - 0.42 * paddle(1), f.held)],
+      knees: [mix(1.15 - 0.55 * beat(2), 0.55 - 0.25 * paddle(1), f.held), mix(1.15 + 0.55 * beat(2), 0.55 + 0.25 * paddle(1), f.held)],
+      tip: life.tip + 0.09 * beat(1, 1.2),
+      left: hand(1),
+      right: hand(-1),
+      curl: [0.25 * (1 - waves[0]), 0.25 * (1 - waves[1])],
+    });
+    renderer.setRenderTarget(seat);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    copied = false;
+    renderer
+      .readRenderTargetPixelsAsync(seat, 0, 0, side, side, pixels)
+      .then(() => {
+        if (canvas.width !== side) return;
+        const c = canvas.getContext('2d')!;
+        const image = c.createImageData(side, side);
+        const row = side * 4;
+        // The graphics card counts rows from below, and has its soft edges darkened.
+        for (let y = 0; y < side; y++) image.data.set(pixels.subarray((side - 1 - y) * row, (side - y) * row), y * row);
+        const d = image.data;
+        for (let i = 3; i < d.length; i += 4)
+          if (d[i] && d[i] < 255) {
+            const k = (255 / d[i]) ** 0.4545;
+            d[i - 3] *= k;
+            d[i - 2] *= k;
+            d[i - 1] *= k;
+          }
+        c.putImageData(image, 0, 0);
+        canvas.closest('.mn-seat')?.setAttribute('data-live', '');
+      })
+      .catch(() => {})
+      .finally(() => (copied = true));
+  };
+
   // Draw everything once while loading, so nothing stutters at its first appearance.
   keys[1].visible = false;
   renderer.setRenderTarget(targets[0]);
@@ -828,6 +952,7 @@ export async function createStage(
       size();
       return previous;
     },
+    sit: drawSeat,
     draw(f: Frame) {
       const next = Math.min(f.index + 1, SHOTS.length - 1);
       count++;
@@ -838,6 +963,7 @@ export async function createStage(
       uniforms.time.value = clock.value = f.time;
       uniforms.aspect.value = width / height;
       const counts = f.index === COUNTING ? f.seam > 0.5 : f.index === DAYS && f.seam < 1;
+      lived = f.time;
       life.update({ ...f, count: counts ? f.count : undefined, at: stand, dozy: f.index < SHAPED || (f.index === SHAPED && f.hold < 0.5) });
       const dt = Math.min(0.05, Math.max(0, f.time - lastTime));
       lastTime = f.time;
@@ -887,7 +1013,7 @@ export async function createStage(
       air.dispose();
       rigs.forEach((r) => r.dispose());
       keys.forEach((k) => k.shadow.dispose());
-      [...targets, ...waters].forEach((t) => t.dispose());
+      [...targets, ...waters, seat].forEach((t) => t.dispose());
       quad.geometry.dispose();
       screenMaterial.dispose();
       waterMaterial.dispose();

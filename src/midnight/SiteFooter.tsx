@@ -1,6 +1,8 @@
-import { Github, Linkedin, Mail, MapPin, Phone, Twitter } from 'lucide-react';
-import { FooterBackgroundGradient, TextHoverEffect } from '../components/ui/hover-footer';
+import { Github, Hand, Linkedin, Mail, MapPin, Phone, Twitter } from 'lucide-react';
+import { useRef, type RefObject } from 'react';
+import { FooterBackgroundGradient, MeltingWord } from '../components/ui/hover-footer';
 import { HACKATHON_CONFIG } from '../data/mockData';
+import { createRider, type Rider } from './rider';
 
 // Same details as src/components/Footer.tsx, the footer on the rest of the site.
 const REPO = 'https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027';
@@ -45,7 +47,42 @@ const SOCIAL = [
 const link = 'inline-block py-1 transition-colors hover:text-[#FF8FBF]';
 const out = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
-export function SiteFooter() {
+/**
+ * The mascot sitting on the M, on big screens only. Press him and he takes you back to the
+ * top; hold him and he can be set on any other letter (see rider.ts). The page's 3D stage
+ * draws him into the canvas (see useMidnight); until it does, he is a picture.
+ */
+function Seat({ seat, onPress }: { seat: RefObject<HTMLButtonElement>; onPress: () => void }) {
+  return (
+    <button type="button" className="mn-seat" ref={seat} onClick={onPress} onContextMenu={(e) => e.preventDefault()}>
+      <i>
+        <img src="/mascot-seat.webp" width="380" height="380" alt="" loading="lazy" draggable={false} />
+        <canvas aria-hidden="true" />
+      </i>
+      <span>
+        <b>Back to top</b>
+        <small>
+          <Hand size={17} strokeWidth={1.75} aria-hidden="true" />
+          Hold me to sit on another letter
+        </small>
+        <em aria-hidden="true">Drop me on a letter</em>
+      </span>
+    </button>
+  );
+}
+
+/** Given `onTop`, the mascot sits on the word and calls it; without, there is only the word */
+export function SiteFooter({ onTop }: { onTop?: () => void }) {
+  const seat = useRef<HTMLButtonElement>(null);
+  const rider = useRef<Rider | null>(null);
+  const press = () => {
+    const el = seat.current!;
+    if (!onTop || rider.current?.carried() || el.dataset.off) return;
+    // He hops first, then the page goes.
+    el.dataset.off = 'true';
+    setTimeout(onTop, 330);
+    setTimeout(() => delete el.dataset.off, 1400);
+  };
   return (
     <footer className="mn-footer">
       <div className="relative z-10 mx-auto max-w-7xl px-5 pt-10 sm:px-10 md:pt-14 lg:px-14">
@@ -120,7 +157,17 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <TextHoverEffect text="MCKVIE" className="relative z-10 mx-auto max-w-[1500px] px-3" />
+      <MeltingWord
+        className={`relative z-10 mx-auto max-w-[1500px] px-3 ${onTop ? 'pt-24' : 'pt-4'}`}
+        onWord={(word, still) => {
+          if (!seat.current) return;
+          const mine = (rider.current = createRider(seat.current, word, still));
+          word.ride(mine.step);
+          return () => mine.dispose();
+        }}
+      >
+        {onTop && <Seat seat={seat} onPress={press} />}
+      </MeltingWord>
       <FooterBackgroundGradient />
     </footer>
   );
