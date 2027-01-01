@@ -5,7 +5,7 @@ import { ASSETS } from '../assets';
 
 const navLinks = [
   { name: 'Home', path: '/' },
-  { name: 'About', path: '/#why-join' },
+  { name: 'About', path: '/about' },
   { name: 'Problems', path: '/problems' },
   { name: 'Schedule', path: '/schedule' },
   { name: 'Teams', path: '/teams' },
@@ -62,12 +62,6 @@ export const Navbar: React.FC = () => {
     return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
-  const isLinkActive = (path: string) => {
-    if (path === '/') return location.pathname === '/' && location.hash !== '#why-join';
-    if (path === '/#why-join') return location.pathname === '/' && location.hash === '#why-join';
-    return location.pathname === path;
-  };
-
   return (
     <header
       data-site-navbar
@@ -102,6 +96,12 @@ export const Navbar: React.FC = () => {
                 loading="eager"
               />
             </div>
+            <img
+              src={ASSETS.mckvieLogo}
+              alt="MCKV Institute of Engineering logo"
+              className="h-8 w-8 sm:h-9 sm:w-9 object-contain transition-transform duration-200 group-hover:scale-105"
+              loading="eager"
+            />
             <div className="hidden sm:flex flex-col leading-none">
               <span
                 className="text-[14.5px] font-extrabold tracking-[-0.03em] text-[#0B0F19] flex items-center gap-1.5"
@@ -125,7 +125,7 @@ export const Navbar: React.FC = () => {
             aria-label="Main navigation"
           >
             {navLinks.map((link) => {
-              const active = isLinkActive(link.path);
+              const active = location.pathname === link.path;
               return (
                 <NavLink
                   key={link.path}
@@ -180,7 +180,7 @@ export const Navbar: React.FC = () => {
         >
           <div className="rounded-2xl border border-[#DCE1EA] bg-white/95 p-3.5 shadow-[0_24px_50px_-14px_rgba(15,23,42,0.2)] grid grid-cols-2 gap-2 backdrop-blur-2xl">
             {navLinks.map((link, i) => {
-              const active = isLinkActive(link.path);
+              const active = location.pathname === link.path;
               return (
                 <NavLink
                   key={link.path}

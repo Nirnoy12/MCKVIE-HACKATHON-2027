@@ -1,4 +1,5 @@
 import mckvieHackathonLogo from '../images/branding/mckvie-hackathon-logo.JPG';
+import mckvieLogo from '../images/about/MCKVIE.png';
 import mascotMinionDuo from '../images/mascots/mascot-minion-duo.JPG';
 import mascotMinionGuitarist from '../images/mascots/mascot-minion-guitarist.JPG';
 import mascotMinionSelfie from '../images/mascots/mascot-minion-selfie.JPG';
@@ -22,6 +23,7 @@ import logoGdgTms from '../images/sponsors/gdgtms.jpg';
 
 export const ASSETS = {
   mckvieHackathonLogo,
+  mckvieLogo,
   mascotMinionDuo,
   mascotMinionGuitarist,
   mascotMinionSelfie,

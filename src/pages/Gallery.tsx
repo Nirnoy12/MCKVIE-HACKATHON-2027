@@ -9,7 +9,9 @@ import './Gallery.css';
 
 const items = photos.map(({ title, src }) => ({ title, image: src }));
 const path = 'M1 209.434C58.5872 255.935 387.926 325.938 482.583 209.434C600.905 63.8051 525.516 -43.2211 427.332 19.9613C329.149 83.1436 352.902 242.723 515.041 267.302C644.752 286.966 943.56 181.94 995 156.5';
-const introDistance = 800;
+const flowDistance = 1600;
+const wheelRevealDistance = 200;
+const introDistance = flowDistance + wheelRevealDistance;
 const photoDistance = 420;
 
 function GalleryIntro({ onFinish, position }: {
@@ -19,7 +21,7 @@ function GalleryIntro({ onFinish, position }: {
   const visibility = useTransform(position, value => value < 1 ? 'visible' : 'hidden');
   const titleOpacity = useTransform(position, [0, 0.2], [1, 0]);
   const titleY = useTransform(position, [0, 0.2], [0, -32]);
-  const offset = useTransform(position, [0.08, 0.52, 1], [-100, 0, 100]);
+  const offset = useTransform(position, [0.08, 0.52, 1], [-100, 0, 102]);
   const photoOpacity = useTransform(position, [0.08, 0.22, 0.76, 1], [0, 1, 1, 0]);
   const skipOpacity = useTransform(position, [0.76, 1], [1, 0]);
 
@@ -81,9 +83,10 @@ export function Gallery() {
   const progress = useMotionValue(reduced ? introDistance : 0);
   const spring = useSpring(progress, { stiffness: 240, damping: 32 });
   const position = reduced ? progress : spring;
-  const intro = useTransform(position, [0, introDistance], [0, 1]);
-  const wheelOpacity = useTransform(intro, [0.76, 1], [0, 1]);
-  const wheelVisibility = useTransform(intro, value => value > 0.76 ? 'visible' : 'hidden');
+  // The trail and wheel share a boundary, so reversing the scroll also keeps them separate.
+  const intro = useTransform(position, [0, flowDistance], [0, 1]);
+  const wheelOpacity = useTransform(position, [flowDistance, introDistance], [0, 1]);
+  const wheelVisibility = useTransform(wheelOpacity, value => value > 0 ? 'visible' : 'hidden');
   const turn = useTransform(position, [introDistance, introDistance + photos.length * photoDistance], [0, photos.length]);
 
   // The sticky stage and both animations share the same document scroll range.
