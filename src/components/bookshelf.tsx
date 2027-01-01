@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
-import { X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import "./bookshelf.css";
 
 /* ───────────── Paper: a sheet turned by one corner ───────────── */
@@ -110,7 +110,7 @@ const GAP = 96; // px between CSS columns; each column is one printed page of th
 const WIDE = "(min-width: 768px)";
 
 // A paper leaf follows the hand on a critically damped spring (ζ = 1): quick, no overshoot.
-const LEAF_K = 170;
+const LEAF_K = 145;
 // Each cover is a rigid board hinged at the spine. Gravity's torque on a uniform board of width L gives
 // θ'' = −(3g / 2L)·cos θ, with θ measured from lying flat on the right. For L ≈ 0.15 m that is
 // ≈ 98 rad/s²: weakest upright, strongest near the desk. A hand lifts a board just past upright and lets
@@ -194,6 +194,72 @@ function Frame({
   );
 }
 
+// Keep the same gesture across the shelf, reader and return flight so a trackpad's
+// momentum cannot turn the first page of a newly opened book.
+type Gesture = { time: number; distance: number; handled: boolean };
+
+function useReadingGestures(
+  area: RefObject<HTMLElement> | undefined,
+  gesture: Gesture,
+  onScroll: ((forward: boolean) => void) | null,
+) {
+  const action = useRef(onScroll);
+  useLayoutEffect(() => { action.current = onScroll; });
+
+  useEffect(() => {
+    const el = area?.current;
+    if (!el) return;
+    const canScroll = (forward: boolean) =>
+      el instanceof HTMLDialogElement && (forward
+        ? el.scrollTop + el.clientHeight < el.scrollHeight - 1
+        : el.scrollTop > 1);
+    const onWheel = (event: WheelEvent) => {
+      if (!action.current || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1;
+      const delta = event.deltaY * unit;
+      if (delta < 0 && !(el instanceof HTMLDialogElement)) return;
+      if (canScroll(delta > 0)) return;
+      event.preventDefault();
+      if (event.timeStamp - gesture.time > 160 || gesture.distance * delta < 0) {
+        gesture.distance = 0;
+        gesture.handled = false;
+      }
+      gesture.time = event.timeStamp;
+      if (!gesture.handled) {
+        gesture.distance += delta;
+        if (Math.abs(gesture.distance) >= 32) {
+          gesture.handled = true;
+          action.current(delta > 0);
+        }
+      }
+    };
+    let start: { x: number; y: number } | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      start = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!start || event.touches.length) return;
+      const touch = event.changedTouches[0];
+      const distance = start.y - touch.clientY;
+      const horizontal = Math.abs(start.x - touch.clientX);
+      start = null;
+      if (distance < 0 && !(el instanceof HTMLDialogElement)) return;
+      if (Math.abs(distance) > 40 && Math.abs(distance) > horizontal && !canScroll(distance > 0)) {
+        action.current?.(distance > 0);
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [area, gesture]);
+}
+
 // The cover opens automatically. Scrolling turns a spread on desktop or a single page on phones.
 export function Book({
   cloth,
@@ -205,6 +271,8 @@ export function Book({
   runningHead,
   front,
   back,
+  hasNextBook,
+  gesture,
   onClose,
   children,
 }: {
@@ -221,9 +289,10 @@ export function Book({
   runningHead: string;
   front: ReactNode;
   back: ReactNode;
-  /** Called once the book is shut, with the rect it occupies and which way up, so the shelf can carry it
-      back from exactly where it lies. */
-  onClose?: (from: DOMRect, backUp: boolean) => void;
+  hasNextBook: boolean;
+  gesture: Gesture;
+  /** Only a forward gesture beyond the final spread requests the next book. */
+  onClose?: (from: DOMRect, backUp: boolean, advance: boolean) => void;
   children: ReactNode;
 }) {
   const wide = useSyncExternalStore(subscribe, () => matchMedia(WIDE).matches, () => true);
@@ -502,21 +571,23 @@ export function Book({
   /** Let the corner fly to `target` on the spring, then land (or fall back). */
   const release = (t: Turn, target: Pt) => {
     cancelAnimationFrame(leafFrame.current);
-    let prev = performance.now();
+    const started = performance.now();
+    const { M, v } = leaf.current;
+    const frequency = Math.sqrt(LEAF_K);
+    // Evaluate the critically damped spring at elapsed time, independent of refresh rate.
+    const offset = (initial: number, speed: number, time: number) =>
+      (initial + (speed + frequency * initial) * time) * Math.exp(-frequency * time);
     const step = (now: number) => {
       if (!backEl.current) return; // unmounted: let the loop end
-      const dt = Math.min(0.032, (now - prev) / 1000);
-      prev = now;
-      const { M, v } = leaf.current;
-      // Semi-implicit Euler on a = −k(x − target) − c·v
-      v.x += (-LEAF_K * (M.x - target.x) - damp(LEAF_K) * v.x) * dt;
-      v.y += (-LEAF_K * (M.y - target.y) - damp(LEAF_K) * v.y) * dt;
-      leaf.current.M = draw(t, { x: M.x + v.x * dt, y: M.y + v.y * dt });
-      if (Math.hypot(M.x - target.x, M.y - target.y) < 0.75 && Math.hypot(v.x, v.y) < 20) {
+      const time = Math.max(0, (now - started) / 1000);
+      const x = offset(M.x - target.x, v.x, time);
+      const y = offset(M.y - target.y, v.y, time);
+      if (Math.hypot(x, y) < 0.75) {
         setAt(t.to);
         setTurn(null);
         return;
       }
+      draw(t, { x: target.x + x, y: target.y + y });
       leafFrame.current = requestAnimationFrame(step);
     };
     leafFrame.current = requestAnimationFrame(step);
@@ -535,24 +606,25 @@ export function Book({
   }, [turn]);
 
   /** Hand the shut book's place on the desk over to the shelf, which carries it back into its slot. */
-  const putAway = () => {
+  const putAway = (advance: boolean) => {
     // A shut book is only one half of its box: the right half front-up, the left half once it has been
     // read to the end and the back cover came over onto the pages — and then it is lying blurb upward,
     // with its spine on the right, which is where the shelf has to pick it up from.
     const backUp = boards.current.back.θ > Math.PI / 2;
     const half = (backUp ? leftHalf.current : rightHalf.current) ?? boardEl.current;
-    if (half) onClose?.(half.getBoundingClientRect(), backUp);
+    if (half) onClose?.(half.getBoundingClientRect(), backUp, advance);
   };
 
   /** Turn a page or close the book and return it to the shelf. */
   const flip = (dir: "next" | "prev" | "shelve") => {
-    if (dir === "shelve") {
+    const advance = dir === "next" && open && !turn && pos === last;
+    if (dir === "shelve" || advance) {
       window.clearTimeout(opening.current);
       if (turn || !open || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        return putAway();
+        return putAway(advance);
       }
       // Shut it first (the physics decides when it's down), then put it away.
-      afterRest.current = putAway;
+      afterRest.current = () => putAway(advance);
       setOpen(false);
       return wide && pos === last ? swing("back", "over") : swing("front", "home");
     }
@@ -564,61 +636,11 @@ export function Book({
     const away = { x: -t.W, y: t.cy };
     const from = t.reverse ? away : home;
     const to = t.reverse ? home : away;
-    leaf.current = { M: from, v: { x: (to.x - from.x) * 2.4, y: -t.H * 0.35 } };
+    leaf.current = { M: from, v: { x: (to.x - from.x) * 1.2, y: -t.H * 0.35 } };
     start(t, () => release(t, to));
   };
 
-  const flipRef = useRef(flip);
-  useEffect(() => {
-    flipRef.current = flip;
-  });
-
-  useEffect(() => {
-    const dialog = reader.current!;
-    const gesture = { time: 0, distance: 0, handled: false };
-    const turnPage = (distance: number) => flipRef.current(distance > 0 ? "next" : "prev");
-    const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      // Let the reader scroll naturally if the book is taller than the viewport.
-      if (dialog.scrollHeight > dialog.clientHeight + 1) return;
-      event.preventDefault();
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? dialog.clientHeight : 1;
-      const delta = event.deltaY * unit;
-      if (event.timeStamp - gesture.time > 160 || gesture.distance * delta < 0) {
-        gesture.distance = 0;
-        gesture.handled = false;
-      }
-      gesture.time = event.timeStamp;
-      if (gesture.handled) return;
-      gesture.distance += delta;
-      // A trackpad sends a burst of small deltas, including momentum after release.
-      if (Math.abs(gesture.distance) < 32) return;
-      gesture.handled = true;
-      turnPage(gesture.distance);
-    };
-    let start: { x: number; y: number } | null = null;
-    const onTouchStart = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      start = event.touches.length === 1 && dialog.scrollHeight <= dialog.clientHeight + 1
-        ? { x: touch.clientX, y: touch.clientY } : null;
-    };
-    const onTouchEnd = (event: TouchEvent) => {
-      if (!start || event.touches.length) return;
-      const touch = event.changedTouches[0];
-      const distance = start.y - touch.clientY;
-      const horizontal = Math.abs(start.x - touch.clientX);
-      start = null;
-      if (Math.abs(distance) > 40 && Math.abs(distance) > horizontal) turnPage(distance);
-    };
-    dialog.addEventListener("wheel", onWheel, { passive: false });
-    dialog.addEventListener("touchstart", onTouchStart, { passive: true });
-    dialog.addEventListener("touchend", onTouchEnd, { passive: true });
-    return () => {
-      dialog.removeEventListener("wheel", onWheel);
-      dialog.removeEventListener("touchstart", onTouchStart);
-      dialog.removeEventListener("touchend", onTouchEnd);
-    };
-  }, []);
+  useReadingGestures(reader, gesture, (forward) => flip(forward ? "next" : "prev"));
 
   /** Physical page `i` (0-based). -1 is the inside of the front cover and anything past the last page
       the inside of the back cover; BLANK is the plain back of a leaf. */
@@ -650,6 +672,8 @@ export function Book({
   };
 
   const under = turn?.under ?? (wide ? [leftOf(pos), rightOf(pos)] : [-2, pos]);
+  const busy = !open || !!turn;
+  const nextLabel = pos < last ? "Next page" : hasNextBook ? "Next book" : "Return to shelf";
   return (
     <dialog ref={reader} aria-label={title} className="bookshelf-reader"
       onKeyDown={event => {
@@ -821,6 +845,16 @@ export function Book({
           </div>
         </div>
       </div>
+      <div className="bookshelf-controls" role="group" aria-label="Page navigation">
+        <button type="button" aria-disabled={busy || pos === 0} onClick={() => flip("prev")}>
+          <ChevronLeft size={18} aria-hidden="true" />
+          Previous page
+        </button>
+        <button type="button" aria-disabled={busy} onClick={() => flip("next")}>
+          {nextLabel}
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+      </div>
     </dialog>
   );
 }
@@ -925,9 +959,11 @@ const caption = `font-mono text-[10px] tracking-[0.1em] uppercase ${faint}`;
     opens on the desk. Close it with the X or Escape to return it to its slot. */
 export function Bookshelf({
   books,
+  scrollArea,
   series = "The reading room",
 }: {
   books: ShelfBook[];
+  scrollArea?: RefObject<HTMLElement>;
   /** Running head on left pages and the foot of every back cover. */
   series?: string;
 }) {
@@ -935,7 +971,9 @@ export function Bookshelf({
   const [reading, setReading] = useState<ShelfBook | null>(null);
   /** A book that has been shut and is in the air, with the place on the desk it left from and which of
       its boards was facing up as it got there. */
-  const [flying, setFlying] = useState<{ book: ShelfBook; from: DOMRect; backUp: boolean } | null>(null);
+  const [flying, setFlying] = useState<{
+    book: ShelfBook; from: DOMRect; backUp: boolean; next: ShelfBook | null;
+  } | null>(null);
   const [shelved, setShelved] = useState<string | null>(null);
   const slot = useRef<HTMLButtonElement | null>(null);
   const flier = useRef<HTMLDivElement>(null);
@@ -943,6 +981,21 @@ export function Bookshelf({
   const dimFront = useRef<HTMLSpanElement>(null);
   const dimBack = useRef<HTMLSpanElement>(null);
   const dimSpine = useRef<HTMLSpanElement>(null);
+  const gesture = useRef<Gesture>({ time: 0, distance: 0, handled: false });
+
+  const read = (book: ShelfBook) => {
+    setShelved(null);
+    setPicked(null);
+    setReading(book);
+  };
+  const ready = !reading && !flying && !shelved && books.length > 0;
+  useReadingGestures(scrollArea, gesture.current, ready ? () => read(books[0]) : null);
+
+  const finishReturn = (book: ShelfBook, next: ShelfBook | null) => {
+    setFlying(null);
+    setShelved(book.id);
+    setReading(next);
+  };
 
   // Carry the shut book home: the wrapper flies along `homeward` while the book inside it turns spine-first
   // into the row, the way a hand puts one back. Nothing fades in mid-air.
@@ -1007,25 +1060,27 @@ export function Bookshelf({
         ],
         timing,
       );
-    run.onfinish = () => {
-      setShelved(flying.book.id);
-      setFlying(null);
-    };
+    run.onfinish = () => finishReturn(flying.book, flying.next);
     return () => run.cancel();
   }, [flying]);
 
   useLayoutEffect(() => {
-    if (shelved) slot.current?.focus({ preventScroll: true });
-  }, [shelved]);
+    if (shelved && !reading) slot.current?.focus({ preventScroll: true });
+  }, [shelved, reading]);
 
   // The flying book's thickness, which has to be in hand to lay out its faces before the effect runs.
   const depth = flying ? fit(flying.book, flying.from).depth : 0;
+  const nextBook = reading ? books[books.indexOf(reading) + 1] ?? null : null;
 
   return (
-    <div className="bookshelf w-full max-w-2xl pt-5 pb-8" onPointerLeave={() => setPicked(null)}>
+    <div className="bookshelf w-full max-w-2xl pt-5 pb-8" data-ready={ready} data-flying={!!flying}
+      onPointerLeave={() => setPicked(null)}>
       <style>{keyframes}</style>
       {reading && (
         <Book
+          key={reading.id}
+          hasNextBook={!!nextBook}
+          gesture={gesture.current}
           cloth={reading.cloth}
           foil={reading.foil}
           title={reading.title}
@@ -1033,10 +1088,14 @@ export function Bookshelf({
           series={series}
           blurb={reading.blurb}
           runningHead={reading.title}
-          onClose={(from, backUp) => {
-            if (matchMedia("(prefers-reduced-motion: reduce)").matches) setShelved(reading.id);
-            else setFlying({ book: reading, from, backUp });
-            setReading(null);
+          onClose={(from, backUp, advance) => {
+            const next = advance ? nextBook : null;
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              finishReturn(reading, next);
+            } else {
+              setFlying({ book: reading, from, backUp, next });
+              setReading(null);
+            }
           }}
           front={
             <div className="bookshelf-preface flex h-full flex-col items-center justify-center text-center">
@@ -1050,7 +1109,9 @@ export function Bookshelf({
           back={
             <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
               <p className="font-serif text-xl italic">{reading.blurb}</p>
-              <p className={caption}>Close the book to return to the shelf</p>
+              <p className={caption}>
+                {nextBook ? "Scroll to open the next book" : "Scroll to return to the shelf"}
+              </p>
             </div>
           }
         >
@@ -1068,11 +1129,7 @@ export function Bookshelf({
             onPointerEnter={() => setPicked(b.id)}
             onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPicked(b.id); }}
             onBlur={() => setPicked(null)}
-            onClick={() => {
-              setShelved(null);
-              setPicked(null);
-              setReading(b);
-            }}
+            onClick={() => read(b)}
             // The slot keeps its place in the row while the book is in the air above it.
             ref={flying?.book.id === b.id || shelved === b.id ? slot : undefined}
             style={{

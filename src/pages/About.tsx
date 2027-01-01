@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Bookshelf, type ShelfBook } from '../components/bookshelf';
 import institute from '../../images/about/MCKVIE.png';
 import hackathon from '../../images/about/MCKVIE_HACKATHON_2K27.png';
@@ -153,11 +154,15 @@ const books: ShelfBook[] = [
 ];
 
 export function About() {
+  const stage = useRef<HTMLElement>(null);
   return (
-    <section aria-labelledby="about-title" className="about-stage">
+    <section ref={stage} aria-labelledby="about-title" className="about-stage">
       <h1 id="about-title" className="section-title">All about our Hackathon</h1>
-      <p className="mt-3 text-sm text-[var(--text-muted)] sm:text-base">Choose a book to read.</p>
-      <Bookshelf books={books} series="MCKVIE Hackathon 2K27" />
+      <p className="mt-3 text-sm text-[var(--text-muted)] sm:text-base">
+        <span className="about-scroll-hint">Scroll to start reading or choose a book.</span>
+        <span className="about-choose-hint">Choose a book to read.</span>
+      </p>
+      <Bookshelf books={books} scrollArea={stage} series="MCKVIE Hackathon 2K27" />
     </section>
   );
 }

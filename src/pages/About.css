@@ -14,6 +14,22 @@
   padding-top: 0;
 }
 
+.about-stage:has(.bookshelf[data-ready="true"]) {
+  touch-action: pan-x pinch-zoom;
+}
+
+.about-scroll-hint {
+  display: none;
+}
+
+.about-stage:has(.bookshelf[data-ready="true"]) .about-scroll-hint {
+  display: inline;
+}
+
+.about-stage:has(.bookshelf[data-ready="true"]) .about-choose-hint {
+  display: none;
+}
+
 .about-preface-logos {
   --logo-size: min(26cqw, 18cqh, 7rem);
   display: grid;

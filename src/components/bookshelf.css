@@ -1,4 +1,4 @@
-html:has(.bookshelf-reader[open]) {
+html:has(.bookshelf-reader[open], .bookshelf[data-flying="true"]) {
   overflow: hidden;
 }
 
@@ -27,19 +27,52 @@ html:has(.bookshelf-reader[open]) {
 }
 
 .bookshelf-rise {
+  --book-height: clamp(320px, 100dvh - 128px, 640px);
   flex-shrink: 0;
   width: 100%;
-  height: clamp(320px, 100dvh - 72px, 640px);
+  height: var(--book-height);
   max-width: 480px;
   filter: drop-shadow(0 18px 24px rgb(0 0 0 / 24%));
 }
 
 @media (min-width: 768px) {
   .bookshelf-rise {
-    height: clamp(320px, 100dvh - 72px, 740px);
-    width: calc(clamp(320px, 100dvh - 72px, 740px) * 1.4);
+    --book-height: clamp(320px, 100dvh - 128px, 740px);
+    width: calc(var(--book-height) * 1.4);
     max-width: 100%;
   }
+}
+
+.bookshelf-controls {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.bookshelf-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bookshelf-controls button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.bookshelf-controls button[aria-disabled="false"]:hover {
+  background: #dbeafe;
 }
 
 .bookshelf-reader p + p {
