@@ -125,7 +125,7 @@
 .wall-fallback { padding-block: 4rem; }
 .crew-mosaic .crew-card h3 + p { display: none; }
 /* room for the diagonal that follows */
-.crew-stage__tail { height: 13vw; }
+.crew-stage__tail { height: 5.5vw; }
 .chapter { position: relative; --surface-tone: #EEF1F6; }
 .chapter__surface {
   position: relative;
@@ -156,7 +156,7 @@
 .chapter__note { margin: 0 0 clamp(0.5rem, 3svh, 2.5rem); color: #475569; }
 /* phones and tablets: the same colours and diagonal, standing still */
 .chapter--calm { position: relative; margin-top: 9vw; background: var(--surface-tone); }
-.chapter--calm .chapter__surface { padding: 2.5rem 0 calc(1.5rem + 9vw); }
+.chapter--calm .chapter__surface { padding: 2.5rem 0 calc(1.5rem + 4vw); }
 .chapter--calm .wedge { height: 9vw; transform: none !important; }
 
 /* ---- the closing panel ---- */
@@ -164,25 +164,26 @@
 .finale__blade { position: absolute; inset: 0; pointer-events: none; --surface-tone: linear-gradient(90deg, #16245C, #3D5FE0 55%, #8FD3FF); background: var(--surface-tone); }
 .finale__blade--far { --surface-tone: linear-gradient(90deg, #0B1434, #1D2F78 60%, #35569F); }
 .finale { position: relative; z-index: 2; --surface-tone: #0B1330; color: #F2F6FF; }
-.finale .wedge { height: 11vw; }
-.finale .wedge--calm { height: 9vw; transform: none !important; }
+.finale .wedge { height: 3.8vw; }
+.finale .wedge--calm { height: 4vw; transform: none !important; }
 .finale__surface {
   position: relative;
   display: flex;
   align-items: center;
-  padding: 4rem 0 calc(4rem + 7vw);
+  padding: 4rem 0 calc(4rem + var(--cut));
   background: linear-gradient(180deg, #0B1330 0%, #050917 100%);
 }
-/* the last diagonal, handing over to the footer's colour */
-.finale__surface::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 7vw;
-  background: #EDF0F5;
-  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+/* On this page the site's footer itself is cut at the panel's angle, and its bright line runs along the cut */
+body:has(.finale) { --cut: 3.8vw; }
+body:has(.finale) footer {
+  margin-top: calc(var(--cut) * -1);
+  padding-top: var(--cut);
+  border-top: 0;
+  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
+}
+body:has(.finale) footer > :first-child {
+  height: calc(var(--cut) + 3px);
+  clip-path: polygon(0 var(--cut), 100% 0, 100% 3px, 0 100%);
 }
 .finale__grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 2rem; }
 .finale__title { font-size: clamp(1.5rem, 2.8vw, 2.6rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
