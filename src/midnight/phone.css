@@ -39,9 +39,6 @@
 .mp .mn-bar-link {
   padding: 0 14px;
 }
-.mp .mn-sound {
-  bottom: 16px;
-}
 .mp :is(h2, .mp-beat h3) {
   font: 400 clamp(38px, 11.4vw, 72px) / 1.02 var(--display);
   letter-spacing: -0.015em;
@@ -98,8 +95,10 @@
   /* Its lower edge hides behind the wave of the next section */
   bottom: 34px;
   left: 50%;
-  width: min(120vw, 60svh, 700px);
-  margin-left: calc(min(120vw, 60svh, 700px) / -2);
+  /* The whole headset fits on the screen, and short phones keep the title readable */
+  --size: min(97vw, max(54svh, 300px), 640px);
+  width: var(--size);
+  margin-left: calc(var(--size) / -2);
   animation: mp-rise 1.3s 0.25s var(--out) both;
 }
 .mp-mascot img {

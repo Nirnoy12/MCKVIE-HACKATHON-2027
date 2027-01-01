@@ -26,8 +26,14 @@ export function Action({ href, children }: { href: string; children: ReactNode }
 export function Countdown() {
   const [left, setLeft] = useState(() => Math.max(0, START - Date.now()));
   useEffect(() => {
-    const id = setInterval(() => setLeft(Math.max(0, START - Date.now())), 1000);
-    return () => clearInterval(id);
+    // Changes right on the second, where the music has its beat.
+    let id = 0;
+    const tick = () => {
+      setLeft(Math.max(0, START - Date.now()));
+      id = window.setTimeout(tick, 1005 - (Date.now() % 1000));
+    };
+    tick();
+    return () => clearTimeout(id);
   }, []);
   const s = Math.floor(left / 1000);
   const parts = [

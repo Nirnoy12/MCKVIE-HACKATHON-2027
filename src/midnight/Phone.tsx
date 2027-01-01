@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MapPin, Volume2, VolumeX } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { SCHEDULE_DATA, TRACKS } from '../data/mockData';
 import { Action, Countdown, SHORT } from './shared';
 import { LogoForm } from './logo/LogoForm';
-import { createSound } from './sound';
 import { SiteFooter } from './SiteFooter';
 import { createSwarm, STOPS } from './swarm';
 import './phone.css';
@@ -60,8 +59,6 @@ export default function Phone() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const track = useRef<HTMLOListElement>(null);
-  const audio = useRef<ReturnType<typeof createSound> | null>(null);
-  const [sound, setSound] = useState(false);
   const [beat, setBeat] = useState(0);
   const [problem, setProblem] = useState(0);
   // The logo opens the page once a visit; a touch skips it.
@@ -73,14 +70,6 @@ export default function Phone() {
     const id = setTimeout(() => setOpening('done'), 700);
     return () => clearTimeout(id);
   }, [opening]);
-
-  useEffect(() => () => audio.current?.dispose(), []);
-  const play = (on: boolean) => {
-    audio.current ??= createSound(true);
-    if (on) audio.current.play().catch(() => setSound(false));
-    else audio.current.stop();
-    setSound(on);
-  };
 
   // Things come in once, when they are first seen.
   useEffect(() => {
@@ -165,9 +154,6 @@ export default function Phone() {
           Register
         </a>
       </header>
-      <button type="button" className="mn-sound" aria-pressed={sound} aria-label={sound ? 'Turn music off' : 'Turn music on'} onClick={() => play(!sound)}>
-        {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
-      </button>
 
       <section id="intro" className="mp-intro">
         <h1>

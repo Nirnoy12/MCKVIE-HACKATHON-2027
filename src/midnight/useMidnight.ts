@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { morph, settle } from './morph';
 import type { Stage } from './stage';
-import { APPS, shareAt, storyAt } from './story';
+import { ABOUT, APPS, PROBLEMS } from './story';
 import { DAYS, PINNED, SHAPED, START, TOUR, WORLDS } from './worlds';
 
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -54,7 +54,7 @@ export interface Controls {
  * Runs the page: loads the 3D stage, ties the liquid edge to the real section
  * tops, eases the mouse wheel, and reveals copy as each section arrives.
  */
-export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, picks: number[], onChoose: (option: number) => void, onLoad: RefObject<(share: number) => void>) {
+export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, picks: number[], onChoose: (option: number) => void, onLoad: RefObject<(share: number) => void>, onScene: (section: number) => void) {
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   /** The step of About being read, and the problem on show; -1 for none */
@@ -67,6 +67,8 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
   picksRef.current = picks;
   const chooseRef = useRef(onChoose);
   chooseRef.current = onChoose;
+  const sceneRef = useRef(onScene);
+  sceneRef.current = onScene;
   const watchRef = useRef(() => {});
 
   useEffect(() => {
@@ -224,6 +226,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
       const shown = seam < 0.5 ? index + 1 : index;
       if (shown !== current) {
         current = shown;
+        sceneRef.current(shown);
       }
 
       const ease = 1 - Math.exp(-dt * 5);
@@ -264,7 +267,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
         drift = (drift - 7 * push) * fade;
       }
       read = index;
-      const hold = index === SHAPED ? storyAt(glide) : index === PINNED ? glide : raw;
+      const hold = index === SHAPED ? ABOUT.at(glide) : index === PINNED ? PROBLEMS.at(glide) : raw;
       const arrive = index === PINNED ? ramp(0.09, 0.19, hold) : index > PINNED ? 1 : 0;
 
       // Copy leans with the speed of the scroll and springs back.
@@ -518,7 +521,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
         const target = document.getElementById(id);
         if (!target) return;
         // Problems opens on the first one, past the statement.
-        const past = target === sections[PINNED] ? (target.offsetHeight - innerHeight) * 0.24 : 0;
+        const past = target === sections[PINNED] ? (target.offsetHeight - innerHeight) * PROBLEMS.share(0.24) : 0;
         const y = clamp(target.getBoundingClientRect().top + scrollY + past, 0, limit());
         if (reduced.matches) scrollTo(0, y);
         else travel(y);
@@ -527,7 +530,7 @@ export function useMidnight(root: RefObject<HTMLElement>, entered: boolean, pick
       },
       show(what, i) {
         const s = sections[what === 'app' ? SHAPED : PINNED];
-        const share = what === 'app' ? shareAt(0.74 + (0.135 * i) / (APPS.length - 1)) : TOUR[0] + ((TOUR[1] - TOUR[0]) * (i + 0.5)) / 6;
+        const share = what === 'app' ? ABOUT.share(0.74 + (0.135 * i) / (APPS.length - 1)) : PROBLEMS.share(TOUR[0] + ((TOUR[1] - TOUR[0]) * (i + 0.5)) / 6);
         const y = s.offsetTop + (s.offsetHeight - innerHeight) * share;
         wish.x = wish.y = 0;
         if (reduced.matches) scrollTo(0, y);

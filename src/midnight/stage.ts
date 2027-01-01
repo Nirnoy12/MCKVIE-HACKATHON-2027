@@ -665,8 +665,8 @@ export async function createStage(
     const left = arm3(1);
     const right = arm3(-1);
     const turned = settle * (arms.left - arms.right);
-    // Asleep he nods along to his headphones.
-    const beat = asleep ? Math.pow(0.5 + 0.5 * Math.cos(f.time * 5.2), 3) * drift * (0.25 + 0.3 * life.sleep) : 0;
+    // Asleep he nods along to his headphones, on the real second like the music.
+    const beat = asleep ? Math.pow(0.5 + 0.5 * Math.cos((Date.now() % 1000) * 0.002 * Math.PI), 3) * drift * (0.25 + 0.3 * life.sleep) : 0;
     const drowsy = asleep ? Math.sin(f.time * 1.3) * drift * (0.4 + 0.6 * life.sleep) : 0;
     // Counting, he nods with every second.
     const tock = i === COUNTING && !f.still ? 0.075 * Math.exp(-(f.time - arms.beatAt) * 7) : 0;

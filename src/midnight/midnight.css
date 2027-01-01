@@ -418,11 +418,11 @@
   padding: 100px var(--gutter) 40px;
 }
 .mn-pinned {
-  height: 880vh;
+  height: 627vh;
 }
 /* A flight through AI, chips and apps, with the copy changing beside it */
 .mn-shapes {
-  height: 1800vh;
+  height: 1497vh;
 }
 .mn[data-turns] :is(.mn-shapes, .mn-pinned) .mn-hold {
   cursor: grab;

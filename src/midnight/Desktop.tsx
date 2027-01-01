@@ -193,7 +193,13 @@ export default function Desktop() {
     setPicks([]);
   };
   const report = useRef<(share: number) => void>(() => {});
-  const { progress, ready, step, problem, controls } = useMidnight(root, entered, picks, choose, report);
+  // The music changes its mix with the section.
+  const scene = useRef(0);
+  const arrive = (section: number) => {
+    scene.current = section;
+    audio.current?.enter(section);
+  };
+  const { progress, ready, step, problem, controls } = useMidnight(root, entered, picks, choose, report, arrive);
   // The way in opens once the number stands at 100. Should it be held up, the page does not wait for it.
   const [full, setFull] = useState(false);
   const [counted, setCounted] = useState(false);
@@ -220,7 +226,13 @@ export default function Desktop() {
     return () => clearTimeout(id);
   }, [step, picks, mine]);
 
-  useEffect(() => () => audio.current?.dispose(), []);
+  useEffect(
+    () => () => {
+      audio.current?.dispose();
+      audio.current = null;
+    },
+    []
+  );
 
   // Hold the page still behind the entry screen.
   useEffect(() => {
@@ -234,7 +246,10 @@ export default function Desktop() {
   }, [entered]);
 
   const play = (on: boolean) => {
-    audio.current ??= createSound(false);
+    if (!audio.current) {
+      audio.current = createSound();
+      audio.current.enter(scene.current);
+    }
     if (on) audio.current.play().catch(() => setSound(false));
     else audio.current.stop();
     setSound(on);
