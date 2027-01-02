@@ -11,18 +11,119 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Code2,
   Copy,
   Info,
   Layers,
-  ListChecks,
   MoreHorizontal,
   Search,
-  ShieldAlert,
-  Sparkles,
-  Trophy,
   X,
 } from 'lucide-react';
+
+/** Realistic 3D-shaded physical/glassmorphic SVG emblems for each problem statement. */
+const ProblemMark: React.FC<{ id: string; className?: string }> = ({ id, className = 'w-7 h-7' }) => {
+  if (id === 'ps-1') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="pm1-a" x1="4" y1="5" x2="15" y2="15" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#93C5FD" />
+            <stop offset="100%" stopColor="#1D4ED8" />
+          </linearGradient>
+          <linearGradient id="pm1-b" x1="17" y1="17" x2="28" y2="27" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#38BDF8" />
+            <stop offset="100%" stopColor="#1E3A8A" />
+          </linearGradient>
+        </defs>
+        <path d="M14 10h4.5a3 3 0 0 1 3 3v4" stroke="#60A5FA" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M9.5 15v4a3 3 0 0 0 3 3H17" stroke="#2563EB" strokeWidth="1.8" strokeLinecap="round" />
+        <rect x="4.5" y="6" width="10" height="9" rx="2.2" fill="url(#pm1-a)" stroke="#FFFFFF" strokeWidth="0.8" />
+        <rect x="17.5" y="17" width="10" height="9" rx="2.2" fill="url(#pm1-b)" stroke="#BAE6FD" strokeWidth="0.8" />
+        <path d="M7 9h5" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (id === 'ps-2') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="pm2-g" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FDE68A" />
+            <stop offset="50%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#B45309" />
+          </linearGradient>
+        </defs>
+        <rect x="5" y="5" width="9.5" height="9.5" rx="2.2" fill="url(#pm2-g)" stroke="#FEF9C3" strokeWidth="0.8" />
+        <rect x="17.5" y="5" width="9.5" height="9.5" rx="2.2" fill="url(#pm2-g)" stroke="#FEF9C3" strokeWidth="0.8" />
+        <rect x="5" y="17.5" width="9.5" height="9.5" rx="2.2" fill="url(#pm2-g)" stroke="#FEF9C3" strokeWidth="0.8" />
+        <circle cx="22.25" cy="22.25" r="4.8" fill="#0F172A" stroke="#F59E0B" strokeWidth="1.2" />
+        <path d="M20.4 22.25h3.7M22.25 20.4v3.7" stroke="#FCD34D" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (id === 'ps-3') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="pm3-t" x1="5" y1="6" x2="27" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#5EEAD4" />
+            <stop offset="100%" stopColor="#0F766E" />
+          </linearGradient>
+        </defs>
+        <path d="M10.5 9h7l5 7-5 7h-7" stroke="#14B8A6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="9" cy="9" r="3.4" fill="url(#pm3-t)" stroke="#FFFFFF" strokeWidth="0.9" />
+        <circle cx="23" cy="16" r="3.8" fill="#0F172A" stroke="#5EEAD4" strokeWidth="1.2" />
+        <circle cx="9" cy="23" r="3.4" fill="url(#pm3-t)" stroke="#FFFFFF" strokeWidth="0.9" />
+      </svg>
+    );
+  }
+  if (id === 'ps-4') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="pm4-i" x1="6" y1="7" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#A5B4FC" />
+            <stop offset="100%" stopColor="#3730A3" />
+          </linearGradient>
+        </defs>
+        <rect x="6" y="16" width="4.8" height="10" rx="1.4" fill="url(#pm4-i)" stroke="#E0E7FF" strokeWidth="0.7" />
+        <rect x="13.6" y="7" width="4.8" height="19" rx="1.4" fill="url(#pm4-i)" stroke="#FFFFFF" strokeWidth="0.8" />
+        <rect x="21.2" y="12" width="4.8" height="14" rx="1.4" fill="url(#pm4-i)" stroke="#E0E7FF" strokeWidth="0.7" />
+        <path d="M4.5 26.5h23" stroke="#312E81" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (id === 'ps-5') {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="pm5-c" x1="5" y1="6" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#EFF6FF" />
+            <stop offset="100%" stopColor="#BFDBFE" />
+          </linearGradient>
+        </defs>
+        <rect x="5" y="7.5" width="22" height="19" rx="3" fill="url(#pm5-c)" stroke="#2563EB" strokeWidth="1" />
+        <path d="M5 10.5A3 3 0 0 1 8 7.5h16a3 3 0 0 1 3 3V13H5v-2.5Z" fill="#1D4ED8" />
+        <path d="M11 4.8v4.2M21 4.8v4.2" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" />
+        <rect x="9.5" y="16.5" width="4.5" height="4" rx="1" fill="#2563EB" />
+        <rect x="18" y="16.5" width="4.5" height="4" rx="1" fill="#93C5FD" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="pm6-p" x1="6" y1="4" x2="26" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEF3C7" />
+          <stop offset="45%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#92400E" />
+        </linearGradient>
+      </defs>
+      <polygon points="16,4 27,10.2 27,21.8 16,28 5,21.8 5,10.2" fill="url(#pm6-p)" stroke="#B45309" strokeWidth="0.9" strokeLinejoin="round" />
+      <polygon points="16,4 27,10.2 16,16 5,10.2" fill="#FFFFFF" fillOpacity="0.45" />
+      <circle cx="16" cy="16" r="3.4" fill="#0F172A" stroke="#FEF08A" strokeWidth="1" />
+    </svg>
+  );
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1037,16 +1138,18 @@ export const Problems: React.FC = () => {
 
                 <div className="relative grid grid-cols-2 gap-2.5">
                   {[
-                    { icon: Layers, val: '06', lbl: 'Challenges', tone: 'text-[#38BDF8]' },
-                    { icon: Trophy, val: '₹24k+', lbl: 'Prize Pool', tone: 'text-[#FCD34D]' },
-                    { icon: Clock, val: 'Mar 13', lbl: 'Event Date', tone: 'text-[#FCD34D]' },
-                    { icon: Code2, val: '12 hrs', lbl: 'Build Floor', tone: 'text-[#38BDF8]' },
+                    { code: '01', val: '06', lbl: 'Challenges', tone: 'text-[#38BDF8]' },
+                    { code: '02', val: '₹24k+', lbl: 'Prize Pool', tone: 'text-[#FCD34D]' },
+                    { code: '03', val: 'Mar 13', lbl: 'Event Date', tone: 'text-[#FCD34D]' },
+                    { code: '04', val: '12 hrs', lbl: 'Build Floor', tone: 'text-[#38BDF8]' },
                   ].map((s) => (
                     <div
                       key={s.lbl}
                       className="rounded-xl border border-white/10 bg-white/[0.04] p-3"
                     >
-                      <s.icon className={`h-3.5 w-3.5 ${s.tone}`} />
+                      <span className={`font-['JetBrains_Mono'] text-[9.5px] font-bold tracking-[0.12em] ${s.tone}`}>
+                        {s.code} //
+                      </span>
                       <p className="mt-1.5 font-['Bricolage_Grotesque'] text-lg font-extrabold leading-none text-white tabular-nums">
                         {s.val}
                       </p>
@@ -1243,13 +1346,13 @@ export const Problems: React.FC = () => {
                       </p>
                     </div>
 
-                    {/* Ringed circular icon medallion (echoes Home timeline & Sponsors tiers) */}
+                    {/* Realistic 3D-shaded emblem badge */}
                     <div
-                      className={`hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white ring-2 ${ps.accent.medallionRing} shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105`}
+                      className={`hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white ring-2 ${ps.accent.medallionRing} shadow-[0_6px_14px_-4px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105`}
                       style={{ background: ps.accent.medallionBg }}
                       aria-hidden="true"
                     >
-                      <Code2 className={`h-5 w-5 ${ps.accent.iconColor}`} />
+                      <ProblemMark id={ps.id} className="h-7 w-7 drop-shadow-[0_2px_4px_rgba(15,23,42,0.16)]" />
                     </div>
                   </div>
 
@@ -1478,8 +1581,8 @@ export const Problems: React.FC = () => {
               {/* 1. Problem Statement */}
               <section id="ps-sec-brief" className="scroll-mt-4">
                 <h3 className="flex items-center gap-2 font-['Bricolage_Grotesque'] text-base sm:text-lg font-extrabold text-[#D97706]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
-                    <Info className="h-4 w-4 shrink-0" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFFBEB] border border-[#FDE68A] font-['JetBrains_Mono'] text-[11px] font-bold">
+                    01
                   </span>
                   Problem Statement
                 </h3>
@@ -1494,8 +1597,8 @@ export const Problems: React.FC = () => {
               <section id="ps-sec-reqs" className="scroll-mt-4 border-t border-[#E2E6EE] pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 font-['Bricolage_Grotesque'] text-base sm:text-lg font-extrabold text-[#2563EB]">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFF6FF] border border-[#BFDBFE]">
-                      <ListChecks className="h-4 w-4 shrink-0" />
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] font-['JetBrains_Mono'] text-[11px] font-bold">
+                      02
                     </span>
                     Requirements &amp; Features
                   </h3>
@@ -1526,8 +1629,8 @@ export const Problems: React.FC = () => {
               {/* 3. Bonus Features */}
               <section id="ps-sec-bonus" className="scroll-mt-4 border-t border-[#E2E6EE] pt-5">
                 <h3 className="flex items-center gap-2 font-['Bricolage_Grotesque'] text-base sm:text-lg font-extrabold text-[#0D9488]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F0FDFA] border border-[#99F6E4]">
-                    <Sparkles className="h-4 w-4 shrink-0" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F0FDFA] border border-[#99F6E4] font-['JetBrains_Mono'] text-[11px] font-bold">
+                    03
                   </span>
                   Bonus Features (Optional for Extra Points)
                 </h3>
@@ -1547,8 +1650,8 @@ export const Problems: React.FC = () => {
               {/* 4. Constraints */}
               <section id="ps-sec-constraints" className="scroll-mt-4 border-t border-[#E2E6EE] pt-5">
                 <h3 className="flex items-center gap-2 font-['Bricolage_Grotesque'] text-base sm:text-lg font-extrabold text-[#D97706]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFFBEB] border border-[#FDE68A]">
-                    <ShieldAlert className="h-4 w-4 shrink-0" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFFBEB] border border-[#FDE68A] font-['JetBrains_Mono'] text-[11px] font-bold">
+                    04
                   </span>
                   Constraints
                 </h3>
@@ -1562,8 +1665,8 @@ export const Problems: React.FC = () => {
               {/* 5. Example Use Cases */}
               <section id="ps-sec-cases" className="scroll-mt-4 border-t border-[#E2E6EE] pt-5">
                 <h3 className="flex items-center gap-2 font-['Bricolage_Grotesque'] text-base sm:text-lg font-extrabold text-[#2563EB]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFF6FF] border border-[#BFDBFE]">
-                    <Code2 className="h-4 w-4 shrink-0" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] font-['JetBrains_Mono'] text-[11px] font-bold">
+                    05
                   </span>
                   Example Use Cases
                 </h3>

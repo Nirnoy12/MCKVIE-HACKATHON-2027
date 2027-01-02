@@ -3,13 +3,225 @@ import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  Building2, Sparkles, Check, ArrowRight,
-  Users, School, Globe2, Clock, Mail, Phone, Crown,
-  Target, Rocket, Handshake, Quote, ShieldCheck, Clock3, FileDown, Copy,
-  Gem, Award, Medal, Shield, Minus, MessageCircle,
+  Building2, Check, ArrowRight,
+  Users, School, Globe2, Clock, Mail, Phone,
+  Quote, ShieldCheck, Clock3, FileDown, Copy,
+  Minus, ArrowDownRight,
 } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
 import { ASSETS } from '../assets';
+
+/* ============================================================
+   BESPOKE EDITORIAL MARKS — crisp architectural SVGs replacing
+   generic "AI-looking" stock icons (sparkles, rockets, trophies).
+   ============================================================ */
+const WhatsAppMark: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-.12-.74-.21-1.23-.49-1.38-.74-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.29z" />
+  </svg>
+);
+
+const ReasonNodeMark: React.FC<{ variant: 'talent' | 'community' | 'ecosystem'; className?: string }> = ({
+  variant,
+  className = 'w-7 h-7',
+}) => {
+  if (variant === 'talent') {
+    return (
+      <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="rn-bezel" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="50%" stopColor="#CBD5E1" />
+            <stop offset="100%" stopColor="#475569" />
+          </linearGradient>
+          <radialGradient id="rn-lens" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#93C5FD" />
+            <stop offset="45%" stopColor="#2563EB" />
+            <stop offset="100%" stopColor="#1E3A8A" />
+          </radialGradient>
+        </defs>
+        <circle cx="18" cy="18" r="13" fill="url(#rn-bezel)" stroke="#64748B" strokeWidth="0.7" />
+        <circle cx="18" cy="18" r="9.6" fill="url(#rn-lens)" stroke="#FFFFFF" strokeWidth="0.9" />
+        <circle cx="18" cy="18" r="5.4" fill="none" stroke="#BAE6FD" strokeOpacity="0.65" strokeWidth="0.8" />
+        <path d="M18 3.5v3.2M18 29.3v3.2M3.5 18h3.2M29.3 18h3.2" stroke="#0F172A" strokeWidth="1.3" strokeLinecap="round" />
+        <circle cx="18" cy="18" r="2.7" fill="#FACC15" stroke="#FEF9C3" strokeWidth="0.7" />
+        <ellipse cx="14.5" cy="14" rx="2.6" ry="1.3" transform="rotate(-30 14.5 14)" fill="#FFFFFF" fillOpacity="0.55" />
+      </svg>
+    );
+  }
+  if (variant === 'community') {
+    return (
+      <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <radialGradient id="rn-gold-node" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#FEF9C3" />
+            <stop offset="45%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#92400E" />
+          </radialGradient>
+          <linearGradient id="rn-strut" x1="8" y1="9" x2="28" y2="27" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FDE047" />
+            <stop offset="100%" stopColor="#B45309" />
+          </linearGradient>
+        </defs>
+        <path d="M18 10 9.5 25M18 10l8.5 15M9.5 25h17" stroke="url(#rn-strut)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="18" cy="19.5" r="3" fill="#0F172A" stroke="#FCD34D" strokeWidth="1" />
+        <circle cx="18" cy="9.5" r="4.5" fill="url(#rn-gold-node)" stroke="#FEF08A" strokeWidth="0.8" />
+        <circle cx="9.5" cy="25" r="4.3" fill="url(#rn-gold-node)" stroke="#FEF08A" strokeWidth="0.8" />
+        <circle cx="26.5" cy="25" r="4.3" fill="url(#rn-gold-node)" stroke="#FEF08A" strokeWidth="0.8" />
+        <circle cx="16.5" cy="8" r="1.1" fill="#FFFFFF" fillOpacity="0.8" />
+        <circle cx="8" cy="23.5" r="1" fill="#FFFFFF" fillOpacity="0.8" />
+        <circle cx="25" cy="23.5" r="1" fill="#FFFFFF" fillOpacity="0.8" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="rn-teal-a" x1="5" y1="10" x2="21" y2="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#99F6E4" />
+          <stop offset="50%" stopColor="#0D9488" />
+          <stop offset="100%" stopColor="#115E59" />
+        </linearGradient>
+        <linearGradient id="rn-teal-b" x1="15" y1="10" x2="31" y2="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#5EEAD4" />
+          <stop offset="55%" stopColor="#14B8A6" />
+          <stop offset="100%" stopColor="#0F766E" />
+        </linearGradient>
+      </defs>
+      <circle cx="14" cy="18" r="8.2" stroke="url(#rn-teal-a)" strokeWidth="3.6" />
+      <circle cx="22" cy="18" r="8.2" stroke="url(#rn-teal-b)" strokeWidth="3.6" />
+      <circle cx="14" cy="18" r="8.2" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="0.8" />
+      <circle cx="22" cy="18" r="8.2" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="0.8" />
+      <circle cx="18" cy="18" r="2.2" fill="#0F172A" stroke="#99F6E4" strokeWidth="0.8" />
+    </svg>
+  );
+};
+
+const TierEmblem: React.FC<{ slug: string; className?: string }> = ({ slug, className = 'w-7 h-7' }) => {
+  if (slug === 'title') {
+    return (
+      <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="t-gold" x1="4" y1="6" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FEF9C3" />
+            <stop offset="35%" stopColor="#FACC15" />
+            <stop offset="72%" stopColor="#D97706" />
+            <stop offset="100%" stopColor="#92400E" />
+          </linearGradient>
+          <linearGradient id="t-gold-dark" x1="6" y1="24" x2="30" y2="29" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#B45309" />
+            <stop offset="50%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#78350F" />
+          </linearGradient>
+        </defs>
+        <path d="M7.5 24.5 5 11.5l7 5.2L18 8l6 8.7 7-5.2-2.5 13h-21Z" fill="url(#t-gold)" stroke="#FEF08A" strokeWidth="0.9" strokeLinejoin="round" />
+        <path d="M18 8v16.5" stroke="#FEF9C3" strokeOpacity="0.45" strokeWidth="1" />
+        <rect x="7" y="25" width="22" height="3.8" rx="1.4" fill="url(#t-gold-dark)" stroke="#FDE047" strokeWidth="0.6" />
+        <circle cx="5" cy="10.5" r="1.5" fill="#FEF08A" />
+        <circle cx="18" cy="7" r="1.8" fill="#FEF9C3" />
+        <circle cx="31" cy="10.5" r="1.5" fill="#FEF08A" />
+        <circle cx="18" cy="19.5" r="1.6" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="0.5" />
+      </svg>
+    );
+  }
+  if (slug === 'diamond') {
+    return (
+      <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="d-top" x1="8" y1="6" x2="28" y2="15" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="50%" stopColor="#BAE6FD" />
+            <stop offset="100%" stopColor="#38BDF8" />
+          </linearGradient>
+          <linearGradient id="d-left" x1="4" y1="14" x2="18" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#E0F2FE" />
+            <stop offset="55%" stopColor="#38BDF8" />
+            <stop offset="100%" stopColor="#1D4ED8" />
+          </linearGradient>
+          <linearGradient id="d-right" x1="18" y1="14" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#60A5FA" />
+            <stop offset="60%" stopColor="#2563EB" />
+            <stop offset="100%" stopColor="#1E3A8A" />
+          </linearGradient>
+        </defs>
+        <polygon points="10.5,7 25.5,7 32,14.5 4,14.5" fill="url(#d-top)" />
+        <polygon points="4,14.5 18,30.5 13,14.5" fill="url(#d-left)" />
+        <polygon points="13,14.5 23,14.5 18,30.5" fill="#7DD3FC" fillOpacity="0.85" />
+        <polygon points="23,14.5 32,14.5 18,30.5" fill="url(#d-right)" />
+        <polygon points="10.5,7 13,14.5 23,14.5 25.5,7" fill="#FFFFFF" fillOpacity="0.55" />
+        <polygon points="10.5,7 25.5,7 32,14.5 18,30.5 4,14.5" stroke="#1E40AF" strokeOpacity="0.35" strokeWidth="0.8" strokeLinejoin="round" />
+        <path d="M12.5 9.5h8" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
+      </svg>
+    );
+  }
+  if (slug === 'gold') {
+    return (
+      <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="g-bar-top" x1="7" y1="10" x2="29" y2="21" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FEF9C3" />
+            <stop offset="40%" stopColor="#FACC15" />
+            <stop offset="100%" stopColor="#D97706" />
+          </linearGradient>
+          <linearGradient id="g-bar-side" x1="4" y1="18" x2="32" y2="27" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F59E0B" />
+            <stop offset="55%" stopColor="#B45309" />
+            <stop offset="100%" stopColor="#78350F" />
+          </linearGradient>
+        </defs>
+        <polygon points="4.5,24.5 8.5,13 27.5,13 31.5,24.5" fill="url(#g-bar-side)" stroke="#92400E" strokeWidth="0.7" strokeLinejoin="round" />
+        <polygon points="9.5,11.5 26.5,11.5 28.5,21 7.5,21" fill="url(#g-bar-top)" stroke="#FEF08A" strokeWidth="0.8" strokeLinejoin="round" />
+        <rect x="12" y="14.5" width="12" height="3.8" rx="0.8" fill="#B45309" fillOpacity="0.28" stroke="#FEF08A" strokeOpacity="0.6" strokeWidth="0.5" />
+        <path d="M10.5 13h7" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="1.2" strokeLinecap="round" />
+        <polygon points="7.5,21 28.5,21 31.5,24.5 4.5,24.5" fill="#92400E" fillOpacity="0.45" />
+      </svg>
+    );
+  }
+  if (slug === 'silver') {
+    return (
+      <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="s-rim" x1="5" y1="4" x2="31" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="45%" stopColor="#CBD5E1" />
+            <stop offset="100%" stopColor="#475569" />
+          </linearGradient>
+          <linearGradient id="s-face" x1="9" y1="8" x2="27" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F8FAFC" />
+            <stop offset="50%" stopColor="#E2E8F0" />
+            <stop offset="100%" stopColor="#94A3B8" />
+          </linearGradient>
+        </defs>
+        <path d="M13 24.5 10.5 32l4-1.8 1.5 2.3L18 25M23 24.5 25.5 32l-4-1.8-1.5 2.3L18 25" fill="#64748B" opacity="0.7" />
+        <circle cx="18" cy="16.5" r="11" fill="url(#s-rim)" stroke="#64748B" strokeWidth="0.7" />
+        <circle cx="18" cy="16.5" r="8.2" fill="url(#s-face)" stroke="#FFFFFF" strokeWidth="0.9" />
+        <circle cx="18" cy="16.5" r="6.3" fill="none" stroke="#94A3B8" strokeWidth="0.6" strokeDasharray="1.8 1.4" />
+        <path d="M18 11.8l1.2 2.8 3 .3-2.2 2 .6 3-2.6-1.5-2.6 1.5.6-3-2.2-2 3-.3 1.2-2.8Z" fill="#FFFFFF" stroke="#64748B" strokeWidth="0.6" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="b-rim" x1="5" y1="4" x2="31" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFEDD5" />
+          <stop offset="45%" stopColor="#EA580C" />
+          <stop offset="100%" stopColor="#7C2D12" />
+        </linearGradient>
+        <linearGradient id="b-face" x1="9" y1="8" x2="27" y2="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FED7AA" />
+          <stop offset="52%" stopColor="#FB923C" />
+          <stop offset="100%" stopColor="#9A3412" />
+        </linearGradient>
+      </defs>
+      <path d="M13 24.5 10.5 32l4-1.8 1.5 2.3L18 25M23 24.5 25.5 32l-4-1.8-1.5 2.3L18 25" fill="#9A3412" opacity="0.75" />
+      <circle cx="18" cy="16.5" r="11" fill="url(#b-rim)" stroke="#7C2D12" strokeWidth="0.7" />
+      <circle cx="18" cy="16.5" r="8.2" fill="url(#b-face)" stroke="#FFEDD5" strokeWidth="0.8" />
+      <circle cx="18" cy="16.5" r="6.3" fill="none" stroke="#7C2D12" strokeOpacity="0.45" strokeWidth="0.6" strokeDasharray="1.8 1.4" />
+      <path d="M18 11.8l1.2 2.8 3 .3-2.2 2 .6 3-2.6-1.5-2.6 1.5.6-3-2.2-2 3-.3 1.2-2.8Z" fill="#FFF7ED" stroke="#9A3412" strokeWidth="0.6" strokeLinejoin="round" />
+    </svg>
+  );
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -39,19 +251,19 @@ const TRUST_SIGNALS = [
   { icon: Users, label: '50+ colleges reached last edition' },
 ];
 
-const REASONS = [
+const REASONS: { variant: 'talent' | 'community' | 'ecosystem'; title: string; copy: string }[] = [
   {
-    icon: Target,
+    variant: 'talent',
     title: 'Connect with emerging talent',
     copy: 'Reach 400+ student developers and problem-solvers who are actively building, not just attending.',
   },
   {
-    icon: Rocket,
+    variant: 'community',
     title: 'Engage the developer community',
     copy: 'Get your brand in front of aspiring tech professionals from 50+ colleges across the region.',
   },
   {
-    icon: Handshake,
+    variant: 'ecosystem',
     title: 'Be part of the ecosystem',
     copy: 'Support an environment built on innovation, collaboration and meaningful impact for students.',
   },
@@ -690,7 +902,6 @@ const TIER_META: Record<
   {
     index: string;
     pill: string;
-    icon: React.FC<{ className?: string }>;
     bar: string;
     surface: string;
     halo: string;
@@ -710,7 +921,6 @@ const TIER_META: Record<
   diamond: {
     index: '02',
     pill: 'Presented by · T-shirt',
-    icon: Gem,
     bar: 'from-[#0F172A] via-[#2563EB] to-[#38BDF8]',
     surface: 'bg-[linear-gradient(155deg,#F2F7FF_0%,#FFFFFF_48%,#FFFFFF_100%)]',
     halo: 'bg-[#2563EB]/15',
@@ -729,7 +939,6 @@ const TIER_META: Record<
   gold: {
     index: '03',
     pill: 'Judging · Ad Campaign',
-    icon: Award,
     bar: 'from-[#92400E] via-[#D97706] to-[#F59E0B]',
     surface: 'bg-[linear-gradient(155deg,#FFFBF0_0%,#FFFFFF_48%,#FFFFFF_100%)]',
     halo: 'bg-[#F59E0B]/15',
@@ -748,7 +957,6 @@ const TIER_META: Record<
   silver: {
     index: '04',
     pill: 'In association with',
-    icon: Medal,
     bar: 'from-[#334155] via-[#64748B] to-[#94A3B8]',
     surface: 'bg-[linear-gradient(155deg,#F4F6FA_0%,#FFFFFF_48%,#FFFFFF_100%)]',
     halo: 'bg-[#64748B]/15',
@@ -767,7 +975,6 @@ const TIER_META: Record<
   bronze: {
     index: '05',
     pill: 'Brought to you by',
-    icon: Shield,
     bar: 'from-[#7C2D12] via-[#B45309] to-[#EA580C]',
     surface: 'bg-[linear-gradient(155deg,#FFF7F0_0%,#FFFFFF_48%,#FFFFFF_100%)]',
     halo: 'bg-[#EA580C]/10',
@@ -857,7 +1064,7 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
                 data-tier-crown
                 className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl border border-[#F59E0B]/35 bg-[linear-gradient(135deg,#1E293B_0%,#0F172A_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_28px_-8px_rgba(245,158,11,0.35)] transition-transform duration-300 group-hover:scale-105"
               >
-                <Crown className="h-7 w-7 sm:h-8 sm:w-8 text-[#F59E0B]" />
+                <TierEmblem slug="title" className="h-10 w-10 sm:h-11 sm:w-11 drop-shadow-[0_4px_10px_rgba(245,158,11,0.35)]" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -937,7 +1144,6 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
   }
 
   const meta = TIER_META[tier.slug] ?? TIER_META.diamond;
-  const Icon = meta.icon;
   const isOddCount = tier.benefits.length % 2 === 1;
   return (
     <article
@@ -962,14 +1168,14 @@ const TierCard: React.FC<{ tier: TierData; flagship?: boolean; compact?: boolean
         {meta.index}
       </span>
 
-      {/* Compact single-row header: medallion + title + inline positioning pill */}
+      {/* Compact single-row header: realistic material emblem + title + inline positioning pill */}
       <div className="relative flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white ring-2 ${meta.medallionRing} shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105`}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white ring-2 ${meta.medallionRing} shadow-[0_6px_14px_-4px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105`}
             style={{ background: meta.medallionBg }}
           >
-            <Icon className={`h-[18px] w-[18px] ${meta.iconColor}`} />
+            <TierEmblem slug={tier.slug} className="h-8 w-8 drop-shadow-[0_2px_4px_rgba(15,23,42,0.18)]" />
           </div>
           <div className="min-w-0">
             <span className={`block font-['JetBrains_Mono'] text-[9.5px] font-bold uppercase tracking-[0.14em] leading-none ${meta.eyebrow}`}>
@@ -1104,23 +1310,23 @@ const ContactCard: React.FC<{ name: string; phone: string; accent: string }> = (
         <a
           href={`tel:${phone.replace(/\s/g, '')}`}
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold min-h-[38px] py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
+          className="flex items-center justify-center gap-1 rounded-lg bg-[#0F172A] text-white text-[10.5px] sm:text-[11px] font-semibold min-h-[38px] py-1.5 whitespace-nowrap transition-transform duration-200 active:scale-95 hover:bg-[#2563EB]"
         >
-          <Phone className="w-3 h-3" /> Call
+          <Phone className="w-3 h-3 shrink-0" /> Call
         </a>
         <a
           href={`https://wa.me/${waNumber}`}
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="flex items-center justify-center gap-1 rounded-lg bg-[#25D366] text-white text-[11px] font-semibold min-h-[38px] py-1.5 transition-transform duration-200 active:scale-95 hover:bg-[#1DA851]"
+          className="flex items-center justify-center gap-1 rounded-lg bg-[#25D366] text-white text-[10.5px] sm:text-[11px] font-semibold min-h-[38px] py-1.5 whitespace-nowrap transition-transform duration-200 active:scale-95 hover:bg-[#1DA851]"
         >
-          <MessageCircle className="w-3 h-3" /> WhatsApp
+          <WhatsAppMark className="w-3.5 h-3.5 shrink-0" /> WhatsApp
         </a>
         <button
           type="button"
           onClick={handleCopy}
-          className={`flex items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold min-h-[38px] py-1.5 transition-all duration-200 active:scale-95 ${
+          className={`flex items-center justify-center gap-1 rounded-lg border text-[10.5px] sm:text-[11px] font-semibold min-h-[38px] py-1.5 whitespace-nowrap transition-all duration-200 active:scale-95 ${
             copied
               ? 'border-[#0D9488]/40 bg-[#F0FDFA] text-[#0D9488]'
               : 'border-[#DCE1EA] bg-white text-[#0B0F19] hover:border-[#2563EB]/40 hover:text-[#2563EB]'
@@ -1432,7 +1638,7 @@ export const Sponsors: React.FC = () => {
                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
                   <Magnetic strength={10} className="w-full sm:w-auto">
                     <a href="#tiers" onMouseDown={(e) => addRipple(e, 'dark')} className="btn btn--hot shimmer-btn toggle-squash w-full sm:w-auto justify-center relative overflow-hidden">
-                      <Sparkles className="w-4 h-4 text-[#F59E0B]" /> Explore packages
+                      <ArrowDownRight className="w-4 h-4 text-[#F59E0B]" /> Explore packages
                     </a>
                   </Magnetic>
                   <Magnetic strength={10} className="w-full sm:w-auto">
@@ -1591,8 +1797,8 @@ export const Sponsors: React.FC = () => {
                         />
                         <div onMouseMove={handleCardSpot} className={`group ${GLASS} flex gap-4 p-5 hover:-translate-y-1.5`}>
                           <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
-                          <div className={`relative w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${t.box}`}>
-                            <r.icon className="w-5 h-5" />
+                          <div className={`relative w-12 h-12 rounded-2xl border border-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 ${t.box}`}>
+                            <ReasonNodeMark variant={r.variant} className="w-7 h-7 drop-shadow-[0_2px_4px_rgba(15,23,42,0.15)]" />
                           </div>
                           <div className="relative">
                             <h3 className="text-sm font-bold text-[#0B0F19] mb-1">{r.title}</h3>
@@ -1643,10 +1849,10 @@ export const Sponsors: React.FC = () => {
         </div>
 
         {/* ================= SPONSORSHIP TIERS ================= */}
-        <section id="tiers" className="relative mt-14 sm:mt-18 scroll-mt-24">
+        <section id="tiers" className="relative mt-16 sm:mt-20 scroll-mt-24">
           <SectionWatermark n="02" />
           <Reveal variant="up">
-            <SectionHeading index="11" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
+            <SectionHeading index="02" label="Partnership packages" title={<>Sponsorship <span>tiers</span></>} center />
           </Reveal>
 
           {/* Tab Pill Glide + Toggle Squash filter */}
@@ -1877,7 +2083,7 @@ export const Sponsors: React.FC = () => {
         </section>
 
         {/* ================= PAST SPONSORS — staggered one-by-one logo grid ================= */}
-        <section className="relative mt-14 sm:mt-18">
+        <section className="relative mt-16 sm:mt-20">
           <SectionWatermark n="03" />
           <Reveal variant="left">
             <div className="relative flex items-center gap-3 mb-5 sm:mb-6">
@@ -1893,7 +2099,7 @@ export const Sponsors: React.FC = () => {
         </section>
 
         {/* ================= PAST PARTNERS — staggered one-by-one logo grid ================= */}
-        <section className="mt-9 sm:mt-11">
+        <section className="mt-10 sm:mt-12">
           <Reveal variant="left">
             <div className="flex items-center gap-3 mb-5 sm:mb-6">
               <span className="chip chip--amber">Community &amp; campus partners</span>
