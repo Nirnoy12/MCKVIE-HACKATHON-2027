@@ -1731,7 +1731,7 @@ export const Sponsors: React.FC = () => {
           <SectionWatermark n="01" />
           <div className="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-7 lg:gap-10 items-start">
             <Reveal variant="left">
-              <span className="mono-label mono-label--hot">Why sponsor us</span>
+              <span className="mono-label mono-label--hot !text-[13px] sm:!text-[13.5px]">Why sponsor us</span>
               <h2 className="font-['Bricolage_Grotesque'] text-xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#0B0F19] mt-3 leading-snug">
                 Invest in the next generation of innovators, developers and technology leaders.
               </h2>
@@ -1795,26 +1795,48 @@ export const Sponsors: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 sm:gap-4 mt-10 sm:mt-14">
           {METRICS.map((m, i) => {
             const mTones = [
-              { text: 'text-[#2563EB]', badge: 'from-[#F8FBFF] to-[#EFF6FF] text-[#2563EB]' },
-              { text: 'text-[#D97706]', badge: 'from-[#FFFDF7] to-[#FEF3C7]/80 text-[#D97706]' },
-              { text: 'text-[#0D9488]', badge: 'from-[#F6FEFC] to-[#CCFBF1]/60 text-[#0D9488]' },
-              { text: 'text-[#4F46E5]', badge: 'from-[#F7F8FF] to-[#E0E7FF]/70 text-[#4F46E5]' },
-              { text: 'text-[#D97706]', badge: 'from-[#FFFDF7] to-[#FEF3C7]/80 text-[#D97706]' },
+              { text: 'text-[#2563EB]', bar: 'from-[#0F172A] via-[#2563EB] to-[#38BDF8]', pill: 'border-[#2563EB]/25 bg-[#EFF6FF] text-[#1D4ED8]', tint: 'rgba(37,99,235,0.06)' },
+              { text: 'text-[#D97706]', bar: 'from-[#92400E] via-[#D97706] to-[#F59E0B]', pill: 'border-[#D97706]/25 bg-[#FFFBEB] text-[#B45309]', tint: 'rgba(217,119,6,0.06)' },
+              { text: 'text-[#0D9488]', bar: 'from-[#115E59] via-[#0D9488] to-[#2DD4BF]', pill: 'border-[#0D9488]/25 bg-[#F0FDFA] text-[#0F766E]', tint: 'rgba(13,148,136,0.06)' },
+              { text: 'text-[#4F46E5]', bar: 'from-[#312E81] via-[#4F46E5] to-[#818CF8]', pill: 'border-[#4F46E5]/25 bg-[#EEF2FF] text-[#4338CA]', tint: 'rgba(79,70,229,0.06)' },
+              { text: 'text-[#D97706]', bar: 'from-[#92400E] via-[#D97706] to-[#F59E0B]', pill: 'border-[#D97706]/25 bg-[#FFFBEB] text-[#B45309]', tint: 'rgba(217,119,6,0.06)' },
             ];
             const mTone = mTones[i % mTones.length];
             return (
               <Reveal key={m.label} variant="up" delay={i} className={i === 0 ? 'col-span-2 sm:col-span-2' : 'col-span-1'}>
                 <TiltCard max={5} className="h-full">
-                  <div onMouseMove={handleCardSpot} className={`group ${GLASS} h-full p-4 sm:p-5 hover:-translate-y-1.5`}>
+                  <div
+                    onMouseMove={handleCardSpot}
+                    className={`group ${GLASS} h-full p-4 sm:p-5 flex flex-col justify-between hover:-translate-y-1.5`}
+                    style={{ backgroundImage: `radial-gradient(circle at 92% 10%, ${mTone.tint}, transparent 58%)` }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${mTone.bar} opacity-85 transition-opacity duration-300 group-hover:opacity-100`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none select-none absolute -bottom-2 right-2.5 font-['Bricolage_Grotesque'] text-[3rem] font-extrabold leading-none text-[#0F172A]/[0.035]"
+                    >
+                      0{i + 1}
+                    </span>
                     <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
                     <div className="relative flex items-center justify-between mb-3 sm:mb-4">
-                      <span className="mono-label tabular-nums">0{i + 1}</span>
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-['JetBrains_Mono'] text-[10px] font-bold tabular-nums ${mTone.pill}`}>
+                        0{i + 1}
+                      </span>
                     </div>
-                    <p className={`relative font-['Bricolage_Grotesque'] font-extrabold text-[#0B0F19] ${i === 0 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>
-                      <CountUpStat value={m.stat} />
-                    </p>
-                    <p className={`relative text-xs font-semibold mt-1 mb-1 ${mTone.text}`}>{m.label}</p>
-                    {m.note && <p className="relative mono-label">{m.note}</p>}
+                    <div className="relative">
+                      <p className={`font-['Bricolage_Grotesque'] font-extrabold tracking-[-0.03em] text-[#0B0F19] tabular-nums ${i === 0 ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'}`}>
+                        <CountUpStat value={m.stat} />
+                      </p>
+                      <p className={`text-xs font-semibold mt-1.5 mb-1 ${mTone.text}`}>{m.label}</p>
+                      {m.note && (
+                        <p className="font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.08em] text-[#64748B] pt-1.5 mt-1.5 border-t border-[#E2E6EE]/80">
+                          {m.note}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </TiltCard>
               </Reveal>
