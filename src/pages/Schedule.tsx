@@ -1,101 +1,124 @@
 import React, { useState } from 'react';
-import { SCHEDULE_DATA } from '../data/mockData';
+import { ScheduleItem } from '../types';
+import { ASSETS } from '../assets';
 import { SectionHeading } from '../components/SectionHeading';
 import { ScheduleTimeline } from '../components/ScheduleTimeline';
-import { ASSETS } from '../assets';
+import { downloadSchedulePdf } from '../utils/schedulePdf';
+import './Schedule.css';
 
-const categories = ['all', 'Ceremony', 'Hacking', 'Mentorship', 'Evaluation', 'Workshop', 'Fun'];
-const DAY_LABELS: Record<number, string> = {
-  0: 'Day 0 - Pre-Hackathon',
-  1: 'Day 1 - Mar 13',
-};
+const categories = ['all', 'Ceremony', 'Hacking', 'Evaluation', 'Fun'];
+
+/** Main Hackathon Day — 13 March. Scoped to the schedule page so other pages keep their own timeline. */
+const MAIN_HACKATHON_DAY: ScheduleItem[] = [
+  {
+    id: 'md-1',
+    time: '8:30 AM',
+    title: 'Registration & Check-in',
+    description: 'Complete registration and get ready for the event.',
+    category: 'Ceremony',
+  },
+  {
+    id: 'md-2',
+    time: '9:00 AM',
+    title: 'Hackathon Begins!',
+    description: 'Teams begin working on their selected problem statements.',
+    category: 'Hacking',
+  },
+  {
+    id: 'md-3',
+    time: '10:00 AM',
+    title: 'Breakfast Break',
+    description: 'Breakfast and networking with fellow participants.',
+    category: 'Fun',
+  },
+  {
+    id: 'md-4',
+    time: '1:00 PM',
+    title: 'Lunch Break',
+    description: 'Enjoy lunch and take time to recharge.',
+    category: 'Fun',
+  },
+  {
+    id: 'md-5',
+    time: '5:00 PM',
+    title: 'Final Submission Deadline',
+    description: 'Submit your projects through the online portal.',
+    category: 'Evaluation',
+  },
+  {
+    id: 'md-6',
+    time: '5:30 PM',
+    title: 'Project Presentations',
+    description: 'Teams showcase their projects to the judges.',
+    category: 'Evaluation',
+  },
+  {
+    id: 'md-7',
+    time: '6:00 PM',
+    title: 'Evening Snack',
+    description: 'Snack break alongside judge discussions.',
+    category: 'Fun',
+  },
+  {
+    id: 'md-8',
+    time: '6:30 PM',
+    title: 'Results & Closing Ceremony',
+    description: 'Winner announcements, prize distribution, and closing ceremony.',
+    category: 'Ceremony',
+  },
+];
 
 export const Schedule: React.FC = () => {
-  const [selectedDay, setSelectedDay] = useState<number | 'all'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  const filteredSchedule = SCHEDULE_DATA.filter((item) => {
-    const matchesDay = selectedDay === 'all' || item.day === selectedDay;
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    return matchesDay && matchesCategory;
-  });
-
-  const downloadScheduleText = () => {
-    const content = SCHEDULE_DATA.map(
-      (item) => `[Day ${item.day}] ${item.time ? `${item.time} | ` : ''}${item.title}\nCategory: ${item.category}${item.location ? ` | Venue: ${item.location}` : ''}\n${item.description}\n`
-    ).join('\n---\n\n');
-    const element = document.createElement('a');
-    const file = new Blob([`MCKVIE HACKATHON 2K27 - OFFICIAL 36-HOUR SCHEDULE\nVenue: MCKV Institute of Engineering, Liluah\n\n${content}`], { type: 'text/plain' });
-    element.href = URL.createObjectURL(file);
-    element.download = 'MCKVIE_Hackathon_2027_Schedule.txt';
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-    URL.revokeObjectURL(element.href);
-  };
+  const filteredSchedule = MAIN_HACKATHON_DAY.filter(
+    (item) => selectedCategory === 'all' || item.category === selectedCategory
+  );
 
   return (
-    <div className="relative min-h-screen overflow-hidden pt-28 pb-24">
+    <div className="schedule-section relative min-h-screen overflow-hidden pt-28 pb-20">
       <div className="container-x relative-z">
         <SectionHeading
           index="06"
           label="Event timeline"
-          title={<>The <span>36-hour roadmap</span></>}
-          description="From opening keynote to final code freeze. Filter by day or category, then export the full schedule as plain text."
+          title={<>The <span>12 Hour Roadmap</span></>}
+          description="From registration and check-in at 8:30 AM to the results & closing ceremony at 6:30 PM."
           center
         />
 
-        <div className="flex justify-center mt-6">
-          <button type="button" onClick={downloadScheduleText} className="btn btn--ghost">
-            Download schedule (.txt)
+        <div className="schedule-download-wrap">
+          <button
+            type="button"
+            onClick={() => downloadSchedulePdf(MAIN_HACKATHON_DAY)}
+            className="schedule-download"
+            aria-label="Download complete event schedule as a PDF"
+          >
+            <img
+              src={ASSETS.downloadPdfBanner}
+              alt="Download PDF - MCKVIE Hackathon 2K27 schedule"
+              loading="eager"
+            />
           </button>
         </div>
 
-        {/* Night ops strip */}
-        <div className="mt-10 cyber-panel cyber-panel--flat flex flex-col sm:flex-row items-center gap-5 p-5 max-w-4xl mx-auto">
-          <div className="holo-screen h-24 w-28 sm:h-20 sm:w-28 shrink-0">
-            <img src={ASSETS.mascotMinionSleeping} alt="Sleeping hacker mascot at the keyboard" loading="lazy" />
-          </div>
-          <div>
-            <p className="mono-label text-[#D97706] font-semibold mb-1">Night schedule</p>
-            <p className="text-sm text-[#0B0F19]">The build floor stays open overnight, with coffee stations and quick debugging sessions through the night.</p>
-          </div>
-        </div>
-
         {/* Filters */}
-        <div className="flex flex-col gap-5 mt-10 mb-12">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="mono-label mr-1 flex items-center gap-1.5">Day:</span>
-            {(['all', 0, 1] as const).map((day) => (
-              <button
-                key={day}
-                type="button"
-                onClick={() => setSelectedDay(day)}
-                className={`chip transition-all ${selectedDay === day ? '!bg-[#0F172A] !text-white !border-[#0F172A] shadow-[0_6px_16px_-4px_rgba(15,23,42,0.35)]' : 'hover:!border-[#0F172A]/40'}`}
-                aria-pressed={selectedDay === day}
-              >
-                {day === 'all' ? 'All days' : DAY_LABELS[day]}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="mono-label mr-1 flex items-center gap-1.5">Track:</span>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`chip capitalize transition-colors ${selectedCategory === cat ? '!border-[#2563EB]/45 !text-[#1D4ED8] !bg-[#EFF6FF]' : ''}`}
-                aria-pressed={selectedCategory === cat}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+        <div className="schedule-filters">
+          <span className="mono-label mr-1 flex items-center gap-1.5">Track:</span>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`chip capitalize transition-colors ${selectedCategory === cat ? '!border-[#2563EB]/45 !text-[#1D4ED8] !bg-[#EFF6FF]' : ''}`}
+              aria-pressed={selectedCategory === cat}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
 
         {/* Timeline */}
-        <ScheduleTimeline items={filteredSchedule} dayLabels={DAY_LABELS} />
+        <ScheduleTimeline items={filteredSchedule} spanLabel="13 March" />
 
         {filteredSchedule.length === 0 && (
           <div className="text-center py-16 cyber-panel">

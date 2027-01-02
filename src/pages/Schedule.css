@@ -1,0 +1,117 @@
+/* Schedule page — scoped UI refinements on top of the shared neo-industrial tokens. */
+
+.schedule-section .section-head {
+  margin-bottom: 1.5rem;
+}
+
+.schedule-section .container-x {
+  position: relative;
+}
+
+.schedule-download-wrap {
+  display: flex;
+  justify-content: flex-end;
+  width: min(100%, clamp(140px, 40vw, 190px));
+  margin: -0.5rem 0 1.25rem auto;
+}
+
+@media (min-width: 1024px) {
+  /* Float beside the heading and filters, aligned to the content's right edge. */
+  .schedule-download-wrap {
+    position: absolute;
+    top: clamp(4.5rem, 5.4vw, 6rem);
+    right: clamp(0.75rem, 1.8vw, 2rem);
+    z-index: 2;
+    width: clamp(175px, 14.2vw, 260px);
+    margin: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  /* Keep the banner clear of the centred description on narrower desktops. */
+  .schedule-download-wrap {
+    top: 8.5rem;
+  }
+}
+
+.schedule-download {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1280 / 853;
+  padding: 0;
+  border: 1px solid rgba(234, 88, 12, 0.28);
+  border-radius: clamp(10px, 1.4vw, 18px);
+  overflow: hidden;
+  background: #FFF8F1;
+  cursor: pointer;
+  box-shadow:
+    0 8px 24px -10px rgba(15, 23, 42, 0.18),
+    0 20px 44px -24px rgba(234, 88, 12, 0.35);
+  transition: transform 220ms var(--ease-enter), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.schedule-download img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.schedule-download:hover {
+  transform: translateY(-3px);
+  border-color: #EA580C;
+  box-shadow:
+    0 14px 32px -10px rgba(15, 23, 42, 0.22),
+    0 24px 48px -20px rgba(234, 88, 12, 0.45);
+}
+
+.schedule-download:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.schedule-download:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.schedule-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0 0 1.75rem;
+}
+
+/* Let the timeline take the full width and sit directly beneath its filters. */
+.schedule-section .mckvie-timeline {
+  margin-top: 0;
+}
+
+.schedule-section .mckvie-timeline__stage-wrap {
+  max-width: 1160px;
+}
+
+.schedule-section .mckvie-timeline__board {
+  gap: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.schedule-section .mckvie-timeline__meter {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 899px) {
+  .schedule-section .mckvie-timeline__board {
+    gap: 2.25rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .schedule-section .mckvie-timeline {
+    margin-top: 0;
+  }
+
+  .schedule-section .mckvie-timeline__board {
+    gap: 2rem;
+  }
+}

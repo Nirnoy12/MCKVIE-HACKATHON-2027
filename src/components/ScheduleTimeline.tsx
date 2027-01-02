@@ -4,8 +4,9 @@ import './ScheduleTimeline.css';
 
 interface ScheduleTimelineProps {
   items: ScheduleItem[];
-  /** Existing day labels from the schedule filters — no new date information. */
-  dayLabels: Record<number, string>;
+  /** Optional day labels and footer date span when the schedule spans multiple days. */
+  dayLabels?: Record<number, string>;
+  spanLabel?: string;
 }
 
 type Point = { x: number; y: number; left: number; top: number; right: number; bottom: number; w: number; h: number };
@@ -71,7 +72,7 @@ const buildRoute = (board: HTMLElement, cards: HTMLElement[]): string => {
   return d;
 };
 
-export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLabels }) => {
+export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLabels, spanLabel }) => {
   const rawId = useId();
   const uid = rawId.replace(/:/g, '');
   const maskId = `mckvie-timeline-mask-${uid}`;
@@ -274,9 +275,11 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
   };
 
   const totalStages = String(items.length).padStart(2, '0');
-  const firstDay = dayLabels[items[0].day] ?? `Day ${items[0].day}`;
-  const lastDay = dayLabels[items[items.length - 1].day] ?? `Day ${items[items.length - 1].day}`;
-  const daySpan = firstDay === lastDay ? firstDay : `${firstDay} — ${lastDay}`;
+  const firstItem = items[0];
+  const lastItem = items[items.length - 1];
+  const firstDay = dayLabels && firstItem.day !== undefined ? dayLabels[firstItem.day] ?? `Day ${firstItem.day}` : '';
+  const lastDay = dayLabels && lastItem.day !== undefined ? dayLabels[lastItem.day] ?? `Day ${lastItem.day}` : '';
+  const daySpan = dayLabels ? (firstDay === lastDay ? firstDay : `${firstDay} — ${lastDay}`) : spanLabel ?? '';
 
   return (
     <div
@@ -357,8 +360,8 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
 
         <ol ref={boardRef} className="mckvie-timeline__board" aria-label="Hackathon schedule stages in order">
           {items.map((item, i) => {
-            const dayText = dayLabels[item.day] ?? `Day ${item.day}`;
-            const dayNumber = `DAY ${item.day}`;
+            const dayText = dayLabels && item.day !== undefined ? dayLabels[item.day] ?? `Day ${item.day}` : '';
+            const dayNumber = dayLabels && item.day !== undefined ? `DAY ${item.day}` : '';
             const dayDate = dayText.includes('·')
               ? dayText.split('·').slice(1).join('·').trim()
               : dayText.includes(' - ')
@@ -382,15 +385,17 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
                     <span className={categoryClass(item.category)}>{item.category}</span>
                   </div>
 
-                  <div className="mckvie-timeline__when">
-                    <span className="mckvie-timeline__day">{dayNumber}</span>
-                    {dayDate && <span className="mckvie-timeline__date">{dayDate}</span>}
-                    {item.time && (
-                      <span className="mckvie-timeline__time">
-                        {item.time}
-                      </span>
-                    )}
-                  </div>
+                  {(dayLabels || item.time) && (
+                    <div className="mckvie-timeline__when">
+                      {dayLabels && <span className="mckvie-timeline__day">{dayNumber}</span>}
+                      {dayDate && <span className="mckvie-timeline__date">{dayDate}</span>}
+                      {item.time && (
+                        <span className="mckvie-timeline__time">
+                          {item.time}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   <h3 className="mckvie-timeline__title">{item.title}</h3>
                   <p className="mckvie-timeline__desc">{item.description}</p>
@@ -409,7 +414,7 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
 
       <p className="mckvie-timeline__footer">
         <span><span ref={counterRef}>01</span> of {totalStages}</span>
-        <span>{daySpan}</span>
+        {daySpan && <span>{daySpan}</span>}
       </p>
     </div>
   );

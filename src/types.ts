@@ -18,7 +18,7 @@ export interface Prize {
 
 export interface ScheduleItem {
   id: string;
-  day: number;
+  day?: number;
   time?: string;
   title: string;
   description: string;
