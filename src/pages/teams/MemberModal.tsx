@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { Github, Linkedin, X } from 'lucide-react';
 import { profileUrl } from './profileUrl';
 import { animate, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { CrewMember } from './crew';
@@ -138,8 +137,8 @@ export const MemberModal: React.FC<Props> = ({ member, card, origin, onClose }) 
   const reduce = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
   const links = [
-    { url: profileUrl(member.linkedin), label: 'LinkedIn', Icon: Linkedin },
-    { url: profileUrl(member.github), label: 'GitHub', Icon: Github },
+    { url: profileUrl(member.linkedin), label: 'LinkedIn' },
+    { url: profileUrl(member.github), label: 'GitHub' },
   ].flatMap((l) => (l.url ? [{ ...l, url: l.url }] : []));
 
   const touch = useTouchDeck();
@@ -238,16 +237,16 @@ export const MemberModal: React.FC<Props> = ({ member, card, origin, onClose }) 
             )}
             {!!links.length && (
               <motion.div className="member-modal__links" {...rise(6)}>
-                {links.map(({ url, label, Icon }) => (
+                {links.map(({ url, label }) => (
                   <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on ${label}`}>
-                    <Icon className="w-4 h-4" /> {label}
+                    {label}
                   </a>
                 ))}
               </motion.div>
             )}
           </motion.div>
-          <button type="button" className="member-modal__close" onClick={onClose} aria-label="Close profile">
-            <X className="w-5 h-5" />
+          <button type="button" className="member-modal__close text-xs font-semibold" onClick={onClose} aria-label="Close profile">
+            Close
           </button>
           </div>
         </div>

@@ -1,5 +1,4 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
 import { motion, type MotionValue, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import MarqueeAlongSvgPath from '../components/fancy/blocks/marquee-along-svg-path';
 import MaskedHeading from '../components/reactbits/MaskedHeading';
@@ -161,9 +160,9 @@ export function Gallery() {
             <figcaption className="flex items-center justify-between gap-4 pb-2">
               <span>{preview.title}</span>
               <button type="button" aria-label="Close preview"
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-[#0F172A] text-white hover:bg-[#2563EB] transition-colors"
+                className="grid px-3 h-11 shrink-0 place-items-center rounded-full bg-[#0F172A] text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
                 onClick={() => dialog.current?.close()}>
-                <X size={24} aria-hidden="true" />
+                Close
               </button>
             </figcaption>
             <img className="max-h-[min(75dvh,calc(94dvh-6rem))] object-contain" src={preview.image} alt={preview.title} />

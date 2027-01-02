@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { Award, Code2, Lightbulb, Network } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './WhyJoinSection.css';
@@ -8,24 +7,20 @@ gsap.registerPlugin(ScrollTrigger);
 
 const FEATURES = [
   {
-    icon: Code2,
-    title: 'Cutting-Edge Challenges',
-    description: 'Tackle real-world problems with AI, blockchain, web dev, and mobile tech',
+    title: 'Real-World Challenges',
+    description: 'Work on practical problems across AI, blockchain, web, and mobile development.',
   },
   {
-    icon: Lightbulb,
-    title: 'Expert Mentorship',
-    description: 'Get guidance from industry professionals and experienced faculty',
+    title: 'Hands-On Mentorship',
+    description: 'Get straightforward feedback from industry engineers and faculty mentors.',
   },
   {
-    icon: Award,
-    title: 'Amazing Prizes',
-    description: 'Win cash prizes, internships, and exclusive tech goodies',
+    title: 'Prizes & Recognition',
+    description: 'Compete for cash prizes, internship opportunities, and event goodies.',
   },
   {
-    icon: Network,
-    title: 'Networking Opportunities',
-    description: 'Connect with like-minded developers and potential employers',
+    title: 'Meet Fellow Builders',
+    description: 'Spend time with developers, designers, and mentors from across the region.',
   },
 ];
 
@@ -191,7 +186,7 @@ export const WhyJoinSection: React.FC<WhyJoinProps> = ({
             </span>
           </h2>
           <p className="why-join__subtitle">
-            Experience the perfect blend of competitive coding, Next-Gen AI mentorship, and high-energy building at MCKV Institute of Engineering.
+            Spend the day writing code, getting honest feedback from mentors, and building alongside fellow students at MCKV Institute of Engineering.
           </p>
 
           <div className="why-join__brackets" aria-hidden="true">
@@ -200,7 +195,7 @@ export const WhyJoinSection: React.FC<WhyJoinProps> = ({
           </div>
 
           <div className="why-join__cards">
-            {FEATURES.map(({ icon: Icon, title, description }, index) => (
+            {FEATURES.map(({ title, description }, index) => (
               <article
                 className="why-join__card"
                 key={title}
@@ -213,7 +208,6 @@ export const WhyJoinSection: React.FC<WhyJoinProps> = ({
                 }
               >
                 <span className="why-join__card-index">0{index + 1}</span>
-                <Icon className="why-join__card-icon" aria-hidden="true" />
                 <h3>{title}</h3>
                 <p>{description}</p>
               </article>

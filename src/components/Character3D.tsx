@@ -405,7 +405,7 @@ export const Character3D: React.FC<Props> = ({
     <div ref={hostRef} className="pointer-events-none fixed inset-0 z-[26]" aria-hidden="true">
       {status !== 'ready' && (
         <p className="absolute bottom-4 right-6 text-sm text-[#827367]">
-          {status === 'loading' ? 'Loading character…' : `Couldn’t load ${MODEL_URL}`}
+          {status === 'loading' ? 'Loading character...' : `Could not load ${MODEL_URL}`}
         </p>
       )}
     </div>

@@ -3,8 +3,8 @@ import { Track, Prize, ScheduleItem, HackathonEvent, TeamMember, GalleryItem, FA
 
 export const HACKATHON_CONFIG = {
   name: "MCKVIE HACKATHON 2027",
-  tagline: "Innovate • Build • Transform",
-  subheading: "East India's Premier 36-Hour National Level Student Hackathon at MCKV Institute of Engineering",
+  tagline: "Innovate, Build, Transform",
+  subheading: "A 36-hour national-level student hackathon at MCKV Institute of Engineering",
   dateRange: "March 12 - 14, 2027",
   startDateISO: "2027-03-12T09:00:00+05:30",
   venue: "MCKV Institute of Engineering, Liluah, Howrah, West Bengal - 711204",
@@ -23,7 +23,7 @@ export const TRACKS: Track[] = [
     id: "ai-ml",
     title: "AI, Agents & Intelligent Systems",
     icon: "Brain",
-    description: "Leverage Generative AI, autonomous agents, neural networks, and computer vision to solve high-impact real-world problems.",
+    description: "Work with Generative AI, autonomous agents, neural networks, and computer vision to build practical tools for real problems.",
     tags: ["LLMs", "Autonomous Agents", "Computer Vision", "NLP"],
     color: "from-cyan-500 to-blue-600"
   },
@@ -31,7 +31,7 @@ export const TRACKS: Track[] = [
     id: "web3-fintech",
     title: "Web3, Decentralization & FinTech",
     icon: "Coins",
-    description: "Build next-generation decentralized apps, smart contracts, micro-lending networks, and fraud-resistant financial systems.",
+    description: "Build decentralized apps, smart contracts, micro-lending tools, and safer financial systems.",
     tags: ["Smart Contracts", "DeFi", "Zero-Knowledge", "Digital Identity"],
     color: "from-purple-500 to-indigo-600"
   },
@@ -39,7 +39,7 @@ export const TRACKS: Track[] = [
     id: "health-biotech",
     title: "HealthTech & Bio-Informatics",
     icon: "Activity",
-    description: "Design innovative software and telemetry systems for early diagnostics, patient monitoring, telemedicine, and mental wellness.",
+    description: "Design software and sensor-driven tools for early diagnostics, patient monitoring, telemedicine, and mental wellness.",
     tags: ["Early Diagnosis", "Telehealth", "Medical IoT", "Assistive Tech"],
     color: "from-emerald-500 to-teal-600"
   },
@@ -47,7 +47,7 @@ export const TRACKS: Track[] = [
     id: "greentech-iot",
     title: "Smart Cities & GreenTech",
     icon: "Leaf",
-    description: "Harness IoT sensors, edge computing, renewable optimization, and smart grid automation for urban sustainability.",
+    description: "Use IoT sensors, edge computing, renewable energy optimization, and smart grid ideas to help cities run cleaner.",
     tags: ["Clean Energy", "Waste Management", "Smart Mobility", "Carbon Tracking"],
     color: "from-green-500 to-emerald-700"
   },
@@ -55,7 +55,7 @@ export const TRACKS: Track[] = [
     id: "edtech-accessibility",
     title: "Next-Gen EdTech & Accessibility",
     icon: "GraduationCap",
-    description: "Empower learners and differently-abled individuals through gamified adaptive learning, audio-haptic interfaces, and AR/VR classrooms.",
+    description: "Make learning more accessible through adaptive study tools, audio-haptic interfaces, and AR/VR labs.",
     tags: ["Adaptive Learning", "Screenless UI", "AR/VR Labs", "Vernacular AI"],
     color: "from-amber-500 to-orange-600"
   },
@@ -63,7 +63,7 @@ export const TRACKS: Track[] = [
     id: "open-innovation",
     title: "Open Innovation & Defense Tech",
     icon: "Sparkles",
-    description: "Got an out-of-the-box breakthrough? Tackle unconventional problems in cybersecurity, disaster response, and emerging technologies.",
+    description: "Have an unconventional idea? Explore cybersecurity, disaster response, or any other emerging tech problem.",
     tags: ["Cybersecurity", "Disaster Response", "Drones", "Zero-Day Defense"],
     color: "from-pink-500 to-rose-600"
   }
@@ -436,7 +436,7 @@ export const FAQS: FAQItem[] = [
   {
     category: "General",
     question: "Is there any registration fee?",
-    answer: "No! Registration for MCKVIE HACKATHON 2027 is 100% FREE. Selected teams also receive free food, beverages, high-speed Wi-Fi, electricity pods, resting lounges, and exclusive swag."
+    answer: "No, registration is completely free. Selected teams also receive meals, beverages, high-speed Wi-Fi, power outlets, rest areas, and event merchandise."
   },
   {
     category: "Participation",
@@ -446,7 +446,7 @@ export const FAQS: FAQItem[] = [
   {
     category: "Participation",
     question: "What should I bring with me?",
-    answer: "Your student ID card, laptops, chargers, extension cords, any specialized hardware (if competing in IoT/Robotics), personal toiletries, and boundless creative energy."
+    answer: "Bring your student ID card, laptops, chargers, extension cords, any hardware your project needs (for IoT or robotics), personal essentials, and plenty of curiosity."
   },
   {
     category: "Logistics",

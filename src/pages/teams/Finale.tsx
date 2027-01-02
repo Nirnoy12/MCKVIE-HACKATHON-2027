@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 import { motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
-import { Mail } from 'lucide-react';
 import { Wedge } from './Chapters';
 
 const EMAIL = 'nirnoychatterjee2004@gmail.com';
@@ -75,7 +74,7 @@ export const Finale: React.FC<Props> = ({ cinema, marker, slot }) => {
                     lean.y.set(0);
                   }}
                 >
-                  <Mail className="w-4 h-4" /> Email the committee
+                  Email the committee
                 </motion.a>
               </motion.div>
             </div>

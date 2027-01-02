@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { CrewMember } from './crew';
 import { CrewCard, MemberPhoto } from './CrewCard';
@@ -43,21 +42,20 @@ function TouchDeck({ members, onOpen }: Props) {
             aria-label={`View ${member.name}, ${member.role ?? 'team member'}`} aria-haspopup="dialog"
             onFocus={e => { if (e.currentTarget.matches(':focus-visible')) go(i); }}
             onClick={e => onOpen(member.id, e.currentTarget, e)}>
-            <span className="crew-pass__stamp" aria-hidden="true">MCKVIE / 2K27 <span>№ {number(i + 1)}</span></span>
+            <span className="crew-pass__stamp" aria-hidden="true">MCKVIE / 2K27 <span>No. {number(i + 1)}</span></span>
             <span className="crew-pass__art"><MemberPhoto member={member} lazy /></span>
             <span className="crew-pass__stub">
               <span><strong>{member.name}</strong>{member.role}</span>
-              <ArrowUpRight aria-hidden="true" />
             </span>
           </button>
         ))}
       </div>
       <div className="crew-passes__controls">
-        <button type="button" aria-label="Previous member" disabled={!active} onClick={() => go(active - 1)}><ArrowLeft /></button>
+        <button type="button" aria-label="Previous member" disabled={!active} onClick={() => go(active - 1)}>Prev</button>
         <span aria-live="polite">{number(active + 1)} / {number(members.length)}</span>
         <input type="range" min={0} max={last} value={active} aria-label="Choose member"
           aria-valuetext={members[active]?.name} onChange={e => go(e.target.valueAsNumber, true)} />
-        <button type="button" aria-label="Next member" disabled={active === last} onClick={() => go(active + 1)}><ArrowRight /></button>
+        <button type="button" aria-label="Next member" disabled={active === last} onClick={() => go(active + 1)}>Next</button>
       </div>
     </section>
   );

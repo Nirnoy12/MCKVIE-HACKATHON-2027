@@ -1,25 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Brain,
-  Coins,
-  Activity,
-  Leaf,
-  GraduationCap,
-  Sparkles,
-  ArrowUpRight,
-  Cpu,
-} from 'lucide-react';
 import { TRACKS } from '../data/mockData';
-
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  Brain,
-  Coins,
-  Activity,
-  Leaf,
-  GraduationCap,
-  Sparkles,
-};
 
 const TRACK_ACCENTS = [
   {
@@ -76,26 +57,24 @@ export const Problems: React.FC = () => {
       <div className="container-x relative z-10">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white px-4 py-1.5 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0F19] shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_22px_-8px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF]">
-            <Cpu className="h-3.5 w-3.5 text-[#2563EB]" />
-            Problem Statements // 2K27
+            Problem Statements, 2K27
           </span>
           <h1
             className="mt-5 text-[clamp(2.2rem,4.5vw,3.6rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-[#0B0F19]"
             style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
           >
-            6 Futuristic{' '}
+            6{' '}
             <span className="bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706] bg-clip-text text-transparent">
               Innovation Tracks
             </span>
           </h1>
           <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#475569]">
-            Choose your mission domain for MCKVIE Hackathon 2K27. Build autonomous AI systems, decentralized protocols, smart sustainability hardware, or inclusive Next-Gen experiences.
+            Pick a track for MCKVIE Hackathon 2K27. Whether you are building AI tools, web apps, hardware prototypes, or accessible software, there is a place for your idea.
           </p>
         </div>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TRACKS.map((track, idx) => {
-            const Icon = iconMap[track.icon] ?? Sparkles;
             const tone = TRACK_ACCENTS[idx % TRACK_ACCENTS.length];
             return (
               <article
@@ -105,9 +84,6 @@ export const Problems: React.FC = () => {
                 <span className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${tone.bar} opacity-85`} aria-hidden="true" />
                 <div>
                   <div className="flex items-center justify-between mb-5 pt-1">
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-xl border ${tone.iconBox} shadow-xs transition-transform duration-300 group-hover:scale-110`}>
-                      <Icon className="h-6 w-6" />
-                    </div>
                     <span className={`font-['JetBrains_Mono'] text-[11px] font-bold uppercase tracking-[0.12em] ${tone.label}`}>
                       Track 0{idx + 1}
                     </span>
@@ -143,7 +119,7 @@ export const Problems: React.FC = () => {
             to="/register"
             className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_4px_10px_rgba(15,23,42,0.18),0_16px_34px_-10px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#2563EB]"
           >
-            Register Your Squad <ArrowUpRight className="h-4 w-4 text-[#F59E0B]" />
+            Register Your Team
           </Link>
           <Link
             to="/schedule"

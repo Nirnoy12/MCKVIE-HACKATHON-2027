@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Clock, MapPin } from 'lucide-react';
 import { ScheduleItem } from '../types';
 import './ScheduleTimeline.css';
 
@@ -312,7 +311,7 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
 
       <div className="mckvie-timeline__guide">
         <p className="mckvie-timeline__guide-line">
-          <b>{totalStages}</b> STAGES · ONE JOURNEY
+          <b>{totalStages}</b> stages in one schedule
         </p>
         <p className="mckvie-timeline__guide-hint">Scroll to follow the route</p>
       </div>
@@ -360,7 +359,11 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
           {items.map((item, i) => {
             const dayText = dayLabels[item.day] ?? `Day ${item.day}`;
             const dayNumber = `DAY ${item.day}`;
-            const dayDate = dayText.includes('·') ? dayText.split('·').slice(1).join('·').trim() : dayText;
+            const dayDate = dayText.includes('·')
+              ? dayText.split('·').slice(1).join('·').trim()
+              : dayText.includes(' - ')
+              ? dayText.split(' - ').slice(1).join(' - ').trim()
+              : dayText;
             return (
               <li
                 key={item.id}
@@ -384,7 +387,6 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
                     {dayDate && <span className="mckvie-timeline__date">{dayDate}</span>}
                     {item.time && (
                       <span className="mckvie-timeline__time">
-                        <Clock className="w-3 h-3" aria-hidden="true" />
                         {item.time}
                       </span>
                     )}
@@ -395,7 +397,6 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
 
                   {item.location && (
                     <div className="mckvie-timeline__loc mono-label">
-                      <MapPin className="w-3 h-3 text-[#2563EB]" aria-hidden="true" />
                       {item.location}
                     </div>
                   )}
@@ -407,7 +408,7 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
       </div>
 
       <p className="mckvie-timeline__footer">
-        <span><span ref={counterRef}>01</span> → {totalStages}</span>
+        <span><span ref={counterRef}>01</span> of {totalStages}</span>
         <span>{daySpan}</span>
       </p>
     </div>

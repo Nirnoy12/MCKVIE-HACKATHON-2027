@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import "./bookshelf.css";
 
 /* ───────────── Paper: a sheet turned by one corner ───────────── */
@@ -681,8 +680,8 @@ export function Book({
         if (event.key === "ArrowLeft") flip("prev");
       }}
       onCancel={event => { event.preventDefault(); flip("shelve"); }}>
-      <button type="button" className="bookshelf-close" aria-label="Close book" onClick={() => flip("shelve")}>
-        <X size={20} aria-hidden="true" />
+      <button type="button" className="bookshelf-close text-xs font-semibold" aria-label="Close book" onClick={() => flip("shelve")}>
+        Close
       </button>
       <div
         ref={boardEl}
@@ -847,12 +846,10 @@ export function Book({
       </div>
       <div className="bookshelf-controls" role="group" aria-label="Page navigation">
         <button type="button" aria-disabled={busy || pos === 0} onClick={() => flip("prev")}>
-          <ChevronLeft size={18} aria-hidden="true" />
           Previous page
         </button>
         <button type="button" aria-disabled={busy} onClick={() => flip("next")}>
           {nextLabel}
-          <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>
     </dialog>

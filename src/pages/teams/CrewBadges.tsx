@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCw } from 'lucide-react';
 import { CrewMember } from './crew';
 import { GRABBED, JOKES, lineFor, STORY, THROWN } from './badgeLines';
 import type { BadgeScene } from './badgeScene';
@@ -174,7 +173,7 @@ export const CrewBadges: React.FC<Props> = ({ members, heading, children }) => {
             ))}
           </div>
           <button type="button" className="badges__flip" aria-pressed={flipped} aria-label={`Flip the badge of ${about}`} onClick={() => scene.current?.flip()}>
-            <RotateCw size={18} />{flipped ? 'Flip back' : 'Flip card'}
+            {flipped ? 'Flip back' : 'Flip card'}
           </button>
         </div>
         <p className="badges__hint">Scroll to meet everyone. Click a badge to flip it, or pull it really hard.</p>

@@ -2,10 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ArrowLeft, ArrowRight, HandHeart, ExternalLink, FileText,
-  Check, ShieldCheck, Clock3, Sparkles, Copy,
-} from 'lucide-react';
 import { ASSETS } from '../assets';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -37,9 +33,9 @@ const PREP_CHECKLIST = [
 ];
 
 const TRUST_SIGNALS = [
-  { icon: ShieldCheck, label: 'Confirmed by committee', copy: 'No payment is processed until your package is verbally confirmed.' },
-  { icon: Clock3, label: '~1 business day', copy: 'Typical response time once you reach out to the team.' },
-  { icon: Sparkles, label: 'Fully customizable', copy: 'Branding placements can be discussed and adjusted with the team.' },
+  { label: 'Confirmed by committee', copy: 'No payment is processed until your package is verbally confirmed.' },
+  { label: 'About 1 business day', copy: 'Typical response time once you reach out to the team.' },
+  { label: 'Fully customizable', copy: 'Branding placements can be discussed and adjusted with the team.' },
 ];
 
 /* ============================================================
@@ -256,7 +252,7 @@ const HoldConfirmButton: React.FC<{
   label: string;
   confirmLabel?: string;
   holdMs?: number;
-}> = ({ href, label, confirmLabel = 'Opening form…', holdMs = 850 }) => {
+}> = ({ href, label, confirmLabel = 'Opening form...', holdMs = 850 }) => {
   const [holding, setHolding] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const fillRef = useRef<HTMLSpanElement>(null);
@@ -330,11 +326,11 @@ const HoldConfirmButton: React.FC<{
       <span className="relative z-[2] inline-flex items-center justify-center gap-2">
         {confirmed ? (
           <>
-            <Check className="w-4 h-4 text-white" strokeWidth={2.5} /> {confirmLabel}
+            {confirmLabel}
           </>
         ) : (
           <>
-            {holding ? 'Keep holding…' : label} <ExternalLink className="w-4 h-4" />
+            {holding ? 'Keep holding...' : label}
           </>
         )}
       </span>
@@ -451,18 +447,17 @@ export const SponsorNextSteps: React.FC = () => {
 
         <Reveal variant="left">
           <Link to="/sponsors#tiers" className="inline-flex items-center gap-2 text-sm text-[#525C6D] hover:text-[#2563EB] transition-colors mb-5 sm:mb-6">
-            <ArrowLeft className="w-4 h-4" /> Change sponsorship tier
+            Change sponsorship tier
           </Link>
         </Reveal>
 
         {/* ================= HEADER + TIER SUMMARY CARD ================= */}
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6 lg:gap-10 items-center mb-9 sm:mb-12">
           <Reveal variant="left">
-            <p className="mono-label mono-label--hot mb-2">MCKVIE HACKATHON 2K27 · SPONSORSHIP NEXT STEPS</p>
+            <p className="mono-label mono-label--hot mb-2">MCKVIE HACKATHON 2K27, SPONSORSHIP NEXT STEPS</p>
             <h1 className="font-['Bricolage_Grotesque'] text-[1.95rem] leading-[1.08] sm:text-5xl font-extrabold tracking-[-0.04em] text-[#0B0F19] mb-3">{info.name}</h1>
             <p className="text-sm text-[#525C6D] max-w-xl">
-              Three quick steps stand between your brand and the build floor. Here's exactly what happens next —
-              no upfront payment, no commitment until your package is confirmed.
+              Here is what happens next before anything is finalized. There is no upfront payment or commitment until your package is confirmed with the team.
             </p>
           </Reveal>
 
@@ -518,7 +513,6 @@ export const SponsorNextSteps: React.FC = () => {
                 <div className="relative flex flex-wrap items-start justify-between gap-3 mb-4 sm:mb-5">
                   <div>
                     <div className="flex items-center gap-1.5 mb-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" aria-hidden="true" />
                       <p className="font-['JetBrains_Mono'] text-[10px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
                         Selected package
                       </p>
@@ -535,9 +529,6 @@ export const SponsorNextSteps: React.FC = () => {
                   <ul className="relative space-y-2 border-t border-white/10 pt-4">
                     {info.highlight.map((h) => (
                       <li key={h} className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#E2E8F0]">
-                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
-                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                        </span>
                         {h}
                       </li>
                     ))}
@@ -589,7 +580,7 @@ export const SponsorNextSteps: React.FC = () => {
                         : 'bg-white border-[#DCE1EA] text-[#94A3B8]'
                     }`}
                   >
-                    {step.state === 'done' ? <Check className="w-4 h-4" strokeWidth={2.5} /> : step.n}
+                    {step.state === 'done' ? 'Done' : step.n}
                   </span>
                   <span className={`text-[10.5px] sm:text-[11px] leading-tight font-medium ${step.state === 'active' ? 'text-[#0B0F19] font-semibold' : 'text-[#525C6D]'} group-hover:text-[#2563EB] transition-colors`}>
                     {step.label}
@@ -617,11 +608,8 @@ export const SponsorNextSteps: React.FC = () => {
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
 
               <div className="relative flex items-center justify-between gap-2 mb-4">
-                <div className="w-11 h-11 rounded-full border border-white ring-2 ring-[#2563EB]/15 flex items-center justify-center bg-[linear-gradient(135deg,#FFFFFF_0%,#EFF6FF_65%,#DBEAFE_100%)] shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105">
-                  <HandHeart className="w-5 h-5 text-[#2563EB]" />
-                </div>
                 <span className="inline-flex items-center rounded-full border border-[#2563EB]/25 bg-[#EFF6FF] px-2.5 py-0.5 font-['JetBrains_Mono'] text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#1D4ED8]">
-                  Step 01 · Confirm
+                  Step 01: Confirm
                 </span>
               </div>
 
@@ -636,7 +624,7 @@ export const SponsorNextSteps: React.FC = () => {
               </p>
               <Magnetic strength={10} className="w-full">
                 <ProgressLink to="/contact" className="btn btn--ghost !py-2.5 w-full justify-center hover:!border-[#2563EB] hover:!bg-[#2563EB] hover:!text-white">
-                  Contact the team <ArrowRight className="w-4 h-4" />
+                  Contact the team
                 </ProgressLink>
               </Magnetic>
               <button
@@ -648,7 +636,6 @@ export const SponsorNextSteps: React.FC = () => {
                     : 'border-[#DCE1EA] bg-white text-[#475569] hover:border-[#2563EB]/40 hover:text-[#2563EB]'
                 }`}
               >
-                {emailCopied ? <Check className="w-3 h-3" strokeWidth={2.5} /> : <Copy className="w-3 h-3" />}
                 {emailCopied ? 'Email copied!' : `Copy ${GENERAL_EMAIL}`}
               </button>
             </div>
@@ -669,11 +656,8 @@ export const SponsorNextSteps: React.FC = () => {
               <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
 
               <div className="relative flex items-center justify-between gap-2 mb-4">
-                <div className="w-11 h-11 rounded-full border border-white ring-2 ring-[#06B6D4]/15 flex items-center justify-center bg-[linear-gradient(135deg,#FFFFFF_0%,#ECFEFF_65%,#CFFAFE_100%)] shadow-[0_4px_12px_-3px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] transition-transform duration-300 group-hover:scale-105">
-                  <FileText className="w-5 h-5 text-[#0891B2]" />
-                </div>
                 <span className="inline-flex items-center rounded-full border border-[#06B6D4]/30 bg-[#ECFEFF] px-2.5 py-0.5 font-['JetBrains_Mono'] text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#0E7490]">
-                  Step 02 · Submit
+                  Step 02: Submit
                 </span>
               </div>
 
@@ -690,14 +674,14 @@ export const SponsorNextSteps: React.FC = () => {
                 <HoldConfirmButton href={GOOGLE_FORM_URL} label="Hold to open form" />
               </Magnetic>
               <p className="relative font-['JetBrains_Mono'] text-[10.5px] text-[#64748B] mt-3 text-center">
-                Hold 0.85s · or{' '}
+                Hold 0.85s or{' '}
                 <a
                   href={GOOGLE_FORM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#2563EB] font-semibold underline underline-offset-2 hover:text-[#1D4ED8] transition-colors"
                 >
-                  open directly ↗
+                  open directly
                 </a>
               </p>
             </div>
@@ -784,9 +768,6 @@ export const SponsorNextSteps: React.FC = () => {
                   <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r ${a.bar}`} />
                   <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
                   <div className="relative flex items-start gap-3">
-                    <div className={`w-9 h-9 rounded-full border border-white ring-2 flex items-center justify-center shrink-0 shadow-[0_4px_10px_-3px_rgba(15,23,42,0.14)] transition-transform duration-300 group-hover:scale-105 ${a.ring}`}>
-                      <t.icon className="w-4 h-4" />
-                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-[13.5px] font-bold text-[#0B0F19] leading-snug">{t.label}</p>
@@ -816,7 +797,7 @@ export const SponsorNextSteps: React.FC = () => {
             <div className={spotlightGlow} style={spotlightStyle} aria-hidden="true" />
             <div className="relative flex items-center justify-between flex-wrap gap-4 mb-5">
               <div>
-                <h3 className="mono-label mono-label--hot">// What to keep ready before you reach out</h3>
+                <h3 className="mono-label mono-label--hot">What to keep ready before you reach out</h3>
                 <p className="text-xs text-[#64748B] mt-1">Tap each item to check off your readiness before contacting the committee.</p>
               </div>
               <div className="flex items-center gap-3">
@@ -866,7 +847,7 @@ export const SponsorNextSteps: React.FC = () => {
                             : 'bg-white border-[#CBD5E1] text-transparent group-hover/item:border-[#2563EB]/60'
                         }`}
                       >
-                        <Check className="w-3 h-3" strokeWidth={3} />
+                        {done ? 'Done' : ''}
                       </span>
                       <span
                         className={`text-[13px] font-medium leading-relaxed transition-colors duration-300 ${

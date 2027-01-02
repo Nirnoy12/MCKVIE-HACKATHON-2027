@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './HomeFinalCta.css';
@@ -291,9 +290,9 @@ export const HomeFinalCta: React.FC<HomeFinalCtaProps> = ({
           <span className="home-final-cta__crosshair home-final-cta__crosshair--bl" aria-hidden="true" />
           <span className="home-final-cta__crosshair home-final-cta__crosshair--br" aria-hidden="true" />
           <p className="home-final-cta__eyebrow">MCKVIE HACKATHON 2K27</p>
-          <h2 id="home-final-cta-title">Ready to Join the Hunt?</h2>
+          <h2 id="home-final-cta-title">Ready to join us?</h2>
           <p className="home-final-cta__description">
-            Don&apos;t let this opportunity vanish into the night! Register your team now and be part of the most exciting hackathon experience at MCKVIE.
+            Bring your team, pick a problem, and spend the hackathon building something real with us at MCKVIE.
           </p>
           <div className="home-final-cta__actions">
             <Link
@@ -301,13 +300,13 @@ export const HomeFinalCta: React.FC<HomeFinalCtaProps> = ({
               to="/register"
               className="home-final-cta__button home-final-cta__button--primary"
             >
-              Register <ArrowUpRight aria-hidden="true" />
+              Register
             </Link>
             <Link to="/contact" className="home-final-cta__button home-final-cta__button--secondary">
               Contact
             </Link>
             <Link to="/sponsors" className="home-final-cta__button home-final-cta__button--primary">
-              Sponsor <ArrowUpRight aria-hidden="true" />
+              Sponsor
             </Link>
           </div>
         </div>

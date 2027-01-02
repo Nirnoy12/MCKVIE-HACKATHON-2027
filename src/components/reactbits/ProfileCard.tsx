@@ -1,6 +1,5 @@
 // Adapted from React Bits (reactbits.dev), ProfileCard. Changes: portrait slot, decorative footer button, tile size set by CSS variables, no backdrop blur.
 import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { RotateCw } from 'lucide-react';
 
 type Palette = 'dark' | 'light';
 
@@ -516,7 +515,6 @@ const ProfileCard = ({
             </div>
             {contactText && (
               <span className={CONTACT} aria-hidden="true">
-                <RotateCw size={15} strokeWidth={1.8} />
                 {contactText}
               </span>
             )}
