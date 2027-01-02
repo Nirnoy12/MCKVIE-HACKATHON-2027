@@ -1,238 +1,189 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ASSETS } from '../assets';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Globe,
+  Github,
+  Linkedin,
+  Twitter,
+  ArrowUpRight,
+} from 'lucide-react';
 import { HACKATHON_CONFIG } from '../data/mockData';
 
 const REPO_URL = 'https://github.com/Nirnoy12/MCKVIE-HACKATHON-2027';
 const EMAIL = 'nirnoychatterjee2004@gmail.com';
+const PHONE = '+91 33 2654 9315 / 17';
+const COLLEGE_URL = 'https://mckvie.edu.in';
+const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  HACKATHON_CONFIG.venue,
+)}`;
 
-const quickLinks = [
-  { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
-  { name: 'Problems', path: '/problems' },
-  { name: 'Schedule', path: '/schedule' },
-  { name: 'Teams', path: '/teams' },
-  { name: 'Gallery', path: '/gallery' },
-  { name: 'Sponsors', path: '/sponsors' },
-  { name: 'Contact', path: '/contact' },
+const linkGroups = [
+  {
+    title: 'Explore',
+    links: [
+      { name: 'About', path: '/about' },
+      { name: 'Problems', path: '/problems' },
+      { name: 'Schedule', path: '/schedule' },
+      { name: 'Sponsors', path: '/sponsors' },
+    ],
+  },
+  {
+    title: 'Discover',
+    links: [
+      { name: 'Home', path: '/' },
+      { name: 'Teams', path: '/teams' },
+      { name: 'Gallery', path: '/gallery' },
+      { name: 'Contact', path: '/contact' },
+    ],
+  },
 ];
 
-const aiResources = [
-  { name: 'Problem Tracks', path: '/problems' },
-  { name: 'Workshops & Events', path: '/events' },
-  { name: '36-Hour Timeline', path: '/schedule' },
-  { name: 'Sponsorship Tiers', path: '/sponsors' },
+const contacts = [
+  { icon: Mail, label: EMAIL, href: `mailto:${EMAIL}` },
+  { icon: Phone, label: PHONE, href: 'tel:+913326549315' },
 ];
+
+// TODO: replace the LinkedIn and Twitter URLs with the event's own pages.
+const socials = [
+  { icon: Github, label: 'GitHub', href: REPO_URL },
+  { icon: Linkedin, label: 'LinkedIn', href: 'https://linkedin.com' },
+  { icon: Twitter, label: 'Twitter', href: 'https://twitter.com' },
+];
+
+const iconCircle =
+  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CBD5E1] bg-white transition-colors';
+
+const focusRing =
+  'rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]';
+
+const eyebrow =
+  "mb-3 font-['JetBrains_Mono'] text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2563EB]";
+
+const display = { fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" };
 
 export const Footer: React.FC = () => (
   <footer
-    className="relative z-[35] overflow-hidden border-t border-[#DCE1EA] bg-gradient-to-b from-[#EDF0F5] via-[#E7EBF2] to-[#DFE4EE] text-[#0B0F19] shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]"
+    className="relative z-[35] overflow-hidden border-t border-[#CBD5E1] bg-[#F4F6FA] text-[#0B0F19]"
     style={{ fontFamily: "'DM Sans', 'Space Grotesk', sans-serif" }}
   >
-    {/* Top dual-polarity precision prism line (Cobalt <-> Solar Amber) */}
+    <div className="h-[3px] w-full bg-gradient-to-r from-[#2563EB] via-[#6366F1] to-[#F59E0B]" />
+
+    {/* One soft glow for depth */}
     <div
-      className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-      style={{
-        background:
-          'linear-gradient(90deg, transparent 0%, #2563EB 28%, #6366F1 50%, #F59E0B 72%, transparent 100%)',
-      }}
+      className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.10),transparent_60%)]"
       aria-hidden="true"
     />
 
-    {/* Precision aero micro-grid */}
-    <div
-      className="pointer-events-none absolute inset-0 opacity-45"
-      style={{
-        backgroundImage:
-          'linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-      }}
-      aria-hidden="true"
-    />
-
-    {/* Soft alternating cobalt & warm solar-amber ambient orbs */}
-    <div
-      className="pointer-events-none absolute -top-24 left-[12%] h-72 w-72 rounded-full bg-[#2563EB]/7 blur-[95px]"
-      aria-hidden="true"
-    />
-    <div
-      className="pointer-events-none absolute -bottom-24 right-[12%] h-72 w-72 rounded-full bg-[#F59E0B]/8 blur-[95px]"
-      aria-hidden="true"
-    />
-
-    <div className="container-x relative z-10 pt-16 pb-10">
-      <div className="grid grid-cols-1 gap-10 pb-12 border-b border-[#DCE1EA] md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-        {/* Brand & Next-Gen AI Lockup */}
-        <div className="lg:col-span-4 space-y-5">
-          <Link to="/" className="inline-flex items-center gap-3.5 group" aria-label="MCKVIE Hackathon 2K27 — home">
-            <div className="rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-[#0F172A]/10 transition-transform duration-300 group-hover:scale-105">
-              <img
-                src={ASSETS.mckvieHackathonLogo}
-                alt="MCKVIE Hackathon 2K27 logo"
-                className="h-12 w-12 object-contain"
-                loading="lazy"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span
-                  className="text-lg font-extrabold tracking-tight text-[#0B0F19]"
-                  style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
-                >
-                  MCKVIE{' '}
-                  <span className="text-[#2563EB]">
-                    2K27
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#DCE1EA] bg-white px-2 py-0.5 font-['JetBrains_Mono'] text-[10px] font-semibold uppercase tracking-wider text-[#0F172A] shadow-xs">
-                  Next-Gen AI
-                </span>
-              </div>
-              <span className="mt-1 block font-['JetBrains_Mono'] text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#525C6D]">
-                Innovate, Build, Transform
-              </span>
-            </div>
+    <div className="container-x relative pt-7 pb-4">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-12">
+        {/* Brand, venue and primary action */}
+        <div className="col-span-2 lg:col-span-4">
+          <Link
+            to="/"
+            className={`inline-block text-2xl font-extrabold tracking-tight ${focusRing}`}
+            style={display}
+          >
+            MCKVIE <span className="text-[#2563EB]">2K27</span>
           </Link>
 
-          <p className="text-xs sm:text-[13px] leading-relaxed text-[#475569] max-w-sm">
-            A 36-hour student hackathon on AI and modern engineering, hosted by the Department of Computer Science &amp; Engineering at MCKV Institute of Engineering.
+          <p className="mt-2 max-w-sm text-xs leading-5 text-[#475569]">
+            East India&apos;s collegiate hackathon focused on applied AI and emerging systems
+            engineering, hosted by the Department of CSE.
           </p>
 
-          <div className="flex items-center gap-2.5 pt-1">
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[11px] font-bold text-[#334155] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:bg-[#2563EB] hover:text-white"
-              aria-label="GitHub repository"
-            >
-              GH
-            </a>
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[11px] font-bold text-[#334155] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0284C7]/50 hover:bg-[#0284C7] hover:text-white"
-              aria-label="LinkedIn"
-            >
-              in
-            </a>
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[11px] font-bold text-[#334155] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#06B6D4]/50 hover:bg-[#06B6D4] hover:text-white"
-              aria-label="Twitter"
-            >
-              X
-            </a>
+          <div className="mt-3 max-w-sm border-t border-[#CBD5E1] pt-3">
+            <p className="text-xs font-bold">36-Hour Hackathon · Next-Gen AI Edition</p>
+            <p className="mt-0.5 text-xs text-[#475569]">{HACKATHON_CONFIG.venue}</p>
+
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-['JetBrains_Mono'] text-[10px] font-medium uppercase tracking-[0.12em] text-[#B45309]">
+              {[
+                { icon: MapPin, label: 'Google Maps', href: MAPS_URL },
+                { icon: Globe, label: 'mckvie.edu.in', href: COLLEGE_URL },
+              ].map(({ icon: Icon, label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 underline-offset-4 hover:underline ${focusRing}`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {label}
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              ))}
+            </div>
           </div>
+
+          <Link
+            to="/register"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-[#0F172A] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+          >
+            Register Team
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
-        {/* Navigation Links */}
-        <div className="lg:col-span-2">
-          <h3 className="mb-5 flex items-center gap-2 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B0F19]">
-            Navigation
-          </h3>
-          <ul className="space-y-2.5">
-            {quickLinks.map((l) => (
-              <li key={l.path}>
-                <Link
-                  to={l.path}
-                  className="group inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#525C6D] transition-colors hover:text-[#2563EB]"
+        {/* Navigation */}
+        {linkGroups.map((group) => (
+          <nav key={group.title} aria-label={group.title} className="lg:col-span-2">
+            <h3 className={eyebrow}>{group.title}</h3>
+            <ul className="space-y-2">
+              {group.links.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    to={link.path}
+                    className={`text-xs font-bold uppercase tracking-[0.06em] text-[#1E293B] transition-colors hover:text-[#2563EB] ${focusRing}`}
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        {/* Contact and social */}
+        <div className="col-span-2 lg:col-span-4">
+          <h3 className={eyebrow}>Connect</h3>
+          <ul className="space-y-2">
+            {contacts.map(({ icon: Icon, label, href }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  className={`group flex items-center gap-2.5 text-xs text-[#334155] hover:text-[#2563EB] ${focusRing}`}
                 >
-                  {l.name}
-                </Link>
+                  <span className={`${iconCircle} group-hover:border-[#2563EB]`}>
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="min-w-0 break-all">{label}</span>
+                </a>
               </li>
             ))}
           </ul>
-        </div>
-
-        {/* AI Tracks & Resources */}
-        <div className="lg:col-span-2">
-          <h3 className="mb-5 flex items-center gap-2 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B0F19]">
-            Resources
-          </h3>
-          <ul className="space-y-2.5 text-xs sm:text-[13px] font-medium">
-            {aiResources.map((r) => (
-              <li key={r.name}>
-                <Link
-                  to={r.path}
-                  className="group inline-flex items-center gap-2 text-[#525C6D] transition-colors hover:text-[#2563EB]"
-                >
-                  {r.name}
-                </Link>
-              </li>
-            ))}
-            <li>
+          <div className="mt-3 flex gap-2">
+            {socials.map(({ icon: Icon, label, href }) => (
               <a
-                href={REPO_URL}
+                key={label}
+                href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1.5 text-[#525C6D] transition-colors hover:text-[#2563EB]"
+                aria-label={label}
+                className={`${iconCircle} text-[#334155] hover:border-[#2563EB] hover:bg-[#2563EB] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]`}
               >
-                GitHub Source
+                <Icon className="h-3.5 w-3.5" />
               </a>
-            </li>
-          </ul>
-        </div>
-
-        {/* Elevated Ceramic Campus Desk Card with 3-Layer Depth */}
-        <div className="lg:col-span-4">
-          <div className="rounded-2xl border border-white bg-white/96 p-5 shadow-[0_6px_14px_-4px_rgba(15,23,42,0.08),0_26px_54px_-16px_rgba(15,23,42,0.18),inset_0_1px_0_#FFFFFF] backdrop-blur-xl ring-1 ring-[#0F172A]/8">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B0F19]">
-                Campus Desk
-              </h3>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-['JetBrains_Mono'] text-[10px] font-semibold text-emerald-700">
-                Open
-              </span>
-            </div>
-
-            <div className="space-y-3.5 text-xs">
-              <div className="flex items-start gap-3">
-                <span className="leading-relaxed text-[#525C6D]">{HACKATHON_CONFIG.venue}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="break-all font-semibold text-[#0B0F19] transition-colors hover:text-[#2563EB]"
-                >
-                  {EMAIL}
-                </a>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-[#525C6D] font-medium">+91 33 2654 9315 / 17</span>
-              </div>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link
-                to="/register"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_-8px_rgba(15,23,42,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2563EB]"
-              >
-                Register Team
-              </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center rounded-xl border border-[#DCE1EA] bg-[#F6F7F9] px-4 py-2.5 text-xs font-semibold text-[#0B0F19] transition-colors hover:border-[#2563EB]/50 hover:text-[#2563EB]"
-              >
-                Contact
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Telemetry bottom bar */}
-      <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 font-['JetBrains_Mono'] text-[10px] uppercase tracking-[0.14em] text-[#525C6D]">
-        <p>© 2027 MCKVIE HACKATHON, MCKV INSTITUTE OF ENGINEERING</p>
-        <p className="flex items-center gap-2">
-          <span className="font-semibold text-[#0B0F19]">Next-Gen AI Edition</span>
-          <span className="text-[#94A3B8]">|</span>
-          <span className="font-semibold text-[#2563EB]">Built by students</span>
-        </p>
-      </div>
+      <p className="mt-5 border-t border-[#CBD5E1] pt-3 text-center font-['JetBrains_Mono'] text-[10px] uppercase leading-5 tracking-[0.14em] text-[#475569]">
+        © 2027 MCKVIE Hackathon · MCKV Institute of Engineering. All rights reserved.
+      </p>
     </div>
   </footer>
 );
