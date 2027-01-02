@@ -87,14 +87,12 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-between gap-3">
           {/* Brand Lockup */}
           <Link to="/" className="flex items-center gap-2.5 group shrink-0" aria-label="MCKVIE Hackathon 2K27 — home">
-            <div className="relative rounded-xl bg-[#F4F6FA] p-1 shadow-xs ring-1 ring-[#0F172A]/10 transition-transform duration-200 group-hover:scale-105">
-              <img
-                src={ASSETS.mckvieHackathonLogo}
-                alt="MCKVIE Hackathon 2K27 logo"
-                className="h-8 w-8 sm:h-9 sm:w-9 object-contain"
-                loading="eager"
-              />
-            </div>
+            <img
+              src={ASSETS.mckvieHackathonLogo}
+              alt="MCKVIE Hackathon 2K27 logo"
+              className="h-8 w-8 sm:h-9 sm:w-9 object-contain transition-transform duration-200 group-hover:scale-105"
+              loading="eager"
+            />
             <img
               src={ASSETS.mckvieLogo}
               alt="MCKV Institute of Engineering logo"

@@ -1,4 +1,4 @@
-import mckvieHackathonLogo from '../images/branding/mckvie-hackathon-logo.JPG';
+import mckvieHackathonLogo from '../images/branding/mckvie-hackathon-logo-Photoroom.png';
 import mckvieLogo from '../images/about/MCKVIE.png';
 import mascotMinionDuo from '../images/mascots/mascot-minion-duo.JPG';
 import mascotMinionGuitarist from '../images/mascots/mascot-minion-guitarist.JPG';

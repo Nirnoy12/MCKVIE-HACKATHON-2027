@@ -6,6 +6,7 @@ import { HeroBackground } from '../components/HeroBackground';
 import { Character3D, ScrollStageState } from '../components/Character3D';
 import { WhyJoinSection } from '../components/WhyJoinSection';
 import { HomeFinalCta } from '../components/HomeFinalCta';
+import { SCHEDULE_DATA } from '../data/mockData';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,43 +47,11 @@ const STATS = [
   { value: '12', label: 'Coding Hours' },
 ];
 
-const TIMELINE_EVENTS = [
-  {
-    time: '09:00 AM',
-    title: 'Registration & Welcome',
-    description: 'Badge pickup, breakfast, and meeting other teams',
-  },
-  {
-    time: '10:00 AM',
-    title: 'Opening Ceremony',
-    description: 'Welcome remarks, rules, and problem statements',
-  },
-  {
-    time: '11:15 AM',
-    title: 'Team Formation',
-    description: 'Pitch ideas and finalize teams',
-  },
-  {
-    time: '12:30 PM',
-    title: 'Hackathon Kickoff',
-    description: 'Hacking starts and lunch is served',
-  },
-  {
-    time: '02:30 PM',
-    title: 'Mentor Check-In',
-    description: 'One-on-one technical feedback and workshops',
-  },
-  {
-    time: '06:00 PM',
-    title: 'Project Submissions',
-    description: 'Code freeze, project uploads, and dinner',
-  },
-  {
-    time: '07:30 PM',
-    title: 'Demos & Awards',
-    description: 'Team presentations, judging, and closing ceremony',
-  },
-];
+const TIMELINE_EVENTS = SCHEDULE_DATA.map((item) => ({
+  id: item.id,
+  title: item.title,
+  description: item.description,
+}));
 
 export const Home: React.FC = () => {
   const heroRef = useRef<HTMLElement>(null);
@@ -122,9 +91,7 @@ export const Home: React.FC = () => {
     scrollStateRef.current.ctaExitP = p;
   }, []);
 
-  // Two-layer wrappers for the stats card: cursor parallax and idle float.
-  const statsParallaxRef = useRef<HTMLDivElement>(null);
-  const statsFloatRef = useRef<HTMLDivElement>(null);
+  const statsCardRef = useRef<HTMLDivElement>(null);
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => computeTimeLeft());
   const location = useLocation();
@@ -145,7 +112,7 @@ export const Home: React.FC = () => {
     return () => window.clearInterval(id);
   }, []);
 
-  // GSAP entrance stagger + independent multi-directional cursor parallax + floating idle loops
+  // GSAP entrance stagger
   useEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
@@ -163,17 +130,6 @@ export const Home: React.FC = () => {
           clearProps: 'transform,opacity',
         });
 
-        // Independent subtle floating animation for the stats card.
-        if (statsFloatRef.current) {
-          gsap.to(statsFloatRef.current, {
-            y: -5.5,
-            duration: 4.8,
-            delay: 0.55,
-            ease: 'sine.inOut',
-            yoyo: true,
-            repeat: -1,
-          });
-        }
       }
     }, hero);
 
@@ -181,45 +137,7 @@ export const Home: React.FC = () => {
       return () => ctx.revert();
     }
 
-    // Stats card — slightly deeper/lagged plane: longer inertia, distinct distance & softer angle
-    const sX = statsParallaxRef.current
-      ? gsap.quickTo(statsParallaxRef.current, 'x', { duration: 1.18, ease: 'power3.out' })
-      : null;
-    const sY = statsParallaxRef.current
-      ? gsap.quickTo(statsParallaxRef.current, 'y', { duration: 1.18, ease: 'power3.out' })
-      : null;
-    const sRx = statsParallaxRef.current
-      ? gsap.quickTo(statsParallaxRef.current, 'rotationX', { duration: 1.25, ease: 'power3.out' })
-      : null;
-    const sRy = statsParallaxRef.current
-      ? gsap.quickTo(statsParallaxRef.current, 'rotationY', { duration: 1.25, ease: 'power3.out' })
-      : null;
-
-    const onPointerMove = (e: PointerEvent) => {
-      const r = hero.getBoundingClientRect();
-      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
-      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
-
-      // Stats card moves farther horizontally with gentle lag/delay & slightly distinct vertical ratio
-      sX?.(nx * 19 + ny * 2.5);
-      sY?.(ny * 12);
-      sRy?.(nx * 2.8);
-      sRx?.(-ny * 2.1);
-    };
-
-    const onPointerLeave = () => {
-      sX?.(0);
-      sY?.(0);
-      sRx?.(0);
-      sRy?.(0);
-    };
-
-    hero.addEventListener('pointermove', onPointerMove, { passive: true });
-    hero.addEventListener('pointerleave', onPointerLeave);
-
     return () => {
-      hero.removeEventListener('pointermove', onPointerMove);
-      hero.removeEventListener('pointerleave', onPointerLeave);
       ctx.revert();
     };
   }, []);
@@ -231,7 +149,7 @@ export const Home: React.FC = () => {
     const media = gsap.matchMedia();
     media.add('(min-width: 768px)', () => {
         const heroCopy = heroCopyRef.current;
-        const statsCard = statsParallaxRef.current;
+        const statsCard = statsCardRef.current;
         const timeline = desktopTimelineRef.current;
         const heading = timelineHeadingRef.current;
         const line = timelineLineRef.current;
@@ -357,7 +275,7 @@ export const Home: React.FC = () => {
     {/* Persistent viewport-spanning 3D character choreography across all Home sections */}
     <Character3D
       anchorRef={charAnchorRef}
-      pushTargetRef={statsParallaxRef}
+      pushTargetRef={statsCardRef}
       textBoundsRef={heroCopyRef}
       timelineRef={desktopTimelineRef}
       whyJoinStageRef={whyJoinStageRef}
@@ -386,17 +304,6 @@ export const Home: React.FC = () => {
             ref={heroCopyRef}
             className="flex flex-col items-start justify-center md:col-span-7"
           >
-            {/* Eyebrow Pill */}
-            <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_24px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] backdrop-blur-md">
-              <span className="font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0F19]">
-                Next-Gen AI Edition
-              </span>
-              <span className="text-[#CBD5E1]" aria-hidden="true">|</span>
-              <span className="font-['JetBrains_Mono'] text-[11px] font-medium uppercase tracking-[0.08em] text-[#525C6D]">
-                Mar 12 to 14, 2027
-              </span>
-            </div>
-
             {/* Main Hero Headline */}
             <h1
               className="hero-reveal mt-4 text-[clamp(2.85rem,5.3vw,4.85rem)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#0B0F19]"
@@ -539,33 +446,27 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="hero-reveal mt-3 flex flex-wrap items-center gap-3.5">
+            <div className="hero-reveal mt-3 flex w-full max-w-[468px] flex-wrap items-center justify-start gap-3.5">
               <Link
                 to="/register"
-                className="inline-flex h-[50px] min-w-[192px] items-center justify-center gap-2 rounded-full bg-[#0F172A] px-7 text-[14px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(15,23,42,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-[0_18px_36px_-12px_rgba(37,99,235,0.5)]"
+                className="inline-flex h-[56px] min-w-[220px] items-center justify-center gap-2 rounded-full bg-[#0F172A] px-8 text-[16px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(15,23,42,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-[0_18px_36px_-12px_rgba(37,99,235,0.5)]"
               >
                 Register Now
               </Link>
               <Link
                 to="/problems"
-                className="inline-flex h-[50px] min-w-[194px] items-center justify-center rounded-full border border-[#DCE1EA] bg-white/95 px-7 text-[14px] font-semibold text-[#0B0F19] shadow-[0_10px_24px_-16px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/45 hover:bg-white hover:text-[#2563EB]"
+                className="inline-flex h-[56px] min-w-[222px] items-center justify-center rounded-full border border-[#DCE1EA] bg-white/95 px-8 text-[16px] font-semibold text-[#0B0F19] shadow-[0_10px_24px_-16px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/45 hover:bg-white hover:text-[#2563EB]"
               >
                 View Problems
               </Link>
             </div>
 
             {/* INTERACTIVE CARD 2: Stats Card */}
-            <div
-              className="hero-reveal mt-4 w-full max-w-[710px]"
-              style={{ perspective: '950px' }}
-            >
+            <div className="hero-reveal mt-4 w-full max-w-[710px]">
               <div
-                ref={statsParallaxRef}
-                className="will-change-transform"
-                style={{ transformStyle: 'preserve-3d' }}
+                ref={statsCardRef}
               >
                 <div
-                  ref={statsFloatRef}
                   onMouseMove={handleCardSpot}
                   className="group relative overflow-hidden rounded-2xl border border-[#E2E6EE] bg-white/95 px-4 py-4 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.06),0_14px_30px_-10px_rgba(15,23,42,0.12),inset_0_1px_0_#FFFFFF] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-300 hover:border-[#D97706]/45 hover:bg-white hover:shadow-[0_6px_16px_-4px_rgba(15,23,42,0.08),0_24px_48px_-14px_rgba(15,23,42,0.16),inset_0_1px_0_#FFFFFF] sm:px-5 sm:py-4"
                 >
@@ -635,11 +536,11 @@ export const Home: React.FC = () => {
 
         <div
           ref={timelineHeadingRef}
-          className="relative z-[2] pl-10"
+          className="relative z-[2] text-center"
           style={{ marginBottom: 'clamp(42px, calc(15vh - 64px), 68px)' }}
         >
           <h2
-            className="inline-block rounded-lg bg-[#F6F7F9]/90 pr-3 text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-none tracking-[-0.035em] text-[#0B0F19] backdrop-blur-xs"
+            className="inline-block rounded-lg bg-[#F6F7F9]/90 text-[clamp(2rem,4vw,3.15rem)] font-extrabold leading-none tracking-[0.06em] text-[#0B0F19] backdrop-blur-xs"
             style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
           >
             EVENT{' '}
@@ -647,9 +548,6 @@ export const Home: React.FC = () => {
               TIMELINE
             </span>
           </h2>
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#525C6D] shadow-xs">
-            Event Schedule
-          </p>
         </div>
 
         <div className="relative z-[1]">
@@ -669,7 +567,7 @@ export const Home: React.FC = () => {
               const leftSide = index % 2 === 0;
               return (
                 <div
-                  key={event.time}
+                  key={event.id}
                   className="relative grid grid-cols-[minmax(0,1fr)_180px_minmax(0,1fr)] items-center"
                   style={{ height: 'min(8.5vh, 78px)' }}
                 >
@@ -680,13 +578,6 @@ export const Home: React.FC = () => {
                         : 'col-start-3 mr-auto pl-7 text-left'
                     }`}
                   >
-                    <p
-                      className={`font-['JetBrains_Mono'] text-[11px] font-bold leading-tight tracking-[0.06em] sm:text-[12px] ${
-                        index % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
-                      }`}
-                    >
-                      {event.time}
-                    </p>
                     <h3
                       className="mt-0.5 text-[15px] font-bold leading-tight text-[#0B0F19] sm:text-[16.5px]"
                       style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
@@ -766,16 +657,13 @@ export const Home: React.FC = () => {
       aria-label="Event timeline"
     >
       <div className="mx-auto max-w-xl">
-        <p className="font-['JetBrains_Mono'] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2563EB]">
-          Event Schedule
-        </p>
-        <h2 className="mt-2 text-2xl font-bold tracking-[0.06em]">EVENT TIMELINE</h2>
+        <h2 className="text-center text-2xl font-bold tracking-[0.06em]">EVENT TIMELINE</h2>
 
         <div className="relative mt-7 space-y-3 pl-7">
           <div className="absolute bottom-3 left-[9px] top-3 w-px bg-gradient-to-b from-[#2563EB] via-[#6366F1] to-[#D97706]" />
           {TIMELINE_EVENTS.map((event, idx) => (
             <article
-              key={event.time}
+              key={event.id}
               className="relative rounded-xl border border-[#E2E6EE] bg-white/95 p-3 shadow-[0_2px_6px_-1px_rgba(15,23,42,0.06),0_12px_26px_-10px_rgba(15,23,42,0.12)] backdrop-blur-md"
             >
               <span
@@ -783,13 +671,6 @@ export const Home: React.FC = () => {
                   idx % 2 === 0 ? 'border-[#2563EB]' : 'border-[#D97706]'
                 }`}
               />
-              <p
-                className={`font-['JetBrains_Mono'] text-[10px] font-semibold tracking-[0.08em] ${
-                  idx % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
-                }`}
-              >
-                {event.time}
-              </p>
               <h3 className="mt-1 text-sm font-semibold text-[#0F172A]">{event.title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-[#475569]">
                 {event.description}
