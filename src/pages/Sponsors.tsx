@@ -232,8 +232,8 @@ const CONTACTS = [
 ];
 
 const METRICS = [
-  { stat: '400+', label: 'Expected participants' },
-  { stat: '200', label: 'Participating teams' },
+  { stat: '400+', label: 'Expected participants', note: '2K27 target' },
+  { stat: '200', label: 'Participating teams', note: '2K27 target' },
   { stat: '50+', label: 'Colleges represented', note: 'previous edition' },
   { stat: '100+', label: 'Participants outside MCKVIE', note: 'previous edition' },
   { stat: '12 hrs', label: 'Continuous hacking', note: 'previous edition' },
