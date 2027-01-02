@@ -74,18 +74,22 @@
   outline-offset: 4px;
 }
 
-.schedule-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0 0 1.75rem;
-}
-
-/* Let the timeline take the full width and sit directly beneath its filters. */
+/* Let the timeline take the full width, keeping the space the filter row used to occupy
+   so the floating download banner stays clear of it. */
 .schedule-section .mckvie-timeline {
   margin-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .schedule-section .mckvie-timeline {
+    margin-top: 6rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .schedule-section .mckvie-timeline {
+    margin-top: 4rem;
+  }
 }
 
 .schedule-section .mckvie-timeline__stage-wrap {

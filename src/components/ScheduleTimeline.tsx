@@ -11,18 +11,6 @@ interface ScheduleTimelineProps {
 
 type Point = { x: number; y: number; left: number; top: number; right: number; bottom: number; w: number; h: number };
 
-const categoryClass = (category: ScheduleItem['category']) => {
-  switch (category) {
-    case 'Ceremony': return 'chip chip--amber';
-    case 'Hacking': return 'chip chip--hot';
-    case 'Mentorship': return 'chip chip--cyan';
-    case 'Evaluation': return 'chip chip--magenta';
-    case 'Workshop': return 'chip chip--hot';
-    case 'Fun': return 'chip chip--purple';
-    default: return 'chip';
-  }
-};
-
 /** Layout position relative to a positioned ancestor — transform-independent so reveal motion never shifts the route. */
 const offsetWithin = (el: HTMLElement, ancestor: HTMLElement) => {
   let x = 0;
@@ -77,9 +65,9 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
   const uid = rawId.replace(/:/g, '');
   const maskId = `mckvie-timeline-mask-${uid}`;
   const gradientId = `mckvie-timeline-grad-${uid}`;
-  const honeycombId = `mckvie-timeline-hex-${uid}`;
 
   const timelineRef = useRef<HTMLDivElement>(null);
+  const honeycombRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLOListElement>(null);
   const litRef = useRef<SVGPathElement>(null);
   const maskRef = useRef<SVGPathElement>(null);
@@ -260,19 +248,70 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
     };
   }, [route.d, items]);
 
-  if (items.length === 0) return null;
+  // Honeycomb tracking: passive native listeners, cached bounds, one compositor-only
+  // transform write per animation frame. No SVG or mask repaints while scrolling.
+  useEffect(() => {
+    const timeline = timelineRef.current;
+    const layer = honeycombRef.current;
+    if (!timeline || !layer) return;
 
-  // Pointer-tracked honeycomb reveal — direct CSS variable writes, no React renders or animation loops.
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch' || !timelineRef.current) return;
-    const rect = timelineRef.current.getBoundingClientRect();
-    timelineRef.current.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    timelineRef.current.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  };
-  const handlePointerLeave = () => {
-    timelineRef.current?.style.setProperty('--mouse-x', '-1000px');
-    timelineRef.current?.style.setProperty('--mouse-y', '-1000px');
-  };
+    const radius = 400;
+    const hidden = -1200;
+    let rect = timeline.getBoundingClientRect();
+    let x = hidden;
+    let y = hidden;
+    let paintRaf = 0;
+    let measureRaf = 0;
+
+    const measureNow = () => { rect = timeline.getBoundingClientRect(); };
+    const measure = () => {
+      if (measureRaf) return;
+      measureRaf = requestAnimationFrame(() => {
+        measureRaf = 0;
+        measureNow();
+      });
+    };
+    const paint = () => {
+      paintRaf = 0;
+      const tx = x - radius;
+      const ty = y - radius;
+      layer.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      // Counter-shift the tile so the hex grid stays fixed in timeline coordinates.
+      layer.style.backgroundPosition = `${-tx}px ${-ty}px`;
+    };
+    const schedule = () => {
+      if (!paintRaf) paintRaf = requestAnimationFrame(paint);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      x = e.clientX - rect.left;
+      y = e.clientY - rect.top;
+      schedule();
+    };
+    const onPointerLeave = () => {
+      x = hidden;
+      y = hidden;
+      schedule();
+    };
+
+    timeline.addEventListener('pointerenter', measureNow, { passive: true });
+    timeline.addEventListener('pointermove', onPointerMove, { passive: true });
+    timeline.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(paintRaf);
+      cancelAnimationFrame(measureRaf);
+      timeline.removeEventListener('pointerenter', measureNow);
+      timeline.removeEventListener('pointermove', onPointerMove);
+      timeline.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, [items.length]);
+
+  if (items.length === 0) return null;
 
   const totalStages = String(items.length).padStart(2, '0');
   const firstItem = items[0];
@@ -282,35 +321,8 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
   const daySpan = dayLabels ? (firstDay === lastDay ? firstDay : `${firstDay} — ${lastDay}`) : spanLabel ?? '';
 
   return (
-    <div
-      ref={timelineRef}
-      className="mckvie-timeline"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-    >
-      <div className="mckvie-timeline__honeycomb" aria-hidden="true">
-        <svg width="100%" height="100%" focusable="false">
-          <defs>
-            <pattern
-              id={honeycombId}
-              width="56"
-              height="97"
-              patternUnits="userSpaceOnUse"
-              patternTransform="scale(1.5)"
-            >
-              <path
-                d="M0 0l28 16.166 28-16.166M28 16.166v32.332M0 64.664l28-16.166 28 16.166M0 64.664v32.332"
-                fill="none"
-                stroke="#D97736"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill={`url(#${honeycombId})`} />
-        </svg>
-      </div>
+    <div ref={timelineRef} className="mckvie-timeline">
+      <div ref={honeycombRef} className="mckvie-timeline__honeycomb" aria-hidden="true" />
 
       <div className="mckvie-timeline__guide">
         <p className="mckvie-timeline__guide-line">
@@ -382,7 +394,6 @@ export const ScheduleTimeline: React.FC<ScheduleTimelineProps> = ({ items, dayLa
                     <span className="mckvie-timeline__badge" aria-label={`Stage ${i + 1}`}>
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    <span className={categoryClass(item.category)}>{item.category}</span>
                   </div>
 
                   {(dayLabels || item.time) && (

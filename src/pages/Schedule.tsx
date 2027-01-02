@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ScheduleItem } from '../types';
 import { ASSETS } from '../assets';
 import { SectionHeading } from '../components/SectionHeading';
 import { ScheduleTimeline } from '../components/ScheduleTimeline';
 import { downloadSchedulePdf } from '../utils/schedulePdf';
 import './Schedule.css';
-
-const categories = ['all', 'Ceremony', 'Hacking', 'Evaluation', 'Fun'];
 
 /** Main Hackathon Day — 13 March. Scoped to the schedule page so other pages keep their own timeline. */
 const MAIN_HACKATHON_DAY: ScheduleItem[] = [
@@ -69,12 +67,6 @@ const MAIN_HACKATHON_DAY: ScheduleItem[] = [
 ];
 
 export const Schedule: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-
-  const filteredSchedule = MAIN_HACKATHON_DAY.filter(
-    (item) => selectedCategory === 'all' || item.category === selectedCategory
-  );
-
   return (
     <div className="schedule-section relative min-h-screen overflow-hidden pt-28 pb-20">
       <div className="container-x relative-z">
@@ -101,31 +93,8 @@ export const Schedule: React.FC = () => {
           </button>
         </div>
 
-        {/* Filters */}
-        <div className="schedule-filters">
-          <span className="mono-label mr-1 flex items-center gap-1.5">Track:</span>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`chip capitalize transition-colors ${selectedCategory === cat ? '!border-[#2563EB]/45 !text-[#1D4ED8] !bg-[#EFF6FF]' : ''}`}
-              aria-pressed={selectedCategory === cat}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
         {/* Timeline */}
-        <ScheduleTimeline items={filteredSchedule} spanLabel="13 March" />
-
-        {filteredSchedule.length === 0 && (
-          <div className="text-center py-16 cyber-panel">
-            <p className="mono-label mono-label--hot mb-2">No matches</p>
-            <p className="text-sm text-[#475569]">No items found for this selection.</p>
-          </div>
-        )}
+        <ScheduleTimeline items={MAIN_HACKATHON_DAY} spanLabel="13 March" />
       </div>
     </div>
   );
