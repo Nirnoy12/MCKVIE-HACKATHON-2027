@@ -2,20 +2,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  CloudUpload,
-  Megaphone,
-  MessagesSquare,
-  Users,
-  UsersRound,
-  Trophy,
-  Globe,
-  Code2,
-  Clock,
-  Zap,
-} from 'lucide-react';
 import { HeroBackground } from '../components/HeroBackground';
 import { Character3D, ScrollStageState } from '../components/Character3D';
 import { WhyJoinSection } from '../components/WhyJoinSection';
@@ -53,55 +39,48 @@ const FlipClockDigit: React.FC<{ digit: string }> = ({ digit }) => (
 );
 
 const STATS = [
-  { icon: Users, value: '300+', label: 'Participants' },
-  { icon: Trophy, value: '₹24k+', label: 'Prize Pool' },
-  { icon: Globe, value: '100+', label: 'Outside College Teams' },
-  { icon: Code2, value: '12', label: 'Problem Statements' },
-  { icon: Clock, value: '12', label: 'Coding Hours' },
+  { value: '300+', label: 'Participants' },
+  { value: '₹24k+', label: 'Prize Pool' },
+  { value: '100+', label: 'Outside College Teams' },
+  { value: '12', label: 'Problem Statements' },
+  { value: '12', label: 'Coding Hours' },
 ];
 
 const TIMELINE_EVENTS = [
   {
     time: '09:00 AM',
     title: 'Registration & Welcome',
-    description: 'Badge pickup, breakfast, and networking',
-    icon: BadgeCheck,
+    description: 'Badge pickup, breakfast, and meeting other teams',
   },
   {
     time: '10:00 AM',
     title: 'Opening Ceremony',
-    description: 'Keynote speech, rules, and problem statements',
-    icon: Megaphone,
+    description: 'Welcome remarks, rules, and problem statements',
   },
   {
     time: '11:15 AM',
     title: 'Team Formation',
-    description: 'Idea pitching and team matchmaking',
-    icon: UsersRound,
+    description: 'Pitch ideas and finalize teams',
   },
   {
     time: '12:30 PM',
     title: 'Hackathon Kickoff',
-    description: 'Hacking begins & lunch served',
-    icon: Zap,
+    description: 'Hacking starts and lunch is served',
   },
   {
     time: '02:30 PM',
     title: 'Mentor Check-In',
-    description: 'One-on-one technical feedback & workshops',
-    icon: MessagesSquare,
+    description: 'One-on-one technical feedback and workshops',
   },
   {
     time: '06:00 PM',
     title: 'Project Submissions',
-    description: 'Code freeze, project uploads & dinner',
-    icon: CloudUpload,
+    description: 'Code freeze, project uploads, and dinner',
   },
   {
     time: '07:30 PM',
     title: 'Demos & Awards',
     description: 'Team presentations, judging, and closing ceremony',
-    icon: Trophy,
   },
 ];
 
@@ -407,15 +386,14 @@ export const Home: React.FC = () => {
             ref={heroCopyRef}
             className="flex flex-col items-start justify-center md:col-span-7"
           >
-            {/* Futuristic Eyebrow Pill */}
+            {/* Eyebrow Pill */}
             <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.06),0_10px_24px_-10px_rgba(15,23,42,0.14),inset_0_1px_0_#FFFFFF] backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
               <span className="font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0F19]">
                 Next-Gen AI Edition
               </span>
-              <span className="text-[#CBD5E1]" aria-hidden="true">•</span>
+              <span className="text-[#CBD5E1]" aria-hidden="true">|</span>
               <span className="font-['JetBrains_Mono'] text-[11px] font-medium uppercase tracking-[0.08em] text-[#525C6D]">
-                Mar 12–14, 2027
+                Mar 12 to 14, 2027
               </span>
             </div>
 
@@ -435,8 +413,8 @@ export const Home: React.FC = () => {
 
             {/* Description */}
             <p className="hero-reveal mt-4 max-w-[540px] text-[15px] leading-[1.68] text-[#525C6D] sm:text-[16.5px]">
-              Where bold ideas ignite, autonomous systems ship, and{' '}
-              <span className="font-semibold text-[#0B0F19]">Next-Gen AI</span> turns vision into reality — welcome to MCKVIE Hackathon 2K27.
+              Bring an idea, team up with other builders, and turn it into a working project with{' '}
+              <span className="font-semibold text-[#0B0F19]">Next-Gen AI</span> tools at MCKVIE Hackathon 2K27.
             </p>
 
             {/* Circular countdown dial */}
@@ -567,7 +545,6 @@ export const Home: React.FC = () => {
                 className="inline-flex h-[50px] min-w-[192px] items-center justify-center gap-2 rounded-full bg-[#0F172A] px-7 text-[14px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(15,23,42,0.5),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-[0_18px_36px_-12px_rgba(37,99,235,0.5)]"
               >
                 Register Now
-                <ArrowUpRight className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
               </Link>
               <Link
                 to="/problems"
@@ -602,16 +579,11 @@ export const Home: React.FC = () => {
                   />
 
                   <div className="relative grid grid-cols-5 divide-x divide-[#E2E8F0]">
-                    {STATS.map((stat, idx) => (
+                    {STATS.map((stat) => (
                       <div
                         key={stat.label}
                         className="flex min-w-0 flex-col items-center justify-start px-1.5 text-center transition-transform duration-300 hover:-translate-y-0.5 sm:px-2"
                       >
-                        <stat.icon
-                          className={`h-4 w-4 stroke-[1.9] ${
-                            idx % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
-                          }`}
-                        />
                         <span
                           className="mt-2 text-[17px] font-bold leading-tight tabular-nums tracking-[-0.03em] text-[#0F172A] sm:text-[21px]"
                           style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
@@ -676,8 +648,7 @@ export const Home: React.FC = () => {
             </span>
           </h2>
           <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#E2E6EE] bg-white/95 px-3.5 py-1 font-['JetBrains_Mono'] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#525C6D] shadow-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />
-            CODE &amp; CREATE HACKATHON • SCHEDULE
+            Event Schedule
           </p>
         </div>
 
@@ -696,7 +667,6 @@ export const Home: React.FC = () => {
           <div className="flex flex-col" style={{ gap: 'min(0.9vh, 8px)' }}>
             {TIMELINE_EVENTS.map((event, index) => {
               const leftSide = index % 2 === 0;
-              const EventIcon = event.icon;
               return (
                 <div
                   key={event.time}
@@ -774,12 +744,14 @@ export const Home: React.FC = () => {
                             : 'linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 65%, #FEF3C7 100%)',
                       }}
                     >
-                      <EventIcon
-                        className={`h-4.5 w-4.5 stroke-[1.9] ${
+                      <span
+                        className={`font-['JetBrains_Mono'] text-[11px] font-bold ${
                           index % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'
                         }`}
                         aria-hidden="true"
-                      />
+                      >
+                        0{index + 1}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -795,7 +767,7 @@ export const Home: React.FC = () => {
     >
       <div className="mx-auto max-w-xl">
         <p className="font-['JetBrains_Mono'] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2563EB]">
-          CODE &amp; CREATE HACKATHON • SCHEDULE
+          Event Schedule
         </p>
         <h2 className="mt-2 text-2xl font-bold tracking-[0.06em]">EVENT TIMELINE</h2>
 

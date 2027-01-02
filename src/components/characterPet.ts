@@ -9,9 +9,9 @@ const MOVES: Record<string, [string, number, string?, string?]> = {
   look: ['look', 4], stretch: ['stretching', 3], flex: ['flexing', 3, 'Gym time!', '^'],
   read: ['reading', 7], dance: ['dancing', 5, 'My song!', '^'], celebrate: ['celebrating', 3, 'It works!', '^'],
   game: ['gaming', 6], funny: ['laugh', 3, 'That tickles!', '>'], wave: ['waving', 3, 'Hi there!', '^'],
-  visitor: ['idle', 3, 'I see you!', 'O'], think: ['thinking', 6, 'Hmm…'], thumbs: ['thumbs', 3, '👍 Nice!', '^'],
+  visitor: ['idle', 3, 'I see you!', 'O'], think: ['thinking', 6, 'Hmm...'], thumbs: ['thumbs', 3, 'Nice!', '^'],
   jump: ['celebrating', 1, 'Boing!'], spin: ['idle', 1.4, 'Wheee!'], flip: ['celebrating', 1.8, 'Watch this!'],
-  debug: ['debugging', 3, 'Hmm… why?', 'O'], ponder: ['ponder', 3],
+  debug: ['debugging', 3, 'Hmm... why?', 'O'], ponder: ['ponder', 3],
 };
 // seconds per stunt, then [height, forward flips, turns, side rolls]
 const STUNT: Record<string, number> = { jump: 0.9, victoryJump: 1.3, flip: 1.4, frontflip: 1.4, sideflip: 1.4, cartwheel: 1.8, spin: 1.2, superhero: 1.6, breakdance: 3, moonwalk: 3.5, balance: 3.5, fall: 2.8, pushup: 4.5, hop: 1.8, spinJump: 1.4, forwardRoll: 1.5, backRoll: 1.5, handstand: 3, rapidSpin: 1.8, spinDance: 3 };
@@ -93,13 +93,13 @@ STATES.thumbs ??= S([-0.36, 1.08, 0.5]);
 const daysLeft = Math.max(0, Math.ceil((Date.parse('2027-03-13T10:00:00+05:30') - Date.now()) / 864e5));
 Object.assign(MOVES, {
   surprised: ['surprised', 3, 'Whoa!', 'O'], superheroPose: ['superheroPose', 3.5], funnyDance: ['funnyDance', 3.5],
-  nightCoding: ['nightCoding', 4, '2 AM bug fixing…'],
+  nightCoding: ['nightCoding', 4, '2 AM bug fixing...'],
   rapidSpin: ['celebrating', 2.5, 'Wheee!'], spinDance: ['funnyDance', 3.5],
   cheer: ['cheer', 3.5, 'Go hackers!', '^'], welcome: ['welcome', 3.5, 'Welcome, hackers!', '^'],
   deadline: ['deadline', 4, 'Deadline!!', 'O'], timeUp: ['timeUp', 3.5, 'Time’s up!', 'O'],
-  errorDrama: ['errorDrama', 3.5, 'Nooo, an error!', '×'], countdown: ['countdown', 3.5, `${daysLeft} days to go!`],
+  errorDrama: ['errorDrama', 3.5, 'Nooo, an error!', 'x'], countdown: ['countdown', 3.5, `${daysLeft} days to go!`],
   happyCoffee: ['happyCoffee', 3.5, 'Coffee!', '^'], notification: ['notification', 3, 'Ooh!', 'O'],
-  music: ['music', 4, '♪ ♫', '^'], phoneLaugh: ['phoneLaugh', 3.5, 'Haha!', '>'],
+  music: ['music', 4, 'Music on', '^'], phoneLaugh: ['phoneLaugh', 3.5, 'Haha!', '>'],
   victoryJump: ['celebrating', 2, 'Yes!', '^'], frontflip: ['celebrating', 2.1], sideflip: ['stretching', 2.1],
   cartwheel: ['stretching', 2.5], superhero: ['superheroPose', 2.3], breakdance: ['balance', 3.7, 'Check this!'],
   moonwalk: ['idle', 4.2], balance: ['balance', 4.2], fall: ['surprised', 3.5, 'Oops!', 'O'],
@@ -112,7 +112,7 @@ Object.assign(MOVES, {
   backRoll: ['stuntArms', 2.1], handstand: ['celebrating', 3.7],
 });
 for (const k of Object.keys(MOTIONS)) MOVES[k] = [k, 6];
-const FACE: Record<string, string> = { confused: '?', debugging: '?', errorDrama: '×', sleeping: '–', excited: '★', thinking: '…', scared: '⊙', flexing: '^', frontPose: '^', laugh: '>', failedWorkout: '×' };
+const FACE: Record<string, string> = { confused: '?', debugging: '?', errorDrama: 'x', sleeping: '-', excited: '!', thinking: '...', scared: 'O', flexing: '^', frontPose: '^', laugh: '>', failedWorkout: 'x' };
 for (const k of Object.keys(STATES)) {
   if (!MOVES[k] && !Object.values(MOVES).some((m) => m[0] === k)) MOVES[k] = [k, 3.5];
 }
@@ -127,7 +127,7 @@ const SEQ: Record<string, string[]> = {
 };
 const AUTO = [...Object.keys(SEQ), ...Object.keys(MOVES).filter((k) => !['idle', 'sitIdle', 'pocket', 'dial', 'talk'].includes(k))];
 const CARD = ['wave', 'goggles', 'wave', 'flex', 'ponder', 'phone', 'celebrate']; // one per timeline event
-const LINES = ['Welcome!', 'Listen up…', 'Team up!', 'Let’s hack!', 'Ask a mentor!', 'Ship it!', 'We did it!'];
+const LINES = ['Welcome!', 'Listen up...', 'Team up!', 'Let’s hack!', 'Ask a mentor!', 'Ship it!', 'We did it!'];
 const FUN = ['funny', 'wave', 'visitor', 'thumbs', 'clap', 'surprised', 'facepalm'];
 const TAP: Record<string, string[]> = {
   head: ['surprised'], face: ['visitor'], goggles: ['goggles'], hoodie: ['hoodie'], belly: ['funny'],
@@ -168,11 +168,11 @@ export function createPet(
     return node;
   };
   const ide = el('div', 'position:absolute;width:min(224px,calc(100% - 24px));display:none;border-radius:10px;overflow:hidden;background:#1e1b22;color:#d8f3dc;font:10.5px/1.5 ui-monospace,monospace;box-shadow:0 14px 30px -14px #000a;z-index:2', host);
-  el('div', 'padding:4px 10px;background:#302b36;color:#bbb', ide).textContent = '● ● ●  main.py';
+  el('div', 'padding:4px 10px;background:#302b36;color:#bbb', ide).textContent = 'main.py';
   const pre = el('pre', 'margin:0;padding:8px 10px;min-height:116px;white-space:pre-wrap;font:inherit', ide);
   const bubble = el('div', 'position:absolute;display:none;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 12px;border-radius:14px;background:#F7F2E9;color:#514239;font-weight:600;font-size:13px;box-shadow:0 8px 20px -10px #0006', host);
   const toggle = el('button', 'position:fixed;right:16px;bottom:16px;z-index:60;padding:8px 14px;border-radius:99px;background:#F7F2E9;color:#514239;font-size:13px;cursor:pointer;pointer-events:auto;box-shadow:0 8px 20px -10px #0008', document.body);
-  toggle.textContent = '♪ Play music';
+  toggle.textContent = 'Play music';
   const music = new Audio(musicUrl);
   music.loop = true;
   music.volume = 0.5;
@@ -182,9 +182,9 @@ export function createPet(
   toggle.onclick = () => {
     soundOn = !soundOn;
     audio ??= new AudioContext();
-    toggle.textContent = soundOn ? '♪ Pause music' : '♪ Play music';
+    toggle.textContent = soundOn ? 'Pause music' : 'Play music';
     if (!soundOn) { music.pause(); return; }
-    music.play().catch(() => { soundOn = false; toggle.textContent = '♪ music.mp3 not found'; });
+    music.play().catch(() => { soundOn = false; toggle.textContent = 'music.mp3 not found'; });
     user('dance');
   };
 
@@ -208,7 +208,7 @@ export function createPet(
     });
   });
   const opener = el('button', 'position:fixed;left:16px;bottom:16px;z-index:60;padding:8px 14px;border-radius:99px;background:#F7F2E9;color:#514239;font-size:13px;cursor:pointer;pointer-events:auto;box-shadow:0 8px 20px -10px #0008', document.body);
-  opener.textContent = '☰ Activities';
+  opener.textContent = 'Activities';
   opener.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
   const squeak = () => {
     if (!audio || !soundOn) return;
@@ -349,7 +349,7 @@ export function createPet(
       chars = Math.min(code.length, chars + dt * 24);
       const finished = chars >= code.length;
       done = finished ? done + dt : 0;
-      pre.textContent = code.slice(0, Math.floor(chars)) + (t % 1 < 0.5 ? '▌' : ' ')
+      pre.textContent = code.slice(0, Math.floor(chars)) + (t % 1 < 0.5 ? '|' : ' ')
         + (finished ? `\n\n$ python main.py\n${output}` : '');
       if (done > 2) {
         const failed = output.includes('Error');

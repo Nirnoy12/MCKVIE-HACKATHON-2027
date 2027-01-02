@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Sparkles, Calendar, Clock, MapPin, Check, Bookmark, Mic, Cpu, Zap, Users } from 'lucide-react';
 import { EVENTS } from '../data/mockData';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
@@ -7,13 +6,6 @@ import { FlipTile } from '../components/FlipTile';
 import { ASSETS } from '../assets';
 
 const filterOptions = ['all', 'Workshop', 'Keynote', 'Mini-Challenge', 'Networking'];
-
-const coverIcon = (category: string) => {
-  if (category === 'Workshop') return Cpu;
-  if (category === 'Keynote') return Mic;
-  if (category === 'Mini-Challenge') return Zap;
-  return Users;
-};
 
 export const Events: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<string>('all');
@@ -30,9 +22,9 @@ export const Events: React.FC = () => {
       <div className="container-x relative-z">
         <SectionHeading
           index="07"
-          label="Side quests // workshops"
+          label="Workshops and sessions"
           title={<>Special <span>hackathon events</span></>}
-          description="Level up before and during the hackathon — masterclasses, midnight jams and investor sessions. Reserve a free seat below."
+          description="Join practical workshops, talks, and midnight sessions before and during the hackathon. Reserve a free seat below."
           center
         />
 
@@ -52,19 +44,17 @@ export const Events: React.FC = () => {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12">
           {filteredEvents.map((ev, i) => {
-            const Icon = coverIcon(ev.category);
             const isRegistered = registeredEvents[ev.id];
             return (
               <Reveal key={ev.id} variant="attraction" delay={i}>
                 <FlipTile
                   height={420}
-                  ariaLabel={`${ev.title} — flip for details and RSVP`}
+                  ariaLabel={`${ev.title} - flip for details and RSVP`}
                   front={
                     <div className="h-full flex flex-col -m-6">
                       <div className={`relative h-36 overflow-hidden grid-bg border-b border-[#E2E6EE] flex items-center justify-center shrink-0 ${i % 2 === 0 ? 'bg-gradient-to-br from-[#F8FAFC] to-[#EFF6FF]' : 'bg-gradient-to-br from-[#FAF9F6] to-[#FFFBEB]'}`}>
-                        <Icon className={`w-14 h-14 ${i % 2 === 0 ? 'text-[#2563EB]/35' : 'text-[#D97706]/35'}`} strokeWidth={1.25} />
+                        <span className={`font-['Bricolage_Grotesque'] text-4xl font-extrabold ${i % 2 === 0 ? 'text-[#2563EB]/25' : 'text-[#D97706]/25'}`}>0{i + 1}</span>
                         <span className={`absolute top-3 left-3 chip !text-[9px] ${i % 2 === 0 ? 'chip--hot' : 'chip--amber'}`}>{ev.category}</span>
-                        <span className={`absolute bottom-3 right-3 mono-label !text-[9px] font-bold ${i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'}`}>0{i + 1}</span>
                       </div>
                       <div className="p-5 flex-1 flex flex-col">
                         <h3 className="font-['Bricolage_Grotesque'] text-sm font-bold text-[#0B0F19] mb-3 leading-snug">{ev.title}</h3>
@@ -87,13 +77,13 @@ export const Events: React.FC = () => {
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <span className={`mono-label font-bold mb-3 ${i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'}`}>{ev.category} // 0{i + 1}</span>
+                      <span className={`mono-label font-bold mb-3 ${i % 2 === 0 ? 'text-[#2563EB]' : 'text-[#D97706]'}`}>{ev.category} 0{i + 1}</span>
                       <h3 className="font-['Bricolage_Grotesque'] text-sm font-bold text-[#0B0F19] mb-3 leading-snug">{ev.title}</h3>
                       <p className="text-xs text-[#475569] leading-relaxed">{ev.description}</p>
                       <div className="space-y-2 mono-label mt-4 border-t border-[#E2E6EE] pt-4">
-                        <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-[#2563EB]" />{ev.date}</div>
-                        <div className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-[#D97706]" />{ev.time}</div>
-                        <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#0D9488]" />{ev.venue}</div>
+                        <div className="flex items-center gap-2">{ev.date}</div>
+                        <div className="flex items-center gap-2">{ev.time}</div>
+                        <div className="flex items-center gap-2">{ev.venue}</div>
                       </div>
                       <button
                         type="button"
@@ -101,7 +91,7 @@ export const Events: React.FC = () => {
                         className={`btn w-full mt-auto ${isRegistered ? 'btn--ghost !border-emerald-300 !bg-emerald-50 !text-emerald-700' : 'btn--hot'}`}
                         aria-pressed={isRegistered}
                       >
-                        {isRegistered ? <><Check className="w-4 h-4" /> RSVP confirmed</> : <><Bookmark className="w-4 h-4" /> Reserve free seat</>}
+                        {isRegistered ? 'RSVP confirmed' : 'Reserve free seat'}
                       </button>
                     </div>
                   }
@@ -118,12 +108,11 @@ export const Events: React.FC = () => {
               <img src={ASSETS.mascotMinionGuitarist} alt="Guitar-playing hacker mascot" loading="lazy" />
             </div>
             <div>
-              <div className="mono-label mono-label--hot mb-3">// community & entertainment</div>
+              <div className="mono-label mono-label--hot mb-3">Community and breaks</div>
               <h2 className="font-['Bricolage_Grotesque'] text-xl sm:text-2xl font-extrabold text-[#0F172A] mb-3">More than just code.</h2>
               <p className="lead text-sm max-w-2xl">
-                Acoustic jams, arcade breaks and midnight challenges keep the floor alive. The hackathon is a city — come for the build, stay for the people.
+                Between coding sprints, drop in for acoustic jams, games, and short challenges. It is as much about meeting people as shipping code.
               </p>
-              <Sparkles className="w-5 h-5 text-[#2563EB] mt-4" />
             </div>
           </div>
         </Reveal>

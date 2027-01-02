@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
 import { ASSETS } from '../assets';
 
 const navLinks = [
@@ -113,8 +112,7 @@ export const Navbar: React.FC = () => {
                 </span>
               </span>
               <span className="mt-1 inline-flex items-center gap-1 font-['JetBrains_Mono'] text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#525C6D]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B] animate-pulse" aria-hidden="true" />
-                AI · HUD // HOWRAH
+                Liluah, Howrah
               </span>
             </div>
           </Link>
@@ -151,19 +149,17 @@ export const Navbar: React.FC = () => {
               data-magnetic
               className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-4 py-2 text-[12.5px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(15,23,42,0.5),inset_0_1px_0_rgba(255,255,255,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-[0_14px_28px_-8px_rgba(37,99,235,0.55)]"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
               <span>Register</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             <button
               type="button"
               onClick={() => setIsOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-xl border border-[#DCE1EA] bg-white text-[#0F172A] shadow-sm hover:border-[#2563EB]"
+              className="lg:hidden px-3 py-2 rounded-xl border border-[#DCE1EA] bg-white text-xs font-semibold text-[#0F172A] shadow-sm hover:border-[#2563EB]"
               aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isOpen}
               aria-controls="mobile-nav"
             >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isOpen ? 'Close' : 'Menu'}
             </button>
           </div>
         </div>
@@ -205,7 +201,7 @@ export const Navbar: React.FC = () => {
               className="col-span-2 mt-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2563EB]"
               data-magnetic
             >
-              Register now <ArrowUpRight className="w-3.5 h-3.5" />
+              Register now
             </Link>
           </div>
         </nav>

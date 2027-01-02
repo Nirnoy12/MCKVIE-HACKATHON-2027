@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Calendar, Filter, Download, Radio } from 'lucide-react';
 import { SCHEDULE_DATA } from '../data/mockData';
 import { SectionHeading } from '../components/SectionHeading';
 import { ScheduleTimeline } from '../components/ScheduleTimeline';
@@ -7,8 +6,8 @@ import { ASSETS } from '../assets';
 
 const categories = ['all', 'Ceremony', 'Hacking', 'Mentorship', 'Evaluation', 'Workshop', 'Fun'];
 const DAY_LABELS: Record<number, string> = {
-  0: 'Day 0 · Pre-Hackathon',
-  1: 'Day 1 · Mar 13',
+  0: 'Day 0 - Pre-Hackathon',
+  1: 'Day 1 - Mar 13',
 };
 
 export const Schedule: React.FC = () => {
@@ -48,7 +47,7 @@ export const Schedule: React.FC = () => {
 
         <div className="flex justify-center mt-6">
           <button type="button" onClick={downloadScheduleText} className="btn btn--ghost">
-            <Download className="w-4 h-4 text-[#2563EB]" /> Download schedule (.txt)
+            Download schedule (.txt)
           </button>
         </div>
 
@@ -58,16 +57,15 @@ export const Schedule: React.FC = () => {
             <img src={ASSETS.mascotMinionSleeping} alt="Sleeping hacker mascot at the keyboard" loading="lazy" />
           </div>
           <div>
-            <p className="mono-label text-[#D97706] font-semibold mb-1">// night ops protocol</p>
-            <p className="text-sm text-[#0B0F19]">The build floor never sleeps. Caffeine stations and debug jams run through the night shift.</p>
+            <p className="mono-label text-[#D97706] font-semibold mb-1">Night schedule</p>
+            <p className="text-sm text-[#0B0F19]">The build floor stays open overnight, with coffee stations and quick debugging sessions through the night.</p>
           </div>
-          <Radio className="w-5 h-5 text-[#D97706] shrink-0 hidden sm:block" />
         </div>
 
         {/* Filters */}
         <div className="flex flex-col gap-5 mt-10 mb-12">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="mono-label mr-1 flex items-center gap-1.5"><Calendar className="w-3 h-3 text-[#2563EB]" /> Day:</span>
+            <span className="mono-label mr-1 flex items-center gap-1.5">Day:</span>
             {(['all', 0, 1] as const).map((day) => (
               <button
                 key={day}
@@ -81,7 +79,7 @@ export const Schedule: React.FC = () => {
             ))}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="mono-label mr-1 flex items-center gap-1.5"><Filter className="w-3 h-3 text-[#D97706]" /> Track:</span>
+            <span className="mono-label mr-1 flex items-center gap-1.5">Track:</span>
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -101,7 +99,7 @@ export const Schedule: React.FC = () => {
 
         {filteredSchedule.length === 0 && (
           <div className="text-center py-16 cyber-panel">
-            <p className="mono-label mono-label--hot mb-2">// no matching signals</p>
+            <p className="mono-label mono-label--hot mb-2">No matches</p>
             <p className="text-sm text-[#475569]">No items found for this selection.</p>
           </div>
         )}

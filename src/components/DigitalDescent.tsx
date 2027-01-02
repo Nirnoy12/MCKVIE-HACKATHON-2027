@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, Calendar, MapPin, Trophy, Sparkles } from 'lucide-react';
 import { ASSETS } from '../assets';
 import { CountdownTimer } from './CountdownTimer';
 import { HACKATHON_CONFIG } from '../data/mockData';
@@ -65,13 +64,13 @@ export const DigitalDescent: React.FC = () => {
       <section className="descent-reduced" aria-label="MCKVIE Hackathon 2K27">
         <img src={ASSETS.cityHero} alt="Cyberpunk minion hero artwork" className="descent-reduced__art" />
         <div className="descent-reduced__copy">
-          <span className="eyebrow">NEXT-GEN AI // GDG ON CAMPUS MCKVIE</span>
+          <span className="eyebrow">Next-Gen AI, GDG on Campus MCKVIE</span>
           <h1 className="display">MCKVIE HACKATHON <span>2K27</span></h1>
-          <p>{HACKATHON_CONFIG.tagline} · {HACKATHON_CONFIG.dateRange} · Liluah, Howrah · {prizePool} pool</p>
+          <p>{HACKATHON_CONFIG.tagline} | {HACKATHON_CONFIG.dateRange} | Liluah, Howrah | {prizePool} pool</p>
           <p className="descent-reduced__lead">600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.</p>
           <CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} />
           <div className="descent-reduced__actions">
-            <Link to="/contact" className="btn btn--hot">Register your team <ArrowRight className="w-4 h-4" /></Link>
+            <Link to="/contact" className="btn btn--hot">Register your team</Link>
             <a href="#tracks" className="btn btn--ghost">Explore tracks</a>
           </div>
         </div>
@@ -92,28 +91,27 @@ export const DigitalDescent: React.FC = () => {
 
         {/* STAGE 01 overlay - identity + verified event essentials */}
         <div className="descent-title">
-          <span className="eyebrow">REGISTRATION OPEN // NEXT-GEN AI · MCKVIE</span>
+          <span className="eyebrow">Registration open, Next-Gen AI at MCKVIE</span>
           <h1 className="display">MCKVIE<br />HACKATHON <span>2K27</span></h1>
           <p className="descent-title__tagline">{HACKATHON_CONFIG.tagline}</p>
           <p className="descent-title__lead">600+ students. 36 hours. One campus in Liluah. Build software or hardware in teams of two to four.</p>
           <div className="descent-title__facts mono-label">
-            <span><Calendar className="w-3.5 h-3.5" />{HACKATHON_CONFIG.dateRange}</span>
-            <span><MapPin className="w-3.5 h-3.5" />Liluah, Howrah</span>
-            <span><Trophy className="w-3.5 h-3.5" />{prizePool} pool</span>
+            <span>{HACKATHON_CONFIG.dateRange}</span>
+            <span>Liluah, Howrah</span>
+            <span>{prizePool} pool</span>
           </div>
           <div className="descent-title__countdown"><CountdownTimer targetDate={HACKATHON_CONFIG.startDateISO} /></div>
           <div className="descent-title__actions">
-            <Link to="/contact" className="btn btn--hot">Register your team <ArrowRight className="w-4 h-4" /></Link>
+            <Link to="/contact" className="btn btn--hot">Register your team</Link>
             <a href="#tracks" className="btn btn--ghost">Explore tracks</a>
           </div>
           <div className="descent-scroll">
-            <span>SCROLL TO DESCEND</span>
-            <ArrowDown className="w-4 h-4" />
+            <span>Scroll to explore</span>
           </div>
         </div>
         <div className="descent-caption mono-label" aria-hidden="true">
           <span>The city never sleeps</span>
-          <span>36 hours · 6 tracks · 1 campus</span>
+          <span>36 hours, 6 tracks, 1 campus</span>
         </div>
 
         {/* STAGE 02 — city fragmentation */}
@@ -146,7 +144,7 @@ export const DigitalDescent: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className="descent-cube__plate">DIGITAL CIVILIZATION // COMPRESSED</div>
+          <div className="descent-cube__plate">Event overview</div>
         </div>
 
         {/* STAGE 04 — digital descent tunnel */}
@@ -161,9 +159,9 @@ export const DigitalDescent: React.FC = () => {
         {/* STAGE 05 — hackathon intelligence inside the tunnel */}
         <div className="descent-intel">
           <div className="intel-panel intel-panel--lead">
-            <span className="eyebrow">// HACKATHON INTELLIGENCE</span>
+            <span className="eyebrow">Event snapshot</span>
             <h2>MCKVIE HACKATHON 2K27</h2>
-            <p>{HACKATHON_CONFIG.dateRange} · {HACKATHON_CONFIG.venue}</p>
+            <p>{HACKATHON_CONFIG.dateRange} - {HACKATHON_CONFIG.venue}</p>
           </div>
           <div className="intel-grid">
             {HACKATHON_CONFIG.stats.map((stat) => (
@@ -177,7 +175,7 @@ export const DigitalDescent: React.FC = () => {
 
         {/* STAGE 06 — mascot encounter */}
         <div className="descent-mascots">
-          <span className="eyebrow">// YOUR GUIDES IN THE SYSTEM</span>
+          <span className="eyebrow">Meet the mascots</span>
           <div className="descent-mascots__row">
             <img src={ASSETS.mascotDuo} alt="Two hacker mascots collaborating" />
             <img src={ASSETS.mascotGuitar} alt="Guitar-playing hacker mascot" />
@@ -188,12 +186,11 @@ export const DigitalDescent: React.FC = () => {
 
         {/* STAGE 07 — final reveal into the full website */}
         <div className="descent-final">
-          <Sparkles className="w-6 h-6 text-[#B76549] mx-auto" />
-          <span className="eyebrow">// COMMAND INTERFACE UNLOCKED</span>
+          <span className="eyebrow">Ready to build</span>
           <h2 className="display">ENTER THE NEXT GENERATION</h2>
           <p>WHERE HUMAN CREATIVITY MEETS NEXT-GEN AI</p>
           <div className="descent-final__actions">
-            <Link to="/contact" className="btn btn--hot">Register your team <ArrowRight className="w-4 h-4" /></Link>
+            <Link to="/contact" className="btn btn--hot">Register your team</Link>
             <Link to="/teams" className="btn btn--ghost">Meet the organizers</Link>
           </div>
         </div>

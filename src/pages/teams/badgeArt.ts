@@ -146,15 +146,6 @@ export function drawBack(canvas: HTMLCanvasElement, member: CrewMember, i: numbe
       pen.fillStyle = '#0B1330';
       pen.font = `700 32px ${BODY}`;
       pen.fillText(label, x + 32, y + 44);
-      // An arrow out, drawn because the badge has no icon font.
-      pen.strokeStyle = '#0B1330';
-      pen.lineWidth = 4;
-      pen.lineCap = pen.lineJoin = 'round';
-      const ax = x + w - 54, ay = y + 42;
-      pen.beginPath();
-      pen.moveTo(ax, ay); pen.lineTo(ax + 18, ay - 18);
-      pen.moveTo(ax + 3, ay - 18); pen.lineTo(ax + 18, ay - 18); pen.lineTo(ax + 18, ay - 3);
-      pen.stroke();
     } else {
       pen.globalAlpha = .5;
       pen.strokeStyle = '#FFFFFF';

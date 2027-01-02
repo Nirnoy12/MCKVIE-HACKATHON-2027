@@ -1,17 +1,5 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  Copy,
-  Globe,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Send,
-} from 'lucide-react';
 import { ASSETS } from '../assets';
 import './Contact.css';
 
@@ -23,8 +11,8 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-wVVZdrtZKMnyWNMPn
 
 const CONTACT_META = {
   responseTime: 'Response within 24 hours',
-  officeHours: 'Mon – Sat · 9:00 AM – 6:00 PM IST',
-  campusLabel: 'Campus Beacon',
+  officeHours: 'Mon - Sat, 9:00 AM - 6:00 PM IST',
+  campusLabel: 'Campus location',
   campusAddress: 'MCKV Institute of Engineering, 243 G.T. Road (North), Liluah, Howrah, West Bengal - 711204',
   mapsUrl: 'https://maps.google.com/maps?q=MCKV+Institute+of+Engineering,+243+G.T.+Road+(North),+Liluah,+Howrah&ll=22.619495,88.3482356&z=16&output=embed',
   mapsPageUrl: 'https://maps.google.com/?q=MCKV+Institute+of+Engineering,+Liluah,+Howrah',
@@ -63,7 +51,7 @@ interface CoordinatorContact {
 
 /** Verified organising contacts from the sponsorship proposal. */
 const COORDINATOR_CONTACTS: CoordinatorContact[] = [
-  { id: 'debayan', name: 'Debayan Ghosh', role: 'Official Desk · Sponsorship & Partnerships', email: SITE_CONFIG.contactEmail, phone: '+91 6291 873010' },
+  { id: 'debayan', name: 'Debayan Ghosh', role: 'Official Desk - Sponsorship & Partnerships', email: SITE_CONFIG.contactEmail, phone: '+91 6291 873010' },
   { id: 'indrajit', name: 'Indrajit Biswas', role: 'Event Coordination', email: SITE_CONFIG.contactEmail, phone: '+91 8617204007' },
   { id: 'prasun', name: 'Prasun Kumar Ghosh', role: 'Participant Support', email: SITE_CONFIG.contactEmail, phone: '+91 8327644478' },
   { id: 'ankush', name: 'Ankush Raj Saha', role: 'Technical & Logistics', email: SITE_CONFIG.sponsorEmail, phone: '+91 7003897566' },
@@ -80,7 +68,6 @@ function ContactChannels({ contact }: { contact: CoordinatorContact }) {
         href={`mailto:${contact.email}`}
         className="inline-flex items-center gap-1.5 transition-colors hover:text-[#2563EB]"
       >
-        <Mail className="h-4 w-4 text-[#2563EB]" />
         {contact.email}
       </a>
       {contact.phone && (
@@ -90,15 +77,14 @@ function ContactChannels({ contact }: { contact: CoordinatorContact }) {
             {...EXTERNAL_LINK_PROPS}
             aria-label={`Chat with ${contact.name} on WhatsApp`}
             title="WhatsApp"
-            className="inline-flex items-center text-[#2563EB] transition-colors hover:text-ink"
+            className="inline-flex items-center text-xs font-semibold text-[#2563EB] transition-colors hover:text-ink"
           >
-            <MessageCircle className="h-4 w-4" />
+            WhatsApp
           </a>
           <a
             href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
             className="inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-[#2563EB]"
           >
-            <Phone className="h-4 w-4 text-[#2563EB]" />
             {contact.phone}
           </a>
         </span>
@@ -214,7 +200,7 @@ export const Contact: React.FC = () => {
         <div className="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/[0.15] lg:h-[560px] lg:w-[560px]" />
       </div>
 
-      <RouteIntro variant="horizon-line" chapterCode="07" label="Dispatch Desk" />
+      <RouteIntro chapterCode="07" label="Contact Desk" />
 
       <section className="relative z-10 mx-auto max-w-[1360px] px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-10">
         <div className="flex flex-col items-center border-b border-[#0B0F19]/15 pb-8 text-center lg:items-start lg:text-left">
@@ -228,7 +214,7 @@ export const Contact: React.FC = () => {
             Contact Us.
           </h1>
           <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-ink-muted sm:text-base">
-            Direct correspondence for event participation, brand partnerships, stage logistics, or press passes.
+            Reach out directly for participation questions, sponsorships, logistics, or press inquiries.
           </p>
         </div>
 
@@ -244,13 +230,10 @@ export const Contact: React.FC = () => {
                   className="relative flex min-h-[340px] flex-col items-center justify-center text-center"
                 >
                   <div className="relative flex h-28 w-28 items-center justify-center rounded-full border-2 border-dashed border-[#2563EB] bg-[#2563EB]/10">
-                    <CheckCircle2 className="h-10 w-10 text-[#2563EB]" aria-hidden="true" />
-                    <span className="absolute -bottom-3 rounded-full border border-[#0B0F19] bg-[#0F172A] px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#F59E0B]">
-                      DISPATCHED
-                    </span>
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#2563EB]">Sent</span>
                   </div>
                   <h2 className="mt-6 font-display text-3xl font-bold text-ink">
-                    Dispatch Received, {name}.
+                    Message received, {name}.
                   </h2>
                   <p className="mt-2 max-w-md text-sm text-ink-muted">
                     Your note regarding <strong className="text-ink">{topic}</strong> has been sent, and our
@@ -268,7 +251,7 @@ export const Contact: React.FC = () => {
                       }}
                       className="rounded-full border-2 border-[#0B0F19] bg-bg px-5 py-2.5 text-xs font-semibold text-ink hover:bg-[#0F172A] hover:text-[#FFFFFF]"
                     >
-                      Send Another Note
+                      Send another message
                     </button>
                   </div>
                 </motion.div>
@@ -334,7 +317,7 @@ export const Contact: React.FC = () => {
                       rows={4}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tell us about your brand activation goals, visiting team size, or question…"
+                      placeholder="Tell us about your team, sponsorship goals, or question"
                       className="mt-2 w-full resize-none border-b-2 border-[#0B0F19]/30 bg-transparent py-2.5 text-base font-medium text-ink placeholder:text-ink-subtle/70 focus:border-[#2563EB] focus:outline-none"
                     />
                     {errors.message && (
@@ -350,7 +333,6 @@ export const Contact: React.FC = () => {
 
                   <div className="flex flex-wrap items-center justify-center gap-4 pt-2 sm:justify-between">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                      <Clock className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
                       {CONTACT_META.officeHours}
                     </span>
                     <button
@@ -358,8 +340,7 @@ export const Contact: React.FC = () => {
                       disabled={submitting}
                       className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B0F19] bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706] px-7 py-3 text-xs font-bold uppercase tracking-[0.16em] text-[#FFFFFF] shadow-[4px_4px_0_#0B0F19] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-65"
                     >
-                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                      {submitting ? 'Sending...' : 'Send Dispatch'}
+                      {submitting ? 'Sending...' : 'Send message'}
                     </button>
                   </div>
                 </form>
@@ -380,7 +361,6 @@ export const Contact: React.FC = () => {
               />
               <div className="relative z-10 space-y-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0B0F19]">
-                  <MapPin className="h-3 w-3" aria-hidden="true" />
                   {CONTACT_META.campusLabel}
                 </span>
                 <p className="pt-1 text-sm leading-relaxed text-[#FFFFFF]/90">
@@ -392,18 +372,14 @@ export const Contact: React.FC = () => {
                     {...EXTERNAL_LINK_PROPS}
                     className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706] px-4 py-2 text-xs font-bold text-[#FFFFFF] transition-transform hover:scale-[1.03]"
                   >
-                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                     Open Campus on Google Maps
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                   <a
                     href={CONTACT_META.collegeWebsiteUrl}
                     {...EXTERNAL_LINK_PROPS}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#FFFFFF]/30 bg-[#0F172A]/75 px-4 py-2 text-xs font-semibold text-[#FFFFFF] transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
                   >
-                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                     College Website
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -447,7 +423,6 @@ export const Contact: React.FC = () => {
                   href={`mailto:${officialDesk.email}`}
                   className="inline-flex min-w-0 items-center gap-1.5 break-all text-sm font-semibold text-ink transition-colors hover:text-[#2563EB]"
                 >
-                  <Mail className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
                   <span>{officialDesk.email}</span>
                 </a>
                 <button
@@ -455,7 +430,6 @@ export const Contact: React.FC = () => {
                   onClick={() => void copyMainEmail()}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#0B0F19] bg-bg px-3.5 py-1.5 text-xs font-bold text-ink shadow-[2px_2px_0_#0B0F19] transition-colors hover:bg-[#0F172A] hover:text-[#F59E0B]"
                 >
-                  <Copy className="h-3 w-3" aria-hidden="true" />
                   {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
@@ -470,7 +444,6 @@ export const Contact: React.FC = () => {
                   href={`tel:${CONTACT_META.helpline.replace(/[^\d+]/g, '')}`}
                   className="inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-[#2563EB]"
                 >
-                  <Phone className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
                   {CONTACT_META.helpline}
                 </a>
                 <span className="font-mono text-[10px] text-ink-muted">{CONTACT_META.officeHours}</span>

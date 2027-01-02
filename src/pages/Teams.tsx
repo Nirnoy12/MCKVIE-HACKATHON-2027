@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
 import { createPortal, flushSync } from 'react-dom';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import BlurText from '../components/reactbits/BlurText';
@@ -192,7 +191,7 @@ export const Teams: React.FC = () => {
             </HeroLayer>
             <HeroLayer depth={0.5} still={!cinema}>
               <p className="team-lead max-w-md mt-5">The student organisers running the build floor.</p>
-              <p className="team-scroll-cue"><ArrowDown aria-hidden="true" size={17} strokeWidth={1.7} />Scroll to meet the crew</p>
+              <p className="team-scroll-cue">Scroll to meet the crew</p>
             </HeroLayer>
           </div>
           <div ref={home} className="team-hero__mascot">
