@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { ASSETS } from '../assets';
+import './NavbarGlass.css';
 
 const navLinks = [
   { name: 'Home', path: '/' },
@@ -64,6 +65,8 @@ export const Navbar: React.FC = () => {
   return (
     <header
       data-site-navbar
+      data-glass
+      data-scrolled={scrolled || isOpen ? '' : undefined}
       style={{ fontFamily: "'DM Sans', 'Space Grotesk', sans-serif" }}
       className="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-2.5 sm:pt-3 pointer-events-none"
     >

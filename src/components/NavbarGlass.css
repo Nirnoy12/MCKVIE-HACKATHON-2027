@@ -1,0 +1,94 @@
+/* Borderless glass navbar. Gated on [data-glass], which Navbar.tsx sets on the homepage only.
+   To use it on every route, set that attribute unconditionally.
+   Borders are made transparent (not removed) so no element changes size. */
+
+header[data-glass] > div {
+  --nav-glass-alpha: 0.4;
+  border-color: transparent;
+  background:
+    linear-gradient(100deg, rgba(37, 99, 235, 0.14), rgba(99, 102, 241, 0.06) 45%, rgba(245, 158, 11, 0.12)),
+    rgba(255, 255, 255, var(--nav-glass-alpha));
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  box-shadow:
+    0 20px 46px -24px rgba(37, 99, 235, 0.55),
+    0 8px 22px -14px rgba(15, 23, 42, 0.22);
+}
+header[data-glass][data-scrolled] > div {
+  --nav-glass-alpha: 0.62;
+  border-color: transparent;
+}
+
+/* The gradient line along the top edge reads as a border */
+header[data-glass] > div > span[aria-hidden="true"] { display: none; }
+
+header[data-glass] > div a span[class*="text-[#525C6D]"] { color: #334155; }
+
+/* Navigation content: no capsule, just the links floating on the glass */
+header[data-glass] nav[aria-label="Main navigation"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+header[data-glass] nav[aria-label="Main navigation"] a {
+  color: #1E293B;
+  box-shadow: none;
+}
+header[data-glass] nav[aria-label="Main navigation"] a:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: #1D4ED8;
+}
+header[data-glass] nav[aria-label="Main navigation"] a[aria-current="page"] {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.94), rgba(29, 78, 216, 0.9));
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.85);
+}
+
+/* Register button and menu toggle */
+header[data-glass] a[href="/register"] {
+  background-image: linear-gradient(115deg, #0F172A 0%, #1E3A8A 55%, #2563EB 100%);
+  box-shadow: 0 12px 26px -12px rgba(37, 99, 235, 0.9);
+}
+header[data-glass] a[href="/register"]:hover { filter: brightness(1.14); }
+header[data-glass] button[aria-controls="mobile-nav"],
+header[data-glass] button[aria-controls="mobile-nav"]:hover {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: none;
+}
+
+/* Mobile drawer */
+header[data-glass] #mobile-nav > div {
+  border-color: transparent;
+  background:
+    linear-gradient(160deg, rgba(37, 99, 235, 0.12), transparent 50%, rgba(245, 158, 11, 0.1)),
+    rgba(255, 255, 255, 0.74);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 26px 54px -18px rgba(37, 99, 235, 0.45);
+}
+header[data-glass] #mobile-nav a:not([href="/register"]) {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.5);
+  color: #1E293B;
+  box-shadow: none;
+}
+header[data-glass] #mobile-nav a[aria-current="page"]:not([href="/register"]) {
+  background: linear-gradient(180deg, #2563EB, #1D4ED8);
+  color: #FFFFFF;
+}
+header[data-glass] #mobile-nav a[aria-current="page"] span { color: #E0F2FE; }
+
+/* Solid fallback where glass is unsupported or the visitor asks for less transparency */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  header[data-glass] > div,
+  header[data-glass][data-scrolled] > div { --nav-glass-alpha: 0.95; }
+  header[data-glass] #mobile-nav > div { background: #FFFFFF; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  header[data-glass] > div,
+  header[data-glass][data-scrolled] > div { --nav-glass-alpha: 0.96; }
+  header[data-glass] #mobile-nav > div { background: #FFFFFF; }
+}

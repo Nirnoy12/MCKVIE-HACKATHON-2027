@@ -309,9 +309,11 @@ export const Home: React.FC = () => {
               className="hero-reveal mt-4 text-[clamp(2.85rem,5.3vw,4.85rem)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#0B0F19]"
               style={{ fontFamily: "'Bricolage Grotesque', 'Space Grotesk', sans-serif" }}
             >
-              <span className="block">MCKVIE</span>
+              <span className="block bg-gradient-to-r from-[#2563EB] via-[#1E3A8A] to-[#0B0F19] bg-clip-text text-transparent">
+                MCKVIE
+              </span>
               <span className="mt-1 block">
-                HACKATHON{' '}
+                HACK<span className="bg-gradient-to-r from-[#3D2B2C] via-[#9A5B32] to-[#D97706] bg-clip-text text-transparent">ATHON</span>{' '}
                 <span className="bg-gradient-to-r from-[#0F172A] via-[#2563EB] to-[#D97706] bg-clip-text text-transparent">
                   2K27
                 </span>
